@@ -7,14 +7,14 @@ function escapeHtml(text: string): string {
 }
 
 /** Keep the first paint and the JavaScript-disabled notice usable on a static host. */
-export function localeHtml(): Plugin {
+export function localeHtml(overrides: Record<string, Partial<typeof english>> = {}): Plugin {
   const directory = new URL("./src/locales/", import.meta.url);
   return {
     name: "janhyang-locale-html",
     transformIndexHtml(html) {
       const catalogs = readdirSync(directory).filter(file => file.endsWith(".json")).map(file => ({
         tag: file.slice(0, -5),
-        copy: JSON.parse(readFileSync(new URL(file, directory), "utf8")) as typeof english,
+        copy: { ...JSON.parse(readFileSync(new URL(file, directory), "utf8")), ...overrides[file.slice(0, -5)] } as typeof english,
       })).sort((a, b) => a.copy.nativeName.localeCompare(b.copy.nativeName, "en"));
       const options: string[] = [];
       const notices: string[] = [];

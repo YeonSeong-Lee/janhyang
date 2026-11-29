@@ -5,6 +5,7 @@ import { harmonies, midiOf, noteName, centsFromNote, pitchLabel } from "./harmon
 import { createDragGuide } from "./drag-guide";
 import { createPointerSession } from "./pointer-session";
 import { createPlaybackSession, type PlaybackState } from "./playback-session";
+import { canPlayFallback, createFallbackSound } from "./fallback-sound";
 import type { TossHost } from "./toss";
 import "./harmony.css";
 
@@ -58,9 +59,19 @@ const pointerSession = createPointerSession(canvas, {
 });
 
 const isolation = prepareIsolation(new URL(`${import.meta.env.BASE_URL}coi.js`, document.baseURI), note);
+// Without isolation the file's own sound cannot start, as Toss on Android
+// showed. Web Audio then plays each note instead.
+const fallbackSound = !window.crossOriginIsolated && canPlayFallback() ? createFallbackSound(note) : undefined;
+// How hard a note sounds when the page cannot tell, the middle of the range.
+const FALLBACK_GAIN = 0.6;
+if (fallbackSound) {
+  for (const type of ["pointerdown", "pointerup", "click", "keydown"] as const) {
+    document.addEventListener(type, () => fallbackSound.unlock(), { capture: true, passive: true, signal: events.signal });
+  }
+}
 const session = createPlaybackSession({
   reducedMotion: motion.matches,
-  audioUnavailable: !window.crossOriginIsolated,
+  audioUnavailable: !window.crossOriginIsolated && !fallbackSound,
   load: async (signal) => {
     if (await isolation === "reloading" || signal.aborted) return;
     const { createPlayer } = await import("./player");
@@ -159,6 +170,8 @@ function renderSelection(): void {
 
 function updateInstrument(state: InstrumentState): void {
   lastPlucked = state.notesPlayed > instrument.notesPlayed;
+  // The struck string is the selected one when the count moves.
+  if (lastPlucked) fallbackSound?.play(state.frequency, FALLBACK_GAIN);
   if (instrument.count === 0 && state.count > 0) waterIntro.toggleAttribute("data-played", true);
   const seeded = instrument.count === 0 && state.count > 0 && document.activeElement === harmonySeed;
   instrument = state;
