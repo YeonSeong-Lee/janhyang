@@ -30,7 +30,7 @@ async function contribute(page: Page, address: URL, owners: number[]): Promise<U
   await page.locator("#create-string").click();
   await expect(page.locator("#selection")).toContainText(`전체 ${owners.length}개`);
   await page.locator("#pluck-string").click();
-  await expect(page.locator("#selection")).toContainText("튕겼습니다");
+  await expect(page.locator("#selection")).toContainText("튕겼어요");
   await page.locator("summary").click();
   await page.locator("#share").click();
   const html = page.locator("html");

@@ -5,6 +5,8 @@ import { expect, test } from "@playwright/test";
 const unisolatedURL = "http://127.0.0.1:4188/janhyang/?debug";
 
 test("without isolation, Web Audio plays each plucked note", async ({ page }) => {
+  // The file runs without threads here, so give it more time than an isolated page.
+  test.setTimeout(90_000);
   await page.addInitScript(() => {
     navigator.serviceWorker.register = () => Promise.reject(new Error("Registration blocked"));
     const played: number[] = [];
@@ -21,22 +23,23 @@ test("without isolation, Web Audio plays each plucked note", async ({ page }) =>
   await expect(page.getByRole("button", { name: "일시정지", exact: true })).toBeEnabled();
   await expect(page.locator("#notice")).not.toContainText("소리를 재생할 수 없어");
 
-  // A long string and a short one, each pulled in turn.
-  for (const [y, endX] of [[200, 650], [400, 220]]) {
-    await page.mouse.move(100, y);
-    await page.mouse.down();
-    await page.mouse.move(endX, y, { steps: 8 });
-    await page.mouse.up();
+  // Without isolation the file runs on the main thread, which is slow on a
+  // machine without a GPU, so the buttons play rather than long drags.
+  await page.locator("summary").click();
+  for (const length of ["0.75", "0.3"]) {
+    await page.locator("#string-length").selectOption(length);
+    await page.locator("#create-string").click();
   }
-  for (const [x, y] of [[300, 200], [160, 400]]) {
-    await page.mouse.move(x, y);
-    await page.mouse.down();
-    await page.mouse.move(x, y + 60, { steps: 8 });
-    await page.mouse.up();
-  }
+  await expect(page.locator("#selection")).toContainText("전체 2개 중 2번째");
+  // The short string, then the long one.
+  await page.locator("#pluck-string").click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { played: number[] }).played.length)).toBe(1);
+  await page.locator("#previous-string").click();
+  await expect(page.locator("#selection")).toContainText("전체 2개 중 1번째");
+  await page.locator("#pluck-string").click();
 
   await expect.poll(() => page.evaluate(() => (window as unknown as { played: number[] }).played.length)).toBe(2);
-  const [long, short] = await page.evaluate(() => (window as unknown as { played: number[] }).played);
+  const [short, long] = await page.evaluate(() => (window as unknown as { played: number[] }).played);
   // Each note follows the string that was struck: the long string sounds
   // lower, and a lower note rings longer.
   expect(long).toBeGreaterThan(short);
