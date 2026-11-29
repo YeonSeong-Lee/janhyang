@@ -6,37 +6,40 @@
         <LayoutComponentStyle name="Style" id="0:11" layoutWidthScaleType="fill"
             layoutHeightScaleType="fill" widthUnitsValue="auto" heightUnitsValue="auto"/>
         <ScriptedLayout name="Instrument" id="0:12" scriptAssetId="0:80">
-            <ScriptInputNumber name="lengthFraction" propertyValue="0.5">
-                <DataBindContext sourcePathIds="0:40-0:42" propertyKey="243"/>
+            <ScriptInputNumber name="lengthFraction" propertyValue="0.5" id="0:98">
+                <DataBindContext sourcePathIds="0:40-0:42" propertyKey="243" id="0:99"/>
             </ScriptInputNumber>
-            <ScriptInputNumber name="pluckStrength" propertyValue="0.5">
-                <DataBindContext sourcePathIds="0:40-0:43" propertyKey="243"/>
+            <ScriptInputNumber name="pluckStrength" propertyValue="0.5" id="0:100">
+                <DataBindContext sourcePathIds="0:40-0:43" propertyKey="243" id="0:101"/>
             </ScriptInputNumber>
-            <ScriptInputTrigger name="createString">
-                <DataBindContext sourcePathIds="0:40-0:44" propertyKey="870"/>
+            <ScriptInputTrigger name="createString" id="0:102">
+                <DataBindContext sourcePathIds="0:40-0:44" propertyKey="870" id="0:103"/>
             </ScriptInputTrigger>
-            <ScriptInputTrigger name="previousString">
-                <DataBindContext sourcePathIds="0:40-0:45" propertyKey="870"/>
+            <ScriptInputTrigger name="previousString" id="0:104">
+                <DataBindContext sourcePathIds="0:40-0:45" propertyKey="870" id="0:105"/>
             </ScriptInputTrigger>
-            <ScriptInputTrigger name="nextString">
-                <DataBindContext sourcePathIds="0:40-0:46" propertyKey="870"/>
+            <ScriptInputTrigger name="nextString" id="0:106">
+                <DataBindContext sourcePathIds="0:40-0:46" propertyKey="870" id="0:107"/>
             </ScriptInputTrigger>
-            <ScriptInputTrigger name="pluckString">
-                <DataBindContext sourcePathIds="0:40-0:47" propertyKey="870"/>
+            <ScriptInputTrigger name="pluckString" id="0:108">
+                <DataBindContext sourcePathIds="0:40-0:47" propertyKey="870" id="0:109"/>
             </ScriptInputTrigger>
-            <ScriptInputTrigger name="harmonyStrings">
-                <DataBindContext sourcePathIds="0:40-0:75" propertyKey="870"/>
+            <ScriptInputTrigger name="harmonyStrings" id="0:110">
+                <DataBindContext sourcePathIds="0:40-0:75" propertyKey="870" id="0:111"/>
             </ScriptInputTrigger>
-            <ScriptInputTrigger name="playPhrase">
-                <DataBindContext sourcePathIds="0:40-0:76" propertyKey="870"/>
+            <ScriptInputTrigger name="playPhrase" id="0:112">
+                <DataBindContext sourcePathIds="0:40-0:76" propertyKey="870" id="0:113"/>
+            </ScriptInputTrigger>
+            <ScriptInputTrigger name="playLetter" id="0:114">
+                <DataBindContext sourcePathIds="0:40-0:79" propertyKey="870" id="0:115"/>
             </ScriptInputTrigger>
         </ScriptedLayout>
     </LayoutComponent>
     <StateMachine name="State Machine 1" id="0:7">
-        <StateMachineLayer name="Layer 1" id="0:8"><AnyState/><ExitState/><EntryState/></StateMachineLayer>
+        <StateMachineLayer name="Layer 1" id="0:8"><AnyState id="0:116"/><ExitState id="0:117"/><EntryState id="0:118"/></StateMachineLayer>
     </StateMachine>
 </Artboard>
-<ScriptAsset file="main.as" name="main" id="0:80"/>
+<ScriptAsset file="main.as" name="main" id="0:80" codeFileId="0:141"/>
 <ViewModel name="Instrument" id="0:40" defaultInstanceId="0:41">
     <ViewModelPropertyNumber name="lengthFraction" id="0:42"/>
     <ViewModelPropertyNumber name="pluckStrength" id="0:43"/>
@@ -56,25 +59,31 @@
     <ViewModelPropertyNumber name="demoPlaying" id="0:74"/>
     <ViewModelPropertyTrigger name="harmonyStrings" id="0:75"/>
     <ViewModelPropertyTrigger name="playPhrase" id="0:76"/>
+    <ViewModelPropertyString name="letter" id="0:77"/>
+    <ViewModelPropertyString name="letterIn" id="0:78"/>
+    <ViewModelPropertyTrigger name="playLetter" id="0:79"/>
     <ViewModelInstance name="Default" id="0:41" exports="true">
-        <ViewModelInstanceNumber viewModelPropertyId="0:42" propertyValue="0.5"/>
-        <ViewModelInstanceNumber viewModelPropertyId="0:43" propertyValue="0.5"/>
-        <ViewModelInstanceTrigger viewModelPropertyId="0:44"/>
-        <ViewModelInstanceTrigger viewModelPropertyId="0:45"/>
-        <ViewModelInstanceTrigger viewModelPropertyId="0:46"/>
-        <ViewModelInstanceTrigger viewModelPropertyId="0:47"/>
-        <ViewModelInstanceNumber viewModelPropertyId="0:48" propertyValue="0"/>
-        <ViewModelInstanceNumber viewModelPropertyId="0:49" propertyValue="0"/>
-        <ViewModelInstanceNumber viewModelPropertyId="0:50" propertyValue="0"/>
-        <ViewModelInstanceNumber viewModelPropertyId="0:51" propertyValue="0"/>
-        <ViewModelInstanceString viewModelPropertyId="0:61" propertyValue="crosshair"/>
-        <ViewModelInstanceNumber viewModelPropertyId="0:62" propertyValue="0"/>
-        <ViewModelInstanceNumber viewModelPropertyId="0:71" propertyValue="0"/>
-        <ViewModelInstanceNumber viewModelPropertyId="0:72" propertyValue="0"/>
-        <ViewModelInstanceNumber viewModelPropertyId="0:73" propertyValue="0"/>
-        <ViewModelInstanceNumber viewModelPropertyId="0:74" propertyValue="0"/>
-        <ViewModelInstanceTrigger viewModelPropertyId="0:75"/>
-        <ViewModelInstanceTrigger viewModelPropertyId="0:76"/>
+        <ViewModelInstanceNumber viewModelPropertyId="0:42" propertyValue="0.5" id="0:119"/>
+        <ViewModelInstanceNumber viewModelPropertyId="0:43" propertyValue="0.5" id="0:120"/>
+        <ViewModelInstanceTrigger viewModelPropertyId="0:44" id="0:121"/>
+        <ViewModelInstanceTrigger viewModelPropertyId="0:45" id="0:122"/>
+        <ViewModelInstanceTrigger viewModelPropertyId="0:46" id="0:123"/>
+        <ViewModelInstanceTrigger viewModelPropertyId="0:47" id="0:124"/>
+        <ViewModelInstanceNumber viewModelPropertyId="0:48" propertyValue="0" id="0:125"/>
+        <ViewModelInstanceNumber viewModelPropertyId="0:49" propertyValue="0" id="0:126"/>
+        <ViewModelInstanceNumber viewModelPropertyId="0:50" propertyValue="0" id="0:127"/>
+        <ViewModelInstanceNumber viewModelPropertyId="0:51" propertyValue="0" id="0:128"/>
+        <ViewModelInstanceString viewModelPropertyId="0:61" propertyValue="crosshair" id="0:129"/>
+        <ViewModelInstanceNumber viewModelPropertyId="0:62" propertyValue="0" id="0:130"/>
+        <ViewModelInstanceNumber viewModelPropertyId="0:71" propertyValue="0" id="0:131"/>
+        <ViewModelInstanceNumber viewModelPropertyId="0:72" propertyValue="0" id="0:132"/>
+        <ViewModelInstanceNumber viewModelPropertyId="0:73" propertyValue="0" id="0:133"/>
+        <ViewModelInstanceNumber viewModelPropertyId="0:74" propertyValue="0" id="0:134"/>
+        <ViewModelInstanceTrigger viewModelPropertyId="0:75" id="0:135"/>
+        <ViewModelInstanceTrigger viewModelPropertyId="0:76" id="0:136"/>
+        <ViewModelInstanceString viewModelPropertyId="0:77" propertyValue="" id="0:137"/>
+        <ViewModelInstanceString viewModelPropertyId="0:78" propertyValue="" id="0:138"/>
+        <ViewModelInstanceTrigger viewModelPropertyId="0:79" id="0:139"/>
     </ViewModelInstance>
 </ViewModel>
 </Rive>

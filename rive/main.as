@@ -43,7 +43,12 @@ export class Main extends Layout {
     starterHarmony: i32 = 0;
     previewProperty: PropertyNumber? = null;
     drawingProperty: PropertyNumber? = null;
+    letterProperty: PropertyString? = null;
+    letterInProperty: PropertyString? = null;
     cancelSerial: f64 = 0;
+    // The received letter last handed to the performance.
+    letterIn: string = "";
+    publishedLetter: string = "";
 
     inputs: Inputs = new Inputs();
     note: Note = new Note();
@@ -89,6 +94,8 @@ export class Main extends Layout {
             this.harmonyProperty = model.getNumber("harmony");
             this.previewProperty = model.getNumber("previewFrequency");
             this.drawingProperty = model.getNumber("drawing");
+            this.letterProperty = model.getString("letter");
+            this.letterInProperty = model.getString("letterIn");
         }
         let cancel = this.cancelProperty;
         if (cancel != null && cancel.value != this.cancelSerial) {
@@ -97,6 +104,11 @@ export class Main extends Layout {
         }
         let harmony = this.harmonyProperty;
         if (harmony != null) this.starterHarmony = harmonyId(harmony.value);
+        let letterIn = this.letterInProperty;
+        if (letterIn != null && letterIn.value != this.letterIn) {
+            this.letterIn = letterIn.value;
+            if (this.letterIn.length > 0) this.performance.loadLetter(this.letterIn);
+        }
     }
 
     // Starts the sound, or starts it again after it failed. It waits for a
@@ -175,6 +187,12 @@ export class Main extends Layout {
         this.publish();
     }
 
+    @input playLetter(): void {
+        this.syncControls();
+        if (this.performance.playLetter()) this.wakeSound();
+        this.publish();
+    }
+
     private selectString(direction: i32): void {
         this.syncControls();
         this.performance.selectString(direction);
@@ -218,6 +236,14 @@ export class Main extends Layout {
         if (frequency != null) frequency.value = performance.frequency;
         if (notes != null) notes.value = <f64>performance.notesPlayed;
         if (demo != null) demo.value = performance.demoPlaying ? 1 : 0;
+        let letter = this.letterProperty;
+        if (letter != null) {
+            let text = performance.letter();
+            if (text != this.publishedLetter) {
+                this.publishedLetter = text;
+                letter.value = text;
+            }
+        }
     }
 
     override pointerExit(event: PointerEvent): void {

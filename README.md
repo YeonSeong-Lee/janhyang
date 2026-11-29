@@ -35,4 +35,4 @@ pnpm install
 pnpm dev
 ```
 
-[구현 구조](docs/architecture.md) · [음높이와 화음](docs/harmony.md) · [배포](docs/deployment.md)
+[구현 구조](docs/architecture.md) · [음높이와 화음](docs/harmony.md) · [배포](docs/deployment.md) · [토스 미니앱](docs/toss.md)

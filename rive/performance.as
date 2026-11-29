@@ -4,6 +4,14 @@ import { Strings, StringLine, Struck, RELEASED_TAP, RELEASED_STRING, RELEASED_PL
 import { Controls } from "./controls";
 import { Guide } from "./guide";
 import { Phrase } from "./phrase";
+import { Played, LONGEST_GAP, MAX_LETTER_NOTES, readLetter, writeLetter } from "./letter";
+
+// How close to the edges a received string may lie: Toss's buttons above,
+// the controls and the listen button below.
+const LETTER_TOP: f64 = 104;
+const LETTER_BOTTOM: f64 = 150;
+const LETTER_SIDE: f64 = 16;
+const LETTER_SHORTEST: f64 = 40;
 
 export class Release {
     accepted: bool = false;
@@ -29,6 +37,15 @@ export class Performance {
     cursor: string = "crosshair";
     notesPlayed: i32 = 0;
     revision: i32 = 0;
+    // Scene seconds, for the gaps between notes played by hand.
+    private clock: f64 = 0;
+    private lastPlayed: f64 = -1;
+    private played: Array<Played> = [];
+    // A received letter's strings and the notes to play them back.
+    private letterLines: Array<StringLine> = [];
+    private letterStrengths: Array<f64> = [];
+    private letterGaps: Array<f64> = [];
+    private pendingLetter: string = "";
 
     get selected(): StringLine? { return this.controls.current(this.strings); }
     get count(): i32 { return this.controls.kept(this.strings).length; }
@@ -49,9 +66,15 @@ export class Performance {
         this.height = height;
         this.strings.height = height;
         this.guide.resize(width, height);
+        if (this.pendingLetter.length > 0 && width > 0 && height > 0) {
+            let text = this.pendingLetter;
+            this.pendingLetter = "";
+            this.loadLetter(text);
+        }
     }
 
     advance(seconds: f64): Struck? {
+        this.clock += Math.max(0, seconds);
         this.strings.advance(seconds);
         this.guide.advance(seconds, this.strings);
         let wasPlaying = this.phrase.playing;
@@ -60,7 +83,7 @@ export class Performance {
         let note: Struck? = null;
         if (line != null) {
             this.controls.selected = line;
-            note = this.record(this.controls.pluck(this.strings, this.phrase.step % 3 == 1 ? 0.48 : 0.32));
+            note = this.record(this.controls.pluck(this.strings, this.phrase.strength));
         }
         if (line != null || wasPlaying != this.phrase.playing) this.revision++;
         return note;
@@ -103,7 +126,9 @@ export class Performance {
         this.pointerDown = false;
         this.pointerId = -1;
         result.accepted = true;
+        let held = this.strings.held;
         result.note = this.record(this.strings.release(x, y));
+        this.keep(held, result.note);
         this.strings.unhover();
         this.guide.released(this.strings);
         result.tapped = this.strings.released == RELEASED_TAP;
@@ -169,7 +194,9 @@ export class Performance {
 
     pluckString(strength: f64): Struck? {
         this.beginControl();
+        let line = this.controls.current(this.strings);
         let note = this.record(this.controls.pluck(this.strings, strength));
+        this.keep(line, note);
         if (note != null) this.strings.released = RELEASED_PLUCK;
         this.guide.released(this.strings);
         return note;
@@ -178,6 +205,89 @@ export class Performance {
     private record(note: Struck?): Struck? {
         if (note != null) this.notesPlayed++;
         return note;
+    }
+
+    // Keeps a note played by hand for the next letter. Played-back notes
+    // are not kept, so a reply carries only the replier's own playing.
+    private keep(line: StringLine?, note: Struck?): void {
+        if (line == null || note == null) return;
+        let gap = this.lastPlayed < 0 ? 0 : Math.min(this.clock - this.lastPlayed, LONGEST_GAP);
+        this.lastPlayed = this.clock;
+        this.played.push(new Played(line, note.strength, gap));
+        if (this.played.length > MAX_LETTER_NOTES) this.played.shift();
+    }
+
+    /// The kept strings and the notes last played on them by hand, as a
+    /// letter, or "" when there is no string.
+    letter(): string {
+        return writeLetter(this.controls.kept(this.strings), this.played, this.width, this.height);
+    }
+
+    /// Lays a received letter's strings on the water in place of any there,
+    /// silently. A faulty letter changes nothing. Before the first resize the
+    /// letter waits for the scene's size.
+    loadLetter(text: string): bool {
+        if (this.width <= 0 || this.height <= 0) {
+            this.pendingLetter = text;
+            return false;
+        }
+        let letter = readLetter(text);
+        if (letter == null) return false;
+        this.beginControl();
+        this.showSelection = false;
+        while (this.strings.lines.length > 0) this.strings.remove(this.strings.lines[0]);
+        this.guide.line = null;
+        this.played = [];
+        this.lastPlayed = -1;
+        let top = Math.min(LETTER_TOP, this.height * 0.15);
+        let bottom = Math.max(top, this.height - Math.min(LETTER_BOTTOM, this.height * 0.35));
+        let left = Math.min(LETTER_SIDE, this.width / 2);
+        let right = Math.max(left, this.width - left);
+        let added: Array<StringLine> = [];
+        for (let i = 0; i < letter.lines.length; i++) {
+            let source = letter.lines[i];
+            let ax = Math.min(Math.max(source.x1 * this.width, left), right);
+            let ay = Math.min(Math.max(source.y1 * this.height, top), bottom);
+            let bx = Math.min(Math.max(source.x2 * this.width, left), right);
+            let by = Math.min(Math.max(source.y2 * this.height, top), bottom);
+            let length = Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay));
+            if (length < LETTER_SHORTEST) {
+                // Squeezed by a smaller screen: widen it about its middle.
+                let mx = (ax + bx) / 2;
+                ax = Math.max(left, mx - LETTER_SHORTEST / 2);
+                bx = Math.min(right, ax + LETTER_SHORTEST);
+                ax = bx - LETTER_SHORTEST;
+                ay = (ay + by) / 2;
+                by = ay;
+            }
+            let line = this.strings.add(ax, ay, bx, by);
+            // The sender's pitch, not this screen's length for it.
+            line.frequency = source.frequency;
+            added.push(line);
+        }
+        this.letterLines = [];
+        this.letterStrengths = [];
+        this.letterGaps = [];
+        for (let i = 0; i < letter.notes.length; i++) {
+            let note = letter.notes[i];
+            this.letterLines.push(added[note.index]);
+            this.letterStrengths.push(note.strength);
+            this.letterGaps.push(note.gap);
+        }
+        this.controls.selected = added[added.length - 1];
+        this.strings.released = RELEASED_STRING;
+        this.guide.released(this.strings);
+        this.revision++;
+        return true;
+    }
+
+    /// Plays the received notes back, or stops them. True while playing.
+    playLetter(): bool {
+        let wasPlaying = this.phrase.playing;
+        this.beginControl();
+        this.showSelection = false;
+        if (!wasPlaying) this.phrase.play(this.letterLines, this.letterStrengths, this.letterGaps);
+        return this.phrase.playing;
     }
 
     draw(renderer: Renderer): void {

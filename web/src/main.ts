@@ -5,6 +5,7 @@ import { harmonies, midiOf, noteName, centsFromNote, pitchLabel } from "./harmon
 import { createDragGuide } from "./drag-guide";
 import { createPointerSession } from "./pointer-session";
 import { createPlaybackSession, type PlaybackState } from "./playback-session";
+import type { TossHost } from "./toss";
 import "./harmony.css";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#stage")!;
@@ -47,6 +48,7 @@ let instrument: InstrumentState = { count: 0, selected: 0, frequency: 0, notesPl
 let lastPlucked = false;
 let gesture: GestureState = { cursor: "crosshair", drawing: false, previewFrequency: 0 };
 let harmonyIndex = 0;
+let host: TossHost | undefined;
 const dragGuide = createDragGuide(canvas, () => harmonyGuide.checked ? harmonyIndex : null);
 const pointerSession = createPointerSession(canvas, {
   enabled: canPlayInstrument,
@@ -65,6 +67,7 @@ const session = createPlaybackSession({
     if (signal.aborted) return;
     const player = await createPlayer(canvas, note, updateInstrument, updateGesture);
     player.setHarmony(harmonyIndex);
+    host?.ready(player);
     return player;
   },
   changed: renderPlayback,
@@ -159,6 +162,7 @@ function updateInstrument(state: InstrumentState): void {
   if (instrument.count === 0 && state.count > 0) waterIntro.toggleAttribute("data-played", true);
   const seeded = instrument.count === 0 && state.count > 0 && document.activeElement === harmonySeed;
   instrument = state;
+  host?.instrument(state);
   renderSelection();
   updateInstrumentControls();
   if (seeded) harmonyDemo.focus();
@@ -263,6 +267,7 @@ function renderLanguage(): void {
   canvas.removeAttribute("lang");
   renderSelection();
   showHarmony();
+  host?.language();
   pointerSession.observe(gesture);
 }
 
@@ -284,6 +289,26 @@ languagePicker.addEventListener("change", async () => {
 async function start(): Promise<void> {
   await setLanguage(document.documentElement.lang).catch(error => note(`language load error: ${error}`));
   if (events.signal.aborted) return;
+  // Vite drops this branch, and with it the Toss SDK, from every other build.
+  if (import.meta.env.MODE === "toss") {
+    try {
+      host = (await import("./toss")).connectToss({
+        mood: () => harmonyIndex,
+        setMood: (index) => {
+          harmonyIndex = index;
+          harmonyMood.value = String(index);
+        },
+        announce,
+        note,
+        canPlay: canPlayInstrument,
+        player: () => session.player,
+        signal: events.signal,
+      });
+    } catch (error) {
+      note(`toss host unavailable: ${String(error)}`);
+    }
+    if (events.signal.aborted) return;
+  }
   languageCapsule.hidden = false;
   instrumentControls.hidden = false;
   renderLanguage();
