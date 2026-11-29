@@ -53,7 +53,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 320, height: 568 
         }
       });
       await page.screenshot({ path: testInfo.outputPath("loading.png") });
-      await page.getByText("사용 안내", { exact: true }).click();
+      await page.locator(".controls summary").click();
       await expect(page.locator("#instructions")).toBeVisible();
     } finally {
       finishLoading();

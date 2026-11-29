@@ -57,8 +57,8 @@ test("forced colors draw the focus ring on each capsule instead of the dark wate
   test.skip(browserName === "webkit", "WebKit has no forced colors mode");
   await page.emulateMedia({ reducedMotion: "reduce", forcedColors: "active", colorScheme: "light" });
   await page.goto("/");
-  await expect(page.locator(".language-picker")).toBeVisible();
-  for (const [target, capsule] of [["#playback", "#playback"], [".controls summary", ".controls summary"], ["#language", ".language-picker"]]) {
+  await expect(page.locator("#tap-mode")).toBeVisible();
+  for (const [target, capsule] of [["#playback", "#playback"], ["#tap-mode", "#tap-mode"], [".controls summary", ".controls summary"]]) {
     const control = page.locator(target);
     await tabTo(page, control);
     const { x, y, width, height } = (await page.locator(capsule).boundingBox())!;
@@ -68,6 +68,21 @@ test("forced colors draw the focus ring on each capsule instead of the dark wate
     await control.evaluate((element) => (element as HTMLElement).blur());
     expect(focused.equals(await page.screenshot({ clip })), target).toBe(false);
   }
+});
+
+test("forced colors still show whether tapping is on", async ({ page, browserName }) => {
+  test.skip(browserName === "webkit", "WebKit has no forced colors mode");
+  await page.emulateMedia({ reducedMotion: "reduce", forcedColors: "active" });
+  await page.goto("/");
+  const toggle = page.locator("#tap-mode");
+  await expect(toggle).toBeVisible();
+  await page.mouse.move(0, 0);
+  const off = await toggle.screenshot();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await toggle.evaluate((element) => element.blur());
+  await page.mouse.move(0, 0);
+  expect(off.equals(await toggle.screenshot())).toBe(false);
 });
 
 test("a slow instrument announces loading and completion through the existing live region", async ({ page }) => {

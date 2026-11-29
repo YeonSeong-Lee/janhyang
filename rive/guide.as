@@ -115,6 +115,8 @@ export class Guide {
     pointerDown: bool = false;
     // The real pointer, up, is within reach of the visitor's string.
     near: bool = false;
+    // While a tap rings a string, pulling one is not shown.
+    tapMode: bool = false;
 
     // The pluck shown.
     step: i32 = RESTING;
@@ -223,6 +225,25 @@ export class Guide {
             if (line != null && strings.held != line) line.letGo();
             this.step = RESTING;
         }
+    }
+
+    /// Tapping rings strings instead of pulling them, so no pull is shown
+    /// while it lasts; one under way steps aside and gives the string back.
+    /// A pull owed is shown once tapping ends.
+    setTapMode(on: bool): void {
+        this.tapMode = on;
+        if (on && this.step != RESTING) this.sendAway(true);
+    }
+
+    /// A tap rang a string without taking the pointer. The pointer steps
+    /// aside as for a control and the guide retires as after a pluck; a
+    /// finger still drawing keeps its press. Call it after Strings.strike.
+    tapped(strings: Strings): void {
+        let down = this.pointerDown;
+        this.controlStarted(strings);
+        this.pointerDown = down;
+        this.rung = true;
+        this.startIn = -1;
     }
 
     /// The press came up. Call it after Strings.release.
@@ -360,7 +381,7 @@ export class Guide {
             this.upAge = this.upAge + dt > RING ? -1 : this.upAge + dt;
         }
         if (line != null) {
-            if (!this.rung && this.step == RESTING && !this.pointerDown && this.lineStep == NO_LINE) {
+            if (!this.rung && !this.tapMode && this.step == RESTING && !this.pointerDown && this.lineStep == NO_LINE) {
                 if (this.startIn >= 0) {
                     this.startIn -= dt;
                     if (this.startIn <= 0) {

@@ -48,7 +48,7 @@ test("each advertised language translates the instrument without restarting it",
   await page.locator("#harmony-mood").selectOption("2");
   await page.locator("#harmony-seed").click();
   const picker = page.locator("#language");
-  const dock = page.locator("#playback, .controls summary");
+  const dock = page.locator("#playback, #tap-mode, .controls summary");
   const tags = await picker.locator("option").evaluateAll(options => options.map(o => (o as HTMLOptionElement).value));
   expect(tags.sort()).toEqual([...catalogs.keys()].sort());
   for (const tag of tags) {
@@ -56,14 +56,16 @@ test("each advertised language translates the instrument without restarting it",
     await picker.selectOption(tag);
     await expect(page.locator("html")).toHaveAttribute("lang", tag);
     await expect(picker).toHaveAccessibleName(copy.language);
-    await expect(page.locator(".language-picker")).toHaveAttribute("title", copy.language);
-    // The tooltip must not come back to screen readers as a description that repeats the name.
-    await expect(picker).toHaveAccessibleDescription("");
+    await expect(page.locator(".controls summary")).toHaveAttribute("title", copy.menu);
+    await expect(page.locator(".controls summary")).toHaveAccessibleName(copy.menu);
+    await expect(page.locator("#tap-mode")).toHaveAccessibleName(copy.tapMode);
+    await expect(page.locator("#tap-mode")).toHaveAccessibleDescription(copy.tapHint);
+    await expect(page.locator("#settings-title")).toHaveText(copy.settings);
     await expect(page.locator("#stage")).toHaveAccessibleName(copy.canvas);
     await expect(page.locator("#playback")).toHaveText(copy.pause);
     await expect(page.locator("#playback")).toHaveAttribute("title", copy.pause);
     const heights = await dock.evaluateAll(controls => controls.map(control => Math.round(control.getBoundingClientRect().height)));
-    expect(heights, `${tag} fits on one line`).toEqual([44, 44]);
+    expect(heights, `${tag} fits on one line`).toEqual([44, 44, 44]);
     await expect(page.locator("#harmony-description")).toHaveText(copy.warmHint);
     await expect(page.locator("#harmony-notes > span").first()).toHaveText(copy.noteNames[5]);
     await expect(page.locator("#selection")).toContainText("C4");
@@ -97,6 +99,7 @@ for (const [preference, expected, dir] of [
     await expect(page.locator("#language")).toHaveValue(expected);
     await expect(page.locator("html")).toHaveAttribute("dir", dir);
     await expect(page.locator("#status")).toHaveText(catalogs.get(expected)!.reduced);
+    await page.locator(".controls summary").click();
     await page.locator("#language").selectOption("fr");
     await expect(page.locator("#status")).toHaveText(catalogs.get("fr")!.reduced);
   });
@@ -104,8 +107,11 @@ for (const [preference, expected, dir] of [
 
 test("drawing, failures and a subsequent language choice use the active catalog", async ({ page }) => {
   await page.goto("/");
+  await page.locator(".controls summary").click();
   await page.locator("#language").selectOption("es");
   await expect(page.locator("#playback")).toHaveText("Pausa");
+  // Close the menu so the water is clear to draw on.
+  await page.locator(".controls summary").click();
   await page.mouse.move(60, 120);
   await page.mouse.down();
   await page.mouse.move(330, 120, { steps: 8 });
@@ -115,6 +121,7 @@ test("drawing, failures and a subsequent language choice use the active catalog"
   await page.route("**/janhyang.riv", route => route.abort());
   await page.reload();
   await expect(page.locator("#status")).toHaveText(catalogs.get("es")!.loadError);
+  await page.locator(".controls summary").click();
   await page.locator("#language").selectOption("ja");
   await expect(page.locator("#status")).toHaveText(catalogs.get("ja")!.loadError);
   await expect(page.getByRole("button", { name: "再読み込み" })).toBeVisible();
@@ -125,6 +132,7 @@ test("an unavailable catalog falls back, and selecting it again can recover", as
   const path = "**/assets/ko-*.json";
   await page.route(path, route => route.abort());
   await page.goto("/");
+  await page.locator(".controls summary").click();
   const picker = page.getByRole("combobox", { name: "Language", exact: true });
   await expect(picker).toHaveValue("en");
   await picker.selectOption("ko");
@@ -138,6 +146,7 @@ test("an unavailable catalog falls back, and selecting it again can recover", as
 test("a late translation cannot overwrite the latest choice", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  await page.locator(".controls summary").click();
   const picker = page.locator("#language");
   let release!: () => void;
   const gate = new Promise<void>(resolve => { release = resolve; });

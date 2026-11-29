@@ -38,9 +38,10 @@ const harmonyFeedback = document.querySelector<HTMLElement>("#harmony-feedback")
 const harmonySeed = document.querySelector<HTMLButtonElement>("#harmony-seed")!;
 const harmonyPluck = document.querySelector<HTMLButtonElement>("#harmony-pluck")!;
 const harmonyDemo = document.querySelector<HTMLButtonElement>("#harmony-demo")!;
+const tapMode = document.querySelector<HTMLButtonElement>("#tap-mode")!;
 const help = document.querySelector<HTMLDetailsElement>(".controls details")!;
+const menu = help.querySelector("summary")!;
 const languagePicker = document.querySelector<HTMLSelectElement>("#language")!;
-const languageCapsule = languagePicker.closest("label")!;
 const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const debug = new URLSearchParams(location.search).has("debug");
 const lines: string[] = [];
@@ -49,6 +50,9 @@ let instrument: InstrumentState = { count: 0, selected: 0, frequency: 0, notesPl
 let lastPlucked = false;
 let gesture: GestureState = { cursor: "crosshair", drawing: false, previewFrequency: 0 };
 let harmonyIndex = 0;
+// Not remembered between visits: turning it on is a click, which lets the
+// first tap sound, as a touch press alone may not.
+let tapping = false;
 let host: TossHost | undefined;
 const dragGuide = createDragGuide(canvas, () => harmonyGuide.checked ? harmonyIndex : null);
 const pointerSession = createPointerSession(canvas, {
@@ -78,6 +82,9 @@ const session = createPlaybackSession({
     if (signal.aborted) return;
     const player = await createPlayer(canvas, note, updateInstrument, updateGesture);
     player.setHarmony(harmonyIndex);
+    player.setTapMode(tapping);
+    // An older cached Rive file can only pull, so it offers no tapping.
+    if (!player.canTap) tapMode.hidden = true;
     host?.ready(player);
     return player;
   },
@@ -111,6 +118,7 @@ function updateHarmony(): void {
     : demo ? messages.demoFeedback
     : instrument.count === 0 ? messages.drawFeedback
     : instrument.count < 3 ? messages.moreStrings
+    : tapping && !tapMode.hidden ? messages.tapPlayOwn
     : messages.playOwn;
   if (harmonyFeedback.textContent !== message) harmonyFeedback.textContent = message;
 }
@@ -222,6 +230,12 @@ harmonyMood.addEventListener("change", () => {
   session.player!.setHarmony(harmonyIndex);
   showHarmony();
 }, { signal: events.signal });
+tapMode.addEventListener("click", () => {
+  tapping = !tapping;
+  tapMode.setAttribute("aria-pressed", String(tapping));
+  session.player?.setTapMode(tapping);
+  updateHarmony();
+}, { signal: events.signal });
 harmonySeed.addEventListener("click", () => {
   if (canPlayInstrument() && instrument.count === 0) session.player!.harmonyStrings();
 }, { signal: events.signal });
@@ -274,8 +288,9 @@ if (import.meta.hot) import.meta.hot.dispose(() => cleanup());
 function renderLanguage(): void {
   languagePicker.value = locale;
   translateDocument(languagePicker.selectedOptions[0].dir);
-  // On the label: a title on the select would repeat its name as a description.
-  languageCapsule.title = messages.language;
+  // The icon-only menu shows its name as a tooltip; the mode explains itself in one.
+  menu.title = messages.menu;
+  tapMode.title = messages.tapHint;
   help.hidden = false;
   canvas.removeAttribute("lang");
   renderSelection();
@@ -322,7 +337,8 @@ async function start(): Promise<void> {
     }
     if (events.signal.aborted) return;
   }
-  languageCapsule.hidden = false;
+  // Revealed with its translation, so it never shows the Korean placeholder.
+  tapMode.hidden = false;
   instrumentControls.hidden = false;
   renderLanguage();
   session.start();

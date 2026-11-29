@@ -33,6 +33,10 @@ export interface Player {
   loadLetter(text: string, knownOwner?: number): void;
   /** Plays a received letter's notes, or stops them. */
   playLetter(): void;
+  /** False for a Rive file older than tapping, which only pulls. */
+  readonly canTap: boolean;
+  /** Pressing a string rings it at once instead of taking hold of it. */
+  setTapMode(on: boolean): void;
   cleanup(): void;
 }
 
@@ -61,6 +65,9 @@ export async function createPlayer(
         stateMachines: "State Machine 1",
         autoBind: true,
         tabIndex: -1,
+        // Every finger reaches the script, which keeps one owner for a pull
+        // and lets each finger ring its own string when tapping.
+        enableMultiTouch: true,
         enableGPUCanvas: true,
         layout: new Layout({ fit: Fit.Layout }),
         onLoad: () => {
@@ -109,6 +116,8 @@ export async function createPlayer(
   const letterIn = model?.string("letterIn");
   const letterOwner = model?.number("letterOwner");
   const playLetter = model?.trigger("playLetter");
+  // Tapping arrived later still.
+  const tapMode = model?.number("tapMode");
   const stateProperties = [count, selected, frequency, notesPlayed, demoPlaying];
   let previousState: InstrumentState | undefined;
   const emitState = () => {
@@ -127,7 +136,7 @@ export async function createPlayer(
   let playing = false;
   const emitGesture = () => {
     const value = playing ? cursor.value : "default";
-    canvas.style.cursor = ["grab", "grabbing", "crosshair"].includes(value) ? value : "default";
+    canvas.style.cursor = ["grab", "grabbing", "crosshair", "pointer"].includes(value) ? value : "default";
     onGestureChange({ cursor: value, drawing: playing && drawing.value > 0,
       previewFrequency: playing ? previewFrequency.value : 0 });
   };
@@ -205,6 +214,8 @@ export async function createPlayer(
       if (letterIn) letterIn.value = text;
     },
     playLetter() { playLetter?.trigger(); },
+    canTap: Boolean(tapMode),
+    setTapMode(on) { if (tapMode) tapMode.value = on ? 1 : 0; },
     cleanup() {
       cursor.off(emitGesture);
       previewFrequency.off(emitGesture);

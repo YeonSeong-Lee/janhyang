@@ -63,6 +63,7 @@
     <ViewModelPropertyString name="letterIn" id="0:78"/>
     <ViewModelPropertyNumber name="letterOwner" id="0:142"/>
     <ViewModelPropertyTrigger name="playLetter" id="0:79"/>
+    <ViewModelPropertyNumber name="tapMode" id="0:144"/>
     <ViewModelInstance name="Default" id="0:41" exports="true">
         <ViewModelInstanceNumber viewModelPropertyId="0:42" propertyValue="0.5" id="0:119"/>
         <ViewModelInstanceNumber viewModelPropertyId="0:43" propertyValue="0.5" id="0:120"/>
@@ -86,6 +87,7 @@
         <ViewModelInstanceString viewModelPropertyId="0:78" propertyValue="" id="0:138"/>
         <ViewModelInstanceNumber viewModelPropertyId="0:142" propertyValue="-1" id="0:143"/>
         <ViewModelInstanceTrigger viewModelPropertyId="0:79" id="0:139"/>
+        <ViewModelInstanceNumber viewModelPropertyId="0:144" propertyValue="0" id="0:145"/>
     </ViewModelInstance>
 </ViewModel>
 </Rive>

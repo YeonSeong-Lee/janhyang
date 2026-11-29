@@ -151,14 +151,16 @@ button[aria-disabled="true"], select:disabled { color: #a8b1bb; cursor: default;
   outline-offset: 2px;
 }
 @media (hover: hover) {
-  button:not([aria-disabled="true"]):hover, .controls summary:hover, .language-picker:hover {
+  button:not([aria-disabled="true"]):hover, .controls summary:hover, #tap-mode:hover {
     background-color: #424b56;
     color: #fff;
   }
+  #tap-mode[aria-pressed="true"]:hover { background-color: #d6edf7; color: #14232c; }
 }
-button:not([aria-disabled="true"]):active, .controls summary:active, .language-picker:active {
+button:not([aria-disabled="true"]):active, .controls summary:active, #tap-mode:active {
   background-color: #4b5764;
 }
+#tap-mode[aria-pressed="true"]:active { background-color: #a3cde0; }
 
 /* The disclosure stays in its original slot while its contents scroll above it. */
 .controls {
@@ -175,12 +177,12 @@ button:not([aria-disabled="true"]):active, .controls summary:active, .language-p
   font-size: .875rem;
   font-weight: 550;
 }
-.controls summary, .language-picker, .help-sheet, .message, #report {
+.controls summary, #tap-mode, .help-sheet, .message, #report {
   background: var(--surface);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
 }
-.controls summary, .language-picker::before, .help-sheet, .message, #report {
+.controls summary, #tap-mode, .help-sheet, .message, #report {
   border: 1px solid var(--line);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%);
 }
@@ -188,7 +190,7 @@ button:not([aria-disabled="true"]):active, .controls summary:active, .language-p
 .help-sheet, .message, #report {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%), 0 .5rem 2rem rgb(0 0 0 / 32%);
 }
-#playback, .controls summary, .language-picker {
+#playback, #tap-mode, .controls summary {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -232,72 +234,34 @@ button:not([aria-disabled="true"]):active, .controls summary:active, .language-p
   clip-path: none;
 }
 
-.controls details { min-width: 0; }
-.controls summary {
+/* The mode is the dock's only text, so it alone gives way on a narrow row. */
+#tap-mode {
+  flex: 0 1 auto;
+  gap: .5rem;
   padding: .55rem .95rem;
-  list-style: none;
-  overflow-wrap: anywhere;
-  text-align: center;
+  text-align: start;
 }
-.controls summary::-webkit-details-marker { display: none; }
-.controls details[open] summary { border-color: var(--water); background: var(--control); }
-
-.language-picker {
-  position: relative;
-  min-width: 44px;
-  color: var(--secondary);
-}
-/* The select is the capsule's whole box: WebKit doesn't open it from a click on the label. */
-.language-picker select {
-  field-sizing: content;
-  width: auto;
-  max-width: 15rem;
-  padding-block: 0;
-  padding-inline: 2.5rem 2.125rem;
-  border: 0;
-  border-radius: inherit;
-  color: inherit;
-  background: transparent;
-  text-overflow: ellipsis;
-  -webkit-appearance: none;
-  appearance: none;
-}
-.language-picker option { color: #f0f3f7; background: #20242a; }
-.language-picker::before, .language-picker::after, .language-icon {
-  position: absolute;
-  pointer-events: none;
-}
-/* The border is an overlay, so snapping it to device pixels can't resize the capsule around the select. */
-.language-picker::before {
-  content: "";
-  inset: 0;
-  border-radius: inherit;
-}
-.language-icon {
-  inset-block: 0;
-  inset-inline-start: .9375rem;
-  width: 1.0625rem;
-  height: 1.0625rem;
-  margin-block: auto;
+#tap-mode[aria-pressed="true"] { border-color: var(--water); color: #14232c; background: var(--water); }
+.dock-icon {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.language-picker::after {
-  content: "";
-  box-sizing: border-box;
-  top: 50%;
-  inset-inline-end: 1.0625rem;
-  width: .4375rem;
-  height: .4375rem;
-  border: solid currentColor;
-  border-width: 0 1.5px 1.5px 0;
-  transform: translateY(-70%) rotate(45deg);
+
+.controls details { flex: none; }
+.controls summary {
+  width: max(44px, 2.75em);
+  height: max(44px, 2.75em);
+  padding: 0;
+  list-style: none;
 }
-.language-picker:focus-within { outline: 2px solid var(--water); outline-offset: 2px; }
-.language-picker select:focus-visible { outline: none; }
+.controls summary::-webkit-details-marker { display: none; }
+.controls details[open] summary { border-color: var(--water); background: var(--control); }
 
 .help-sheet {
   position: absolute;
@@ -319,6 +283,20 @@ button:not([aria-disabled="true"]):active, .controls summary:active, .language-p
 .help-sheet > p + p { margin-top: .65rem; }
 #instructions { color: #e3eaf1; }
 .help-sheet > p { color: var(--secondary); }
+#settings {
+  margin-bottom: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.language-setting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem .75rem;
+}
+.language-setting label { display: flex; align-items: center; gap: .5rem; color: var(--secondary); }
+#language { flex: 1 1 10rem; width: auto; max-width: 16rem; }
 .help-sheet select { width: 100%; }
 #instrument-controls {
   min-width: 0;
@@ -326,7 +304,7 @@ button:not([aria-disabled="true"]):active, .controls summary:active, .language-p
   padding: 0;
   border: 0;
 }
-#instrument-controls legend, #harmony-title {
+#instrument-controls legend, #harmony-title, #settings-title, #help-title {
   margin: 0 0 .875rem;
   padding: 0;
   font-size: 1.125rem;
@@ -376,13 +354,9 @@ button:not([aria-disabled="true"]):active, .controls summary:active, .language-p
 }
 
 @media (max-width: 36rem) {
-  .controls summary { padding-inline: .75rem; }
+  #tap-mode { padding-inline: .75rem; }
   /* Icon-only controls stop growing here, leaving enlarged text the room it needs. */
-  #playback { width: 44px; height: 44px; }
-  .language-picker { flex: none; }
-  .language-picker select { width: 44px; height: 44px; padding: 0; opacity: 0; }
-  .language-picker::after { display: none; }
-  .language-icon { inset-inline: 0; margin-inline: auto; }
+  #playback, .controls summary { width: 44px; height: 44px; }
   .water-title { top: 18%; }
 }
 @media (max-height: 28rem) {
@@ -393,12 +367,14 @@ button:not([aria-disabled="true"]):active, .controls summary:active, .language-p
 }
 @media (forced-colors: active) {
   /* The canvas stays dark under a light palette, so the ring belongs on the capsule's own background. */
-  #playback:focus-visible, .controls summary:focus-visible, .language-picker:focus-within { outline-offset: -4px; }
+  #playback:focus-visible, .controls summary:focus-visible, #tap-mode:focus-visible { outline-offset: -4px; }
+  /* A fill is all that marks the mode as on, and forced colors would drop it. */
+  #tap-mode[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
 }
 @media (prefers-reduced-motion: reduce) {
   .water-intro { transition: none; }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   :root { --surface: #20242a; --line: #7b8794; --secondary: #e0e5e9; }
-  .controls summary, .language-picker, .help-sheet, .message, #report { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .controls summary, #tap-mode, .help-sheet, .message, #report { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
