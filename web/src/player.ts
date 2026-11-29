@@ -27,6 +27,12 @@ export interface Player {
   createString(length: number): void;
   selectString(direction: -1 | 1): void;
   pluckString(strength: number): void;
+  /** The kept strings and the notes last played on them by hand, as link text; "" when there is none. */
+  letter(): string;
+  /** Lays a received letter's strings on the water. A faulty letter changes nothing. */
+  loadLetter(text: string): void;
+  /** Plays a received letter's notes, or stops them. */
+  playLetter(): void;
   cleanup(): void;
 }
 
@@ -98,6 +104,10 @@ export async function createPlayer(
     rive.cleanup();
     throw new Error("The instrument's controls are missing from the Rive file");
   }
+  // Letters arrived with a later Rive file. A cached older file still plays.
+  const letter = model?.string("letter");
+  const letterIn = model?.string("letterIn");
+  const playLetter = model?.trigger("playLetter");
   const stateProperties = [count, selected, frequency, notesPlayed, demoPlaying];
   let previousState: InstrumentState | undefined;
   const emitState = () => {
@@ -188,6 +198,9 @@ export async function createPlayer(
       pluckStrength.value = strength;
       pluck.trigger();
     },
+    letter() { return letter?.value ?? ""; },
+    loadLetter(text) { if (letterIn) letterIn.value = text; },
+    playLetter() { playLetter?.trigger(); },
     cleanup() {
       cursor.off(emitGesture);
       previewFrequency.off(emitGesture);

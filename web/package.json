@@ -7,6 +7,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:toss": "tsc --noEmit && vite build --mode toss && ait build",
+    "deploy:toss": "ait deploy",
     "test": "pnpm build && playwright test",
     "preview": "vite preview"
   },
@@ -17,6 +19,7 @@
     "vite": "^8.3.8"
   },
   "dependencies": {
+    "@apps-in-toss/web-framework": "3.11.0",
     "@rive-app/webgl2-threads": "2.50.0"
   }
 }

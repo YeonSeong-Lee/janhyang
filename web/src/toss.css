@@ -1,0 +1,55 @@
+/* Toss draws its own buttons over the top of the page and reports the insets itself. */
+:root { --bottom: max(1.25rem, var(--toss-bottom, 0px), env(safe-area-inset-bottom)); }
+.message { top: calc(max(var(--toss-top, 0px), env(safe-area-inset-top)) + 3.5rem); }
+@media (max-height: 28rem) {
+  :root { --bottom: max(.5rem, var(--toss-bottom, 0px), env(safe-area-inset-bottom)); }
+}
+
+#share {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: max(44px, 2.75em);
+  height: max(44px, 2.75em);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--secondary);
+  background: var(--surface);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%);
+}
+#share svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#share:active { background: var(--control); }
+#share:focus-visible { outline: 2px solid var(--water); outline-offset: 2px; }
+@media (max-width: 36rem) { #share { width: 44px; height: 44px; } }
+
+/* A received tune, offered above the controls without covering the water. */
+#listen {
+  position: fixed;
+  z-index: 3;
+  inset-inline: 0;
+  bottom: calc(var(--bottom) + max(44px, 2.75em) + .75rem);
+  width: max-content;
+  max-width: calc(100% - 2 * var(--edge));
+  margin-inline: auto;
+  padding: .55rem 1.1rem;
+  border: 1px solid var(--water);
+  border-radius: max(22px, 1.5rem);
+  color: #16222c;
+  background: #e2ecf2;
+  font-size: .875rem;
+  line-height: 1.35;
+}
+#listen[aria-pressed="true"] { color: var(--water); background: var(--surface); }
+#listen:focus-visible { outline: 2px solid var(--water); outline-offset: 2px; }
