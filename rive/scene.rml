@@ -61,6 +61,7 @@
     <ViewModelPropertyTrigger name="playPhrase" id="0:76"/>
     <ViewModelPropertyString name="letter" id="0:77"/>
     <ViewModelPropertyString name="letterIn" id="0:78"/>
+    <ViewModelPropertyNumber name="letterOwner" id="0:142"/>
     <ViewModelPropertyTrigger name="playLetter" id="0:79"/>
     <ViewModelInstance name="Default" id="0:41" exports="true">
         <ViewModelInstanceNumber viewModelPropertyId="0:42" propertyValue="0.5" id="0:119"/>
@@ -83,6 +84,7 @@
         <ViewModelInstanceTrigger viewModelPropertyId="0:76" id="0:136"/>
         <ViewModelInstanceString viewModelPropertyId="0:77" propertyValue="" id="0:137"/>
         <ViewModelInstanceString viewModelPropertyId="0:78" propertyValue="" id="0:138"/>
+        <ViewModelInstanceNumber viewModelPropertyId="0:142" propertyValue="-1" id="0:143"/>
         <ViewModelInstanceTrigger viewModelPropertyId="0:79" id="0:139"/>
     </ViewModelInstance>
 </ViewModel>

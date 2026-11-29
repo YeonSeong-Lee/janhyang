@@ -8,6 +8,15 @@ import { Vector } from "rive/vector";
 
 /// The most strings kept; drawing one more lets the oldest go.
 export const MAX_KEPT: i32 = 12;
+// A shared surface keeps at most 12 strings. Even if each has a different
+// maker and the sender has no string, a new player can take an unused colour.
+const COLOURS: StaticArray<Color> = [
+    Color.rgb(150, 205, 255), Color.rgb(255, 110, 160), Color.rgb(108, 231, 150), Color.rgb(181, 141, 255),
+    Color.rgb(255, 205, 77), Color.rgb(65, 213, 223), Color.rgb(255, 143, 90), Color.rgb(129, 148, 255),
+    Color.rgb(187, 222, 78), Color.rgb(237, 120, 231), Color.rgb(66, 165, 255), Color.rgb(245, 206, 170),
+    Color.rgb(64, 183, 151), Color.rgb(253, 94, 91), Color.rgb(199, 174, 229), Color.rgb(213, 226, 231),
+];
+export const OWNERS: i32 = COLOURS.length;
 
 // Points from a string within which a press takes hold of it, and within
 // which the pointer, not pressed, marks where it would.
@@ -78,6 +87,8 @@ export class StringLine {
     length: f64 = 1;
     /// Pitch in Hz it sounds.
     frequency: f64 = 220;
+    /// The number of the person who made it; it is drawn in their colour.
+    owner: i32 = 0;
     /// Swings a second it is seen to make, far slower than it sounds.
     rate: f64 = 8;
 
@@ -304,6 +315,9 @@ export class Struck {
 export class Strings {
     lines: Array<StringLine> = [];
     height: f64 = 1;
+    /// The number of the person playing here. It is 0 until a letter from
+    /// someone else is opened, and new strings are theirs.
+    owner: i32 = 0;
 
     get previewFrequency(): f64 {
         if (!this.drawing) return 0;
@@ -522,6 +536,7 @@ export class Strings {
             }
         }
         let line = new StringLine(ax, ay, bx, by, this.height);
+        line.owner = this.owner;
         this.lines.push(line);
         return line;
     }
@@ -666,17 +681,19 @@ export class Strings {
             let tension = line.tension;
             let lift = hoverDrawn == line && this.held == null ? hoverShown : 0;
             let heat = inkColor(0.15 + 0.7 * tension);
+            // Keep the maker's tint visible even at the peak of a pluck.
+            let highlight = line.owner == 0 ? 1.0 : 0.4;
             let glowAlpha = (70 + 40 * lift + 120 * tension) * presence;
             paint.thickness = <f32>(7 + 5 * tension);
             paint.feather = <f32>(9 + 6 * tension);
-            paint.color = Color.lerp(Color.rgba(150, 205, 255, <i32>glowAlpha),
+            paint.color = Color.lerp(withAlpha(glowOf(line.owner), <i32>glowAlpha),
                 withAlpha(heat, <i32>glowAlpha),
-                <f32>Math.min(tension * 1.6, 1));
+                <f32>(Math.min(tension * 1.6, 1) * highlight));
             renderer.drawPath(line.path, paint);
             paint.thickness = <f32>(1.6 - 0.4 * tension + 0.3 * lift);
             paint.feather = 0;
-            paint.color = Color.lerp(Color.rgba(232, 242, 255, <i32>(235 * presence)),
-                Color.rgba(255, 252, 245, <i32>(255 * presence)), <f32>tension);
+            paint.color = Color.lerp(withAlpha(coreOf(line.owner), <i32>(235 * presence)),
+                Color.rgba(255, 252, 245, <i32>(255 * presence)), <f32>(tension * highlight));
             renderer.drawPath(line.path, paint);
         }
         // Under the finger, the point it holds the string by.
@@ -695,8 +712,8 @@ export class Strings {
             let at = this.pointOn(hoverDrawn, this.hoverAlong);
             this.drawGrip(renderer, at, 11 + 3 * (1 - hoverShown), hoverShown);
             this.drawDot(renderer, at, 2.4 * hoverShown,
-                Color.rgba(150, 205, 255, <i32>(110 * hoverShown)),
-                Color.rgba(232, 242, 255, <i32>(200 * hoverShown)));
+                withAlpha(glowOf(hoverDrawn.owner), <i32>(110 * hoverShown)),
+                withAlpha(coreOf(hoverDrawn.owner), <i32>(200 * hoverShown)));
         }
         if (this.drawing) {
             // Faint while too short to be a string, brightening as it gets
@@ -710,7 +727,7 @@ export class Strings {
             draft.lineTo(Vector.xy(<f32>this.endX, <f32>this.endY));
             paint.thickness = <f32>(1.0 + 0.3 * enough);
             paint.feather = 0;
-            paint.color = Color.rgba(232, 242, 255, <i32>(70 + 80 * enough));
+            paint.color = withAlpha(coreOf(this.owner), <i32>(70 + 80 * enough));
             renderer.drawPath(draft, paint);
         } else if (this.shrink > 0) {
             let left = smooth(this.shrink);
@@ -722,7 +739,7 @@ export class Strings {
                 <f32>(this.startY + (this.shrinkY - this.startY) * left)));
             paint.thickness = 1.0;
             paint.feather = 0;
-            paint.color = Color.rgba(232, 242, 255, <i32>(70 * left));
+            paint.color = withAlpha(coreOf(this.owner), <i32>(70 * left));
             renderer.drawPath(draft, paint);
         }
     }
@@ -764,6 +781,15 @@ export function inkColor(amount: f64): Color {
         return Color.lerp(Color.rgb(26, 217, 230), Color.rgb(255, 158, 38), <f32>((a - 0.33) / 0.33));
     }
     return Color.lerp(Color.rgb(255, 158, 38), Color.rgb(255, 242, 217), <f32>((a - 0.66) / 0.34));
+}
+
+export function glowOf(owner: i32): Color {
+    return COLOURS[owner];
+}
+
+export function coreOf(owner: i32): Color {
+    if (owner == 0) return Color.rgb(232, 242, 255);
+    return Color.lerp(glowOf(owner), Color.rgb(255, 255, 255), 0.22);
 }
 
 export function withAlpha(color: Color, alpha: i32): Color {

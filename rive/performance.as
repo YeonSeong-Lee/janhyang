@@ -1,10 +1,9 @@
 import { Renderer } from "rive/renderer";
-import { Color } from "rive/color";
-import { Strings, StringLine, Struck, RELEASED_TAP, RELEASED_STRING, RELEASED_PLUCK } from "./strings";
+import { Strings, StringLine, Struck, glowOf, coreOf, withAlpha, RELEASED_TAP, RELEASED_STRING, RELEASED_PLUCK } from "./strings";
 import { Controls } from "./controls";
 import { Guide } from "./guide";
 import { Phrase } from "./phrase";
-import { Played, LONGEST_GAP, MAX_LETTER_NOTES, readLetter, writeLetter } from "./letter";
+import { Letter, Played, LONGEST_GAP, MAX_LETTER_NOTES, readLetter, writeLetter } from "./letter";
 
 // How close to the edges a received string may lie: Toss's buttons above,
 // the controls and the listen button below.
@@ -45,7 +44,7 @@ export class Performance {
     private letterLines: Array<StringLine> = [];
     private letterStrengths: Array<f64> = [];
     private letterGaps: Array<f64> = [];
-    private pendingLetter: string = "";
+    private pendingLetter: Letter? = null;
 
     get selected(): StringLine? { return this.controls.current(this.strings); }
     get count(): i32 { return this.controls.kept(this.strings).length; }
@@ -66,10 +65,10 @@ export class Performance {
         this.height = height;
         this.strings.height = height;
         this.guide.resize(width, height);
-        if (this.pendingLetter.length > 0 && width > 0 && height > 0) {
-            let text = this.pendingLetter;
-            this.pendingLetter = "";
-            this.loadLetter(text);
+        let pending = this.pendingLetter;
+        if (pending != null && width > 0 && height > 0) {
+            this.pendingLetter = null;
+            this.placeLetter(pending);
         }
     }
 
@@ -220,19 +219,26 @@ export class Performance {
     /// The kept strings and the notes last played on them by hand, as a
     /// letter, or "" when there is no string.
     letter(): string {
-        return writeLetter(this.controls.kept(this.strings), this.played, this.width, this.height);
+        return writeLetter(this.controls.kept(this.strings), this.played, this.width, this.height, this.strings.owner);
     }
 
     /// Lays a received letter's strings on the water in place of any there,
-    /// silently. A faulty letter changes nothing. Before the first resize the
-    /// letter waits for the scene's size.
-    loadLetter(text: string): bool {
-        if (this.width <= 0 || this.height <= 0) {
-            this.pendingLetter = text;
-            return false;
-        }
+    /// silently, each still its maker's. Strings made after it are the
+    /// reader's. A faulty letter changes nothing. Before the first resize
+    /// the letter waits for the scene's size.
+    loadLetter(text: string, knownOwner: i32 = -1): bool {
         let letter = readLetter(text);
         if (letter == null) return false;
+        this.strings.owner = letter.reader(knownOwner);
+        if (this.width <= 0 || this.height <= 0) {
+            this.pendingLetter = letter;
+            return false;
+        }
+        this.placeLetter(letter);
+        return true;
+    }
+
+    private placeLetter(letter: Letter): void {
         this.beginControl();
         this.showSelection = false;
         while (this.strings.lines.length > 0) this.strings.remove(this.strings.lines[0]);
@@ -263,6 +269,7 @@ export class Performance {
             let line = this.strings.add(ax, ay, bx, by);
             // The sender's pitch, not this screen's length for it.
             line.frequency = source.frequency;
+            line.owner = source.owner;
             added.push(line);
         }
         this.letterLines = [];
@@ -278,7 +285,6 @@ export class Performance {
         this.strings.released = RELEASED_STRING;
         this.guide.released(this.strings);
         this.revision++;
-        return true;
     }
 
     /// Plays the received notes back, or stops them. True while playing.
@@ -296,7 +302,7 @@ export class Performance {
         let selected = this.selected;
         if (this.showSelection && selected != null) {
             this.strings.drawDot(renderer, this.strings.pointOn(selected, 0.5), 4,
-                Color.rgba(185, 223, 255, 150), Color.rgb(232, 242, 255));
+                withAlpha(glowOf(selected.owner), 150), coreOf(selected.owner));
         }
     }
 }

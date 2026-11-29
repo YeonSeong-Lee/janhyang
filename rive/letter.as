@@ -2,18 +2,27 @@
 // on it and the notes last played by hand. It travels in a link, so it is
 // plain text of digits and the separators `~`, `_` and `.`:
 //
-//   1~x1.y1.x2.y2.pitch_…~string.strength.gap_…
+//   2~x1.y1.x2.y2.pitch.owner_…~string.strength.gap_…~writer
 //
 // Positions are thousandths of the scene's width and height, pitch is tenths
 // of a hertz, strength is percent and gap is hundredths of a second before
 // the note. Anyone can write a link, so every field is checked and a letter
 // with any fault is refused whole.
-import { StringLine, MAX_KEPT } from "./strings";
+//
+// Each person on a surface has a number, and a string keeps its owner's, so
+// everyone's strings are drawn in their own colour. `writer` is the sender's
+// number. The host can recognise a returning player's number. A new player
+// takes the first number that neither a string nor the sender is using.
+//
+// Letters written before owners, `1~x1.y1.x2.y2.pitch_…~string.strength.gap_…`,
+// are still read: all their strings are the first person's.
+import { StringLine, MAX_KEPT, OWNERS } from "./strings";
 
 export const MAX_LETTER_NOTES: i32 = 32;
 // The longest silence a letter keeps between notes, in seconds.
 export const LONGEST_GAP: f64 = 1.5;
-const VERSION: string = "1";
+const VERSION: string = "2";
+const OWNERLESS: string = "1";
 const MAX_TEXT: i32 = 1200;
 // The widest range five digits hold: a short string on a tall screen sounds
 // far above any instrument, and the letter keeps it as it was.
@@ -26,6 +35,7 @@ export class LetterLine {
     x2: f64 = 0;
     y2: f64 = 0;
     frequency: f64 = 0;
+    owner: i32 = 0;
 }
 
 export class LetterNote {
@@ -37,6 +47,18 @@ export class LetterNote {
 export class Letter {
     lines: Array<LetterLine> = [];
     notes: Array<LetterNote> = [];
+    writer: i32 = 0;
+
+    reader(knownOwner: i32): i32 {
+        if (knownOwner >= 0 && knownOwner < OWNERS) return knownOwner;
+        for (let owner = 0; owner < OWNERS; owner++) {
+            let free = owner != this.writer;
+            for (let i = 0; free && i < this.lines.length; i++) free = this.lines[i].owner != owner;
+            if (free) return owner;
+        }
+        // Unreachable: a letter names fewer people than there are numbers.
+        return 0;
+    }
 }
 
 /// A note played by hand, kept to send.
@@ -56,16 +78,17 @@ function whole(value: f64, low: f64, high: f64): string {
     return (<i32>Math.round(Math.min(Math.max(value, low), high))).toString();
 }
 
-/// Writes `lines` and the notes played on them. Notes on strings no longer
-/// kept are left out. Empty when there is no string to send.
-export function writeLetter(lines: Array<StringLine>, played: Array<Played>, width: f64, height: f64): string {
+/// Writes the kept strings and the notes played on them by hand.
+/// Notes on retired strings are left out. Empty when there is no string.
+export function writeLetter(lines: Array<StringLine>, played: Array<Played>, width: f64, height: f64,
+    writer: i32): string {
     if (lines.length == 0 || width <= 0 || height <= 0) return "";
     let parts: Array<string> = [];
     for (let i = 0; i < lines.length && i < MAX_KEPT; i++) {
         let line = lines[i];
         parts.push(whole(line.ax / width * 1000, 0, 1000) + "." + whole(line.ay / height * 1000, 0, 1000) + "." +
             whole(line.bx / width * 1000, 0, 1000) + "." + whole(line.by / height * 1000, 0, 1000) + "." +
-            whole(line.frequency * 10, LOWEST_PITCH, HIGHEST_PITCH));
+            whole(line.frequency * 10, LOWEST_PITCH, HIGHEST_PITCH) + "." + line.owner.toString());
     }
     let notes: Array<string> = [];
     for (let i = 0; i < played.length; i++) {
@@ -76,7 +99,7 @@ export function writeLetter(lines: Array<StringLine>, played: Array<Played>, wid
         let gap = notes.length == 0 ? 0 : note.gap * 100;
         notes.push(index.toString() + "." + whole(note.strength * 100, 10, 100) + "." + whole(gap, 0, LONGEST_GAP * 100));
     }
-    return VERSION + "~" + parts.join("_") + "~" + notes.join("_");
+    return VERSION + "~" + parts.join("_") + "~" + notes.join("_") + "~" + writer.toString();
 }
 
 // A whole number of at most five digits within [low, high], or -1.
@@ -94,20 +117,28 @@ function field(text: string, low: i32, high: i32): i32 {
 export function readLetter(text: string): Letter? {
     if (text.length == 0 || text.length > MAX_TEXT) return null;
     let parts = text.split("~");
-    if (parts.length != 3 || parts[0] != VERSION || parts[1].length == 0) return null;
+    let owned = parts[0] == VERSION;
+    if (!owned && parts[0] != OWNERLESS) return null;
+    if (parts.length != (owned ? 4 : 3) || parts[1].length == 0) return null;
     let letter = new Letter();
+    if (owned) {
+        letter.writer = field(parts[3], 0, OWNERS - 1);
+        if (letter.writer < 0) return null;
+    }
     let lines = parts[1].split("_");
     if (lines.length > MAX_KEPT) return null;
     for (let i = 0; i < lines.length; i++) {
         let fields = lines[i].split(".");
-        if (fields.length != 5) return null;
+        if (fields.length != (owned ? 6 : 5)) return null;
         let x1 = field(fields[0], 0, 1000);
         let y1 = field(fields[1], 0, 1000);
         let x2 = field(fields[2], 0, 1000);
         let y2 = field(fields[3], 0, 1000);
         let pitch = field(fields[4], LOWEST_PITCH, HIGHEST_PITCH);
-        if (x1 < 0 || y1 < 0 || x2 < 0 || y2 < 0 || pitch < 0) return null;
+        let owner = owned ? field(fields[5], 0, OWNERS - 1) : 0;
+        if (x1 < 0 || y1 < 0 || x2 < 0 || y2 < 0 || pitch < 0 || owner < 0) return null;
         let line = new LetterLine();
+        line.owner = owner;
         line.x1 = <f64>x1 / 1000;
         line.y1 = <f64>y1 / 1000;
         line.x2 = <f64>x2 / 1000;

@@ -45,6 +45,7 @@ export class Main extends Layout {
     drawingProperty: PropertyNumber? = null;
     letterProperty: PropertyString? = null;
     letterInProperty: PropertyString? = null;
+    letterOwnerProperty: PropertyNumber? = null;
     cancelSerial: f64 = 0;
     // The received letter last handed to the performance.
     letterIn: string = "";
@@ -96,6 +97,7 @@ export class Main extends Layout {
             this.drawingProperty = model.getNumber("drawing");
             this.letterProperty = model.getString("letter");
             this.letterInProperty = model.getString("letterIn");
+            this.letterOwnerProperty = model.getNumber("letterOwner");
         }
         let cancel = this.cancelProperty;
         if (cancel != null && cancel.value != this.cancelSerial) {
@@ -107,7 +109,8 @@ export class Main extends Layout {
         let letterIn = this.letterInProperty;
         if (letterIn != null && letterIn.value != this.letterIn) {
             this.letterIn = letterIn.value;
-            if (this.letterIn.length > 0) this.performance.loadLetter(this.letterIn);
+            let owner = this.letterOwnerProperty;
+            if (this.letterIn.length > 0) this.performance.loadLetter(this.letterIn, owner != null ? <i32>owner.value : -1);
         }
     }
 

@@ -15,8 +15,22 @@ export interface TossHost {
 // A link preview is fetched from outside Toss, so the image has a public address.
 const SHARE_IMAGE = "https://janhyang.yeonseong.dev/og-toss.png";
 const MOODS = 3;
-// What rive/letter.as writes: strings, then the notes played on them.
-const LETTER = /^1~[0-9._]{1,700}~[0-9._]{0,400}$/;
+// The Rive script validates every field after this envelope check.
+const LEGACY_LETTER = /^1~[0-9._]{1,700}~[0-9._]{0,400}$/;
+const COLORED_LETTER = /^2~[0-9._]{1,700}~[0-9._]{0,400}~([0-9]|1[0-5])$/;
+
+function shareable(text: string): boolean {
+  return LEGACY_LETTER.test(text) || COLORED_LETTER.test(text);
+}
+
+// A palette slot carries a random mark for this exchange. A device remembers
+// only the marks it sent, so it can recognise its strings in a forwarded reply.
+function readPalette(text: string): string[] {
+  if (text.length > 16 * 17 - 1) return [];
+  const marks = text.split(".");
+  return marks.length <= 16 && marks.every(mark => mark === "" || /^[0-9a-f]{16}$/.test(mark)) ? marks : [];
+}
+
 const copy = {
   ko: {
     share: "수면 편지 보내기",
@@ -123,8 +137,11 @@ export function connectToss(options: {
   const sharedMood = Number(query.get("mood") ?? NaN);
   const fromShare = query.get("from") === "share";
   if (fromShare && Number.isInteger(sharedMood) && sharedMood >= 0 && sharedMood < MOODS) options.setMood(sharedMood);
-  // The script checks every field again; this only keeps junk out of it.
-  const received = fromShare && LETTER.test(query.get("letter") ?? "") ? query.get("letter")! : "";
+  const incoming = query.get("letter") ?? "";
+  const received = fromShare && shareable(incoming) ? incoming : "";
+  const palette = COLORED_LETTER.test(received) ? readPalette(query.get("palette") ?? "") : [];
+  const knownOwner = palette.findIndex(mark => mark !== "" && stored(`ink:${mark}`) !== null);
+  let ownMark = knownOwner >= 0 ? palette[knownOwner] : undefined;
   const receivedNotes = noteCount(received);
   // The isolation worker reloads a first visit once. That is still one visit.
   let visits = Number(stored("visits") ?? 0);
@@ -170,12 +187,22 @@ export function connectToss(options: {
   }, { signal: options.signal });
 
   async function link(withLetter: string): Promise<string> {
-    const letter = withLetter ? `&letter=${encodeURIComponent(withLetter)}${received ? "&reply=1" : ""}` : "";
+    let letter = withLetter ? `&letter=${encodeURIComponent(withLetter)}${received ? "&reply=1" : ""}` : "";
+    const writer = COLORED_LETTER.exec(withLetter)?.[1];
+    if (writer !== undefined) {
+      if (ownMark === undefined) {
+        const bytes = crypto.getRandomValues(new Uint8Array(8));
+        ownMark = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+      }
+      palette[Number(writer)] = ownMark;
+      letter += `&palette=${palette.join(".")}`;
+    }
     const made = await Share.createLink({
       path: `intoss://${TOSS_APP_NAME}?from=share&mood=${options.mood()}${letter}`,
       ogImageUrl: SHARE_IMAGE,
     });
     if (!made) throw new Error("empty share link");
+    if (writer !== undefined) store(`ink:${ownMark}`, "1");
     return made;
   }
 
@@ -185,7 +212,7 @@ export function connectToss(options: {
     sharing = true;
     const words = text();
     let letter = options.player()?.letter() ?? "";
-    if (!LETTER.test(letter)) letter = "";
+    if (!shareable(letter)) letter = "";
     const notes = noteCount(letter);
     log("share_tap", "click", { mood: options.mood(), strings: letter ? letter.split("~")[1].split("_").length : 0,
       notes, reply: received ? 1 : 0 });
@@ -237,7 +264,7 @@ export function connectToss(options: {
     ready(player) {
       if (!received) return;
       awaitingLetter = true;
-      player.loadLetter(received);
+      player.loadLetter(received, knownOwner);
     },
     instrument(state) {
       const before = previous;
