@@ -30,7 +30,7 @@ async function contribute(page: Page, address: URL, owners: number[]): Promise<U
   await page.locator("#create-string").click();
   await expect(page.locator("#selection")).toContainText(`전체 ${owners.length}개`);
   await page.locator("#pluck-string").click();
-  await expect(page.locator("#selection")).toContainText("튕겼습니다");
+  await expect(page.locator("#selection")).toContainText("튕겼어요");
   await page.locator("summary").click();
   await page.locator("#share").click();
   const html = page.locator("html");
@@ -46,6 +46,9 @@ async function contribute(page: Page, address: URL, owners: number[]): Promise<U
 }
 
 test("a forwarded water letter keeps each maker's colour and recognises a returning maker", async ({ browser }, testInfo) => {
+  // A Toss build and five exchanges on three pages take about 20 s on a laptop
+  // and more than the default 45 s on CI.
+  test.setTimeout(150_000);
   // The normal web build excludes sharing. Build the same Toss entry used by the mini-app.
   const config = { mode: "toss", build: { outDir: testInfo.outputPath("dist-toss") }, logLevel: "error" } as const;
   await build(config);
