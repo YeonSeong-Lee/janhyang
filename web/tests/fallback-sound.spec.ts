@@ -7,10 +7,10 @@ const unisolatedURL = "http://127.0.0.1:4188/janhyang/?debug";
 test("without isolation, Web Audio plays each plucked note", async ({ page }) => {
   // Without isolation the file runs without threads, and on a machine without
   // a GPU it draws every frame on the main thread. A phone-sized screen keeps
-  // that cheap for this test and the tests running beside it, and the clicks
-  // do not wait for the page to settle between frames.
+  // that cheap for this test and the tests running beside it. The buttons get
+  // their click directly, so nothing waits for a frame or for the help sheet.
   await page.setViewportSize({ width: 360, height: 640 });
-  const press = (selector: string) => page.locator(selector).click({ force: true });
+  const press = (selector: string) => page.locator(selector).dispatchEvent("click");
   await page.addInitScript(() => {
     navigator.serviceWorker.register = () => Promise.reject(new Error("Registration blocked"));
     const played: number[] = [];
@@ -28,12 +28,11 @@ test("without isolation, Web Audio plays each plucked note", async ({ page }) =>
   await expect(page.locator("#notice")).not.toContainText("소리를 재생할 수 없어");
 
   // The buttons play, rather than long drags.
-  await press("summary");
-  for (const length of ["0.75", "0.3"]) {
-    await page.locator("#string-length").selectOption(length, { force: true });
+  for (const [count, length] of [[1, "0.75"], [2, "0.3"]] as const) {
+    await page.locator("#string-length").evaluate((select: HTMLSelectElement, value) => { select.value = value; }, length);
     await press("#create-string");
+    await expect(page.locator("#selection")).toContainText(`전체 ${count}개 중 ${count}번째`);
   }
-  await expect(page.locator("#selection")).toContainText("전체 2개 중 2번째");
   // The short string, then the long one.
   await press("#pluck-string");
   await expect.poll(() => page.evaluate(() => (window as unknown as { played: number[] }).played.length)).toBe(1);
