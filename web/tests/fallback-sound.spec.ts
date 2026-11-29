@@ -5,8 +5,12 @@ import { expect, test } from "@playwright/test";
 const unisolatedURL = "http://127.0.0.1:4188/janhyang/?debug";
 
 test("without isolation, Web Audio plays each plucked note", async ({ page }) => {
-  // The file runs without threads here, so give it more time than an isolated page.
-  test.setTimeout(90_000);
+  // Without isolation the file runs without threads, and on a machine without
+  // a GPU it draws every frame on the main thread. A phone-sized screen keeps
+  // that cheap for this test and the tests running beside it, and the clicks
+  // do not wait for the page to settle between frames.
+  await page.setViewportSize({ width: 360, height: 640 });
+  const press = (selector: string) => page.locator(selector).click({ force: true });
   await page.addInitScript(() => {
     navigator.serviceWorker.register = () => Promise.reject(new Error("Registration blocked"));
     const played: number[] = [];
@@ -23,20 +27,19 @@ test("without isolation, Web Audio plays each plucked note", async ({ page }) =>
   await expect(page.getByRole("button", { name: "일시정지", exact: true })).toBeEnabled();
   await expect(page.locator("#notice")).not.toContainText("소리를 재생할 수 없어");
 
-  // Without isolation the file runs on the main thread, which is slow on a
-  // machine without a GPU, so the buttons play rather than long drags.
-  await page.locator("summary").click();
+  // The buttons play, rather than long drags.
+  await press("summary");
   for (const length of ["0.75", "0.3"]) {
-    await page.locator("#string-length").selectOption(length);
-    await page.locator("#create-string").click();
+    await page.locator("#string-length").selectOption(length, { force: true });
+    await press("#create-string");
   }
   await expect(page.locator("#selection")).toContainText("전체 2개 중 2번째");
   // The short string, then the long one.
-  await page.locator("#pluck-string").click();
+  await press("#pluck-string");
   await expect.poll(() => page.evaluate(() => (window as unknown as { played: number[] }).played.length)).toBe(1);
-  await page.locator("#previous-string").click();
+  await press("#previous-string");
   await expect(page.locator("#selection")).toContainText("전체 2개 중 1번째");
-  await page.locator("#pluck-string").click();
+  await press("#pluck-string");
 
   await expect.poll(() => page.evaluate(() => (window as unknown as { played: number[] }).played.length)).toBe(2);
   const [short, long] = await page.evaluate(() => (window as unknown as { played: number[] }).played);
