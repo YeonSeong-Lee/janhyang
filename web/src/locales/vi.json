@@ -78,5 +78,17 @@
     "9": "La"
   },
   "enableJS": "Để chơi, hãy bật JavaScript trong trình duyệt và mở lại trang.",
-  "languageError": "Không tải được ngôn ngữ. Kiểm tra kết nối rồi chọn lại."
+  "languageError": "Không tải được ngôn ngữ. Kiểm tra kết nối rồi chọn lại.",
+  "letterShare": "Gửi thư mặt nước",
+  "letterReply": "Gửi thư trả lời",
+  "letterInvite": "Vẽ một đường trên mặt nước là thành dây đàn. Cùng chơi với mình nhé.",
+  "letterSong": "Mình gửi dây đàn và một giai điệu nhỏ trong thư mặt nước. Mở ra nghe nhé.",
+  "letterStrings": "Mình gửi dây đàn trong thư mặt nước. Mở ra gảy thử nhé.",
+  "letterAnswer": "Mình đã trả lời thư mặt nước của bạn. Mở ra nghe nhé.",
+  "letterListen": "Nghe thư",
+  "letterStop": "Dừng nghe",
+  "letterArrived": "Một lá thư mặt nước vừa đến. Hãy nghe, rồi thêm một nốt của riêng bạn và trả lời.",
+  "letterArrivedStrings": "Một lá thư mặt nước vừa đến. Hãy gảy các dây trong thư, rồi thêm một nốt của riêng bạn và trả lời.",
+  "letterCopied": "Đã sao chép liên kết. Dán vào bất kỳ đâu để gửi thư của bạn.",
+  "letterError": "Không mở được chia sẻ. Vui lòng thử lại sau giây lát."
 }

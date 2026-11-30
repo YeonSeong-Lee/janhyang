@@ -1,0 +1,57 @@
+/* The share capsule beside the dock, and a received tune offered above it. */
+#share {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: max(44px, 2.75em);
+  height: max(44px, 2.75em);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--secondary);
+  background: var(--surface);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%);
+}
+#share svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#share:active { background: var(--control); }
+#share:focus-visible { outline: 2px solid var(--water); outline-offset: 2px; }
+@media (max-width: 36rem) { #share { width: 44px; height: 44px; } }
+
+#listen {
+  position: fixed;
+  z-index: 3;
+  inset-inline: 0;
+  bottom: calc(var(--bottom) + max(44px, 2.75em) + .75rem);
+  width: max-content;
+  max-width: calc(100% - 2 * var(--edge));
+  margin-inline: auto;
+  padding: .55rem 1.1rem;
+  border: 1px solid var(--water);
+  border-radius: max(22px, 1.5rem);
+  color: #16222c;
+  background: #e2ecf2;
+  font-size: .875rem;
+  line-height: 1.35;
+}
+#listen[aria-pressed="true"] { color: var(--water); background: var(--surface); }
+#listen:focus-visible { outline: 2px solid var(--water); outline-offset: 2px; }
+
+/* The capsule appears with the first note worth sending; two ripples say it is new. */
+@media (prefers-reduced-motion: no-preference) {
+  #share[data-new] { animation: share-arrives 1.6s ease-out 2; }
+}
+@keyframes share-arrives {
+  0% { box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%), 0 0 0 0 rgb(183 222 239 / 55%); }
+  100% { box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%), 0 0 0 14px rgb(183 222 239 / 0%); }
+}

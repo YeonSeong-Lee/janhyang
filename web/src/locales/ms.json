@@ -78,5 +78,17 @@
     "9": "A"
   },
   "enableJS": "Aktifkan JavaScript dalam pelayar dan buka semula halaman ini untuk bermain.",
-  "languageError": "Bahasa gagal dimuatkan. Semak sambungan dan pilih semula."
+  "languageError": "Bahasa gagal dimuatkan. Semak sambungan dan pilih semula.",
+  "letterShare": "Hantar surat air",
+  "letterReply": "Hantar balasan",
+  "letterInvite": "Lukis garisan di atas air, dan ia jadi tali. Jom main bersama aku.",
+  "letterSong": "Aku letakkan tali dan sedikit melodi dalam surat air. Bukalah dan dengar.",
+  "letterStrings": "Aku letakkan tali-taliku dalam surat air. Bukalah dan petik.",
+  "letterAnswer": "Aku dah balas surat airmu. Bukalah dan dengar.",
+  "letterListen": "Dengar surat",
+  "letterStop": "Berhenti mendengar",
+  "letterArrived": "Surat air telah tiba. Dengarlah, kemudian tambah nada anda sendiri dan balas.",
+  "letterArrivedStrings": "Surat air telah tiba. Petik talinya, kemudian tambah nada anda sendiri dan balas.",
+  "letterCopied": "Pautan disalin. Tampal di mana-mana untuk menghantar surat anda.",
+  "letterError": "Perkongsian tidak dapat dibuka. Sila cuba lagi sebentar nanti."
 }
