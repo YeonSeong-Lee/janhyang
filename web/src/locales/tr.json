@@ -78,5 +78,17 @@
     "9": "La"
   },
   "enableJS": "Çalmak için tarayıcınızda JavaScript’i etkinleştirip sayfayı yeniden açın.",
-  "languageError": "Dil yüklenemedi. Bağlantınızı kontrol edip dili yeniden seçin."
+  "languageError": "Dil yüklenemedi. Bağlantınızı kontrol edip dili yeniden seçin.",
+  "letterShare": "Su mektubu gönder",
+  "letterReply": "Yanıt gönder",
+  "letterInvite": "Suyun üstüne bir çizgi çiz, tel olsun. Gel birlikte çalalım.",
+  "letterSong": "Tellerimi ve küçük bir ezgiyi bir su mektubuna koydum. Aç ve dinle.",
+  "letterStrings": "Tellerimi bir su mektubuna koydum. Aç ve onları çal.",
+  "letterAnswer": "Su mektubuna yanıt verdim. Aç ve dinle.",
+  "letterListen": "Mektubu dinle",
+  "letterStop": "Dinlemeyi durdur",
+  "letterArrived": "Bir su mektubu geldi. Dinleyin, ardından kendi notanızı ekleyip yanıtlayın.",
+  "letterArrivedStrings": "Bir su mektubu geldi. Tellerini çalın, ardından kendi notanızı ekleyip yanıtlayın.",
+  "letterCopied": "Bağlantı kopyalandı. Mektubunuzu göndermek için istediğiniz yere yapıştırın.",
+  "letterError": "Paylaşım açılamadı. Lütfen biraz sonra yeniden deneyin."
 }

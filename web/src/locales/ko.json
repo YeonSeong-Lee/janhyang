@@ -78,5 +78,17 @@
     "9": "라"
   },
   "enableJS": "잔향은 JavaScript로 소리와 파문을 만듭니다. 브라우저에서 JavaScript를 켜고 다시 열어 주세요.",
-  "languageError": "언어를 불러오지 못했습니다. 연결을 확인한 뒤 다시 선택해 주세요."
+  "languageError": "언어를 불러오지 못했습니다. 연결을 확인한 뒤 다시 선택해 주세요.",
+  "letterShare": "수면 편지 보내기",
+  "letterReply": "답장 보내기",
+  "letterInvite": "수면에 선을 그으면 현이 돼요. 같이 연주해요.",
+  "letterSong": "내가 만든 현과 연주를 수면 편지에 담았어요. 열어서 들어 보세요.",
+  "letterStrings": "내가 만든 현을 수면 편지에 담았어요. 열어서 튕겨 보세요.",
+  "letterAnswer": "보내 준 수면 편지에 답장했어요. 열어서 들어 보세요.",
+  "letterListen": "받은 연주 듣기",
+  "letterStop": "듣기 멈추기",
+  "letterArrived": "수면 편지가 도착했습니다. 들어 보고, 한 음 보태서 답장해 보세요.",
+  "letterArrivedStrings": "수면 편지가 도착했습니다. 받은 현을 튕겨 보고, 한 음 보태서 답장해 보세요.",
+  "letterCopied": "링크를 복사했습니다. 원하는 곳에 붙여 넣어 보내세요.",
+  "letterError": "공유를 열지 못했습니다. 잠시 뒤 다시 시도해 주세요."
 }

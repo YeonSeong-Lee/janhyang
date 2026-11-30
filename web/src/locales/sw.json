@@ -78,5 +78,17 @@
     "9": "A"
   },
   "enableJS": "Washa JavaScript katika kivinjari chako na ufungue ukurasa tena ili ucheze.",
-  "languageError": "Imeshindikana kupakia lugha. Kagua muunganisho wako na uichague tena."
+  "languageError": "Imeshindikana kupakia lugha. Kagua muunganisho wako na uichague tena.",
+  "letterShare": "Tuma barua ya maji",
+  "letterReply": "Tuma jibu",
+  "letterInvite": "Chora mstari juu ya maji nao unakuwa uzi. Njoo tupige pamoja.",
+  "letterSong": "Nimeweka nyuzi zangu na wimbo mfupi kwenye barua ya maji. Ifungue usikilize.",
+  "letterStrings": "Nimeweka nyuzi zangu kwenye barua ya maji. Ifungue uzipige.",
+  "letterAnswer": "Nimejibu barua yako ya maji. Ifungue usikilize.",
+  "letterListen": "Sikiliza barua",
+  "letterStop": "Acha kusikiliza",
+  "letterArrived": "Barua ya maji imefika. Isikilize, kisha ongeza noti yako na ujibu.",
+  "letterArrivedStrings": "Barua ya maji imefika. Piga nyuzi zake, kisha ongeza noti yako na ujibu.",
+  "letterCopied": "Kiungo kimenakiliwa. Kibandike popote ili kutuma barua yako.",
+  "letterError": "Imeshindikana kufungua kushiriki. Jaribu tena baada ya muda mfupi."
 }

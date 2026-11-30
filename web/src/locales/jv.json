@@ -78,5 +78,17 @@
     "9": "A"
   },
   "enableJS": "Uripna JavaScript ing peramban banjur bukak maneh kaca iki kanggo main.",
-  "languageError": "Basa ora bisa dimuat. Priksa sambunganmu banjur pilih maneh."
+  "languageError": "Basa ora bisa dimuat. Priksa sambunganmu banjur pilih maneh.",
+  "letterShare": "Kirim layang banyu",
+  "letterReply": "Kirim bales",
+  "letterInvite": "Gambaren garis ing banyu, mengko dadi senar. Ayo main bareng aku.",
+  "letterSong": "Senarku lan melodi cilik wis takdelehke ing layang banyu. Bukaken lan rungokna.",
+  "letterStrings": "Senarku wis takdelehke ing layang banyu. Bukaken lan petiken.",
+  "letterAnswer": "Layang banyumu wis takbales. Bukaken lan rungokna.",
+  "letterListen": "Rungokna layang",
+  "letterStop": "Mandheg ngrungokake",
+  "letterArrived": "Ana layang banyu teka. Rungokna, banjur tambahna nada dhewe lan bales.",
+  "letterArrivedStrings": "Ana layang banyu teka. Petiken senare, banjur tambahna nada dhewe lan bales.",
+  "letterCopied": "Link wis disalin. Tempelna ing ngendi wae kanggo ngirim layangmu.",
+  "letterError": "Ora bisa mbukak panuduh. Coba maneh sedhela engkas."
 }

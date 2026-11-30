@@ -78,5 +78,17 @@
     "9": "A"
   },
   "enableJS": "Aby grać, włącz JavaScript w przeglądarce i ponownie otwórz stronę.",
-  "languageError": "Nie udało się wczytać języka. Sprawdź połączenie i wybierz go ponownie."
+  "languageError": "Nie udało się wczytać języka. Sprawdź połączenie i wybierz go ponownie.",
+  "letterShare": "Wyślij wodny list",
+  "letterReply": "Wyślij odpowiedź",
+  "letterInvite": "Narysuj linię na wodzie, a stanie się struną. Chodź, zagraj ze mną.",
+  "letterSong": "Moje struny i krótka melodia są w wodnym liście. Otwórz go i posłuchaj.",
+  "letterStrings": "Moje struny są w wodnym liście. Otwórz go i szarpnij je.",
+  "letterAnswer": "Oto odpowiedź na twój wodny list. Otwórz ją i posłuchaj.",
+  "letterListen": "Posłuchaj listu",
+  "letterStop": "Przestań słuchać",
+  "letterArrived": "Przyszedł wodny list. Posłuchaj, dodaj własny dźwięk i odpowiedz.",
+  "letterArrivedStrings": "Przyszedł wodny list. Szarpnij jego struny, dodaj własny dźwięk i odpowiedz.",
+  "letterCopied": "Link skopiowany. Wklej go gdziekolwiek, aby wysłać list.",
+  "letterError": "Nie udało się otworzyć udostępniania. Spróbuj ponownie za chwilę."
 }

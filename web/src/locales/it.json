@@ -78,5 +78,17 @@
     "9": "La"
   },
   "enableJS": "Per suonare, attiva JavaScript nel browser e riapri la pagina.",
-  "languageError": "Impossibile caricare la lingua. Controlla la connessione e selezionala di nuovo."
+  "languageError": "Impossibile caricare la lingua. Controlla la connessione e selezionala di nuovo.",
+  "letterShare": "Invia una lettera d’acqua",
+  "letterReply": "Invia una risposta",
+  "letterInvite": "Traccia una linea sull’acqua e diventa una corda. Vieni a suonare con me.",
+  "letterSong": "Ho messo le mie corde e una piccola melodia in una lettera d’acqua. Aprila e ascolta.",
+  "letterStrings": "Ho messo le mie corde in una lettera d’acqua. Aprila e pizzicale.",
+  "letterAnswer": "Ho risposto alla tua lettera d’acqua. Aprila e ascolta.",
+  "letterListen": "Ascolta la lettera",
+  "letterStop": "Interrompi l’ascolto",
+  "letterArrived": "È arrivata una lettera d’acqua. Ascoltala, poi aggiungi una nota tua e rispondi.",
+  "letterArrivedStrings": "È arrivata una lettera d’acqua. Pizzica le sue corde, poi aggiungi una nota tua e rispondi.",
+  "letterCopied": "Link copiato. Incollalo dove vuoi per inviare la tua lettera.",
+  "letterError": "Impossibile aprire la condivisione. Riprova tra poco."
 }

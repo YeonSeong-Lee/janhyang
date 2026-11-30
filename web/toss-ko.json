@@ -17,5 +17,9 @@
   "afterReload": "다시 불러온 뒤 연주할 수 있어요.",
   "keyboard": "Tab으로 이동하고 Enter 또는 Space로 버튼을 누르세요. 선택한 현에는 밝은 점이 표시돼요.",
   "enableJS": "잔향은 JavaScript로 소리와 파문을 만들어요. 브라우저에서 JavaScript를 켜고 다시 열어 주세요.",
-  "languageError": "언어를 불러오지 못했어요. 연결을 확인한 뒤 다시 선택해 주세요."
+  "languageError": "언어를 불러오지 못했어요. 연결을 확인한 뒤 다시 선택해 주세요.",
+  "letterArrived": "수면 편지가 도착했어요. 들어 보고, 한 음 보태서 답장해 보세요.",
+  "letterArrivedStrings": "수면 편지가 도착했어요. 받은 현을 튕겨 보고, 한 음 보태서 답장해 보세요.",
+  "letterCopied": "링크를 복사했어요. 원하는 곳에 붙여 넣어 보내세요.",
+  "letterError": "공유를 열지 못했어요. 잠시 뒤 다시 시도해 주세요."
 }

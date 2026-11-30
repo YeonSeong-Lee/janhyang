@@ -78,5 +78,17 @@
     "9": "A"
   },
   "enableJS": "请在浏览器中启用 JavaScript，然后重新打开页面即可演奏。",
-  "languageError": "无法加载该语言。请检查网络连接后重新选择。"
+  "languageError": "无法加载该语言。请检查网络连接后重新选择。",
+  "letterShare": "寄一封水面信",
+  "letterReply": "寄回信",
+  "letterInvite": "在水面画一条线，它就成了琴弦。来和我一起弹吧。",
+  "letterSong": "我把我的琴弦和一小段旋律装进了水面信。打开听听吧。",
+  "letterStrings": "我把我的琴弦装进了水面信。打开拨拨看吧。",
+  "letterAnswer": "我回复了你的水面信。打开听听吧。",
+  "letterListen": "聆听来信",
+  "letterStop": "停止聆听",
+  "letterArrived": "一封水面信到了。听一听，再添上一个你自己的音，写封回信吧。",
+  "letterArrivedStrings": "一封水面信到了。拨一拨信里的琴弦，再添上一个你自己的音，写封回信吧。",
+  "letterCopied": "链接已复制。粘贴到任意地方即可寄出你的信。",
+  "letterError": "无法打开分享。请稍后再试。"
 }

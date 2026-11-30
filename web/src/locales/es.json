@@ -78,5 +78,17 @@
     "9": "La"
   },
   "enableJS": "Activa JavaScript en tu navegador y vuelve a abrir la página para tocar.",
-  "languageError": "No se ha podido cargar el idioma. Comprueba tu conexión y vuelve a elegirlo."
+  "languageError": "No se ha podido cargar el idioma. Comprueba tu conexión y vuelve a elegirlo.",
+  "letterShare": "Enviar una carta de agua",
+  "letterReply": "Enviar respuesta",
+  "letterInvite": "Dibuja una línea sobre el agua y se convierte en una cuerda. Ven a tocar conmigo.",
+  "letterSong": "He guardado mis cuerdas y una pequeña melodía en una carta de agua. Ábrela y escucha.",
+  "letterStrings": "He guardado mis cuerdas en una carta de agua. Ábrela y púlsalas.",
+  "letterAnswer": "He respondido a tu carta de agua. Ábrela y escucha.",
+  "letterListen": "Escuchar la carta",
+  "letterStop": "Dejar de escuchar",
+  "letterArrived": "Ha llegado una carta de agua. Escúchala, añade una nota tuya y responde.",
+  "letterArrivedStrings": "Ha llegado una carta de agua. Pulsa sus cuerdas, añade una nota tuya y responde.",
+  "letterCopied": "Enlace copiado. Pégalo donde quieras para enviar tu carta.",
+  "letterError": "No se ha podido abrir la opción de compartir. Inténtalo de nuevo en un momento."
 }
