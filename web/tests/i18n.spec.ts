@@ -65,7 +65,8 @@ test("each advertised language translates the instrument without restarting it",
     await expect(page.locator("#playback")).toHaveText(copy.pause);
     await expect(page.locator("#playback")).toHaveAttribute("title", copy.pause);
     const heights = await dock.evaluateAll(controls => controls.map(control => Math.round(control.getBoundingClientRect().height)));
-    expect(heights, `${tag} fits on one line`).toEqual([44, 44, 44]);
+    // Soft, so one run names every language whose label wraps.
+    expect.soft(heights, `${tag} fits on one line`).toEqual([44, 44, 44]);
     await expect(page.locator("#harmony-description")).toHaveText(copy.warmHint);
     await expect(page.locator("#harmony-notes > span").first()).toHaveText(copy.noteNames[5]);
     await expect(page.locator("#selection")).toContainText("C4");

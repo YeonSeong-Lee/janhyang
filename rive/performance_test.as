@@ -84,7 +84,7 @@ export class PerformanceTests extends Tests {
             expect.that(performance.notesPlayed).is(1);
         });
 
-        test("a tap rings a string at once and leaves the pointer free", (expect) => {
+        test("a tap rings a string at once without taking hold of it", (expect) => {
             let performance = new Performance();
             performance.resize(1280, 720);
             performance.harmonyStrings(0);
@@ -134,6 +134,53 @@ export class PerformanceTests extends Tests {
             expect.that(performance.strings.drawing).is(false);
         });
 
+        test("a finger that tapped keeps the hand until it lifts, as the host's first finger does", (expect) => {
+            let performance = new Performance();
+            performance.resize(1280, 720);
+            performance.harmonyStrings(0);
+            let top = performance.strings.lines[0];
+            let middle = performance.strings.lines[1];
+            performance.setTapMode(true);
+            expect.that(performance.press(1, 640, top.ay)).is(true);
+            // Other fingers still ring strings, but none starts a line.
+            expect.that(performance.press(2, 640, middle.ay)).is(true);
+            expect.that(performance.notesPlayed).is(2);
+            expect.that(performance.press(3, 100, 600)).is(false);
+            expect.that(performance.strings.drawing).is(false);
+            // The tapping finger itself draws nothing, and lifting it makes nothing.
+            expect.that(performance.move(1, 100, 650)).is(true);
+            expect.that(performance.strings.drawing).is(false);
+            let result = performance.release(1, 100, 650);
+            expect.that(result.accepted).is(false);
+            expect.that(result.tapped).is(false);
+            expect.that(result.note == null).is(true);
+            expect.that(performance.count).is(3);
+            expect.that(performance.notesPlayed).is(2);
+            // Once it is up, the next finger down on open water draws.
+            expect.that(performance.press(3, 100, 600)).is(true);
+            expect.that(performance.strings.drawing).is(true);
+        });
+
+        test("turning tapping off leaves a resting tap finger holding nothing", (expect) => {
+            let performance = new Performance();
+            performance.resize(1280, 720);
+            performance.harmonyStrings(0);
+            let top = performance.strings.lines[0];
+            let middle = performance.strings.lines[1];
+            performance.setTapMode(true);
+            performance.press(1, 640, top.ay);
+            performance.setTapMode(false);
+            expect.that(performance.press(2, 640, middle.ay)).is(false);
+            expect.that(performance.strings.held == null).is(true);
+            performance.move(1, 640, middle.ay + 40);
+            expect.that(performance.strings.held == null).is(true);
+            expect.that(performance.strings.drawing).is(false);
+            expect.that(performance.release(1, 640, middle.ay + 40).accepted).is(false);
+            expect.that(performance.notesPlayed).is(1);
+            expect.that(performance.press(2, 640, middle.ay)).is(true);
+            expect.that(performance.strings.held == middle).is(true);
+        });
+
         test("tapping still draws on open water and leaves another finger's line alone", (expect) => {
             let performance = new Performance();
             performance.resize(1280, 720);
@@ -170,6 +217,9 @@ export class PerformanceTests extends Tests {
             expect.that(performance.tapMode).is(true);
             expect.that(performance.strings.held == null).is(true);
             expect.that(top.heldPoint).is(-1);
+            // The finger keeps the hand, holding nothing, until it lifts.
+            expect.that(performance.cursor).is("pointer");
+            expect.that(performance.press(2, 100, 600)).is(false);
             expect.that(performance.release(1, 640, top.ay + 40).accepted).is(false);
             expect.that(performance.notesPlayed).is(0);
             performance.move(1, 640, middle.ay);

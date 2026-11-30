@@ -10,7 +10,7 @@
   "description": "Tracez un trait pour créer une corde. Tirez dessus et relâchez-la pour faire vibrer l’eau.",
   "canvas": "Surface d’eau animée par des cordes et des ondes",
   "instructions": "Tracez une corde sur l’eau libre, tirez-la sur le côté puis relâchez-la. Une corde longue sonne plus grave, une courte plus aigu. Sa longueur détermine la hauteur sans accordage automatique. La fréquence et la note la plus proche s’affichent près de votre main.",
-  "tapMode": "Jouer au toucher",
+  "tapMode": "Jeu au toucher",
   "tapHint": "Activé, une corde sonne dès que vous la touchez. Tracer sur l’eau libre crée toujours une nouvelle corde.",
   "harmonyTitle": "Guide des accords",
   "reference": "Accord de référence",

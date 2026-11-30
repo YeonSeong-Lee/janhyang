@@ -235,9 +235,10 @@ export class Guide {
         if (on && this.step != RESTING) this.sendAway(true);
     }
 
-    /// A tap rang a string without taking the pointer. The pointer steps
+    /// A tap rang a string without taking hold of it. The pointer steps
     /// aside as for a control and the guide retires as after a pluck; a
-    /// finger still drawing keeps its press. Call it after Strings.strike.
+    /// finger still drawing keeps its press, and a finger resting where it
+    /// tapped has none. Call it after Strings.strike.
     tapped(strings: Strings): void {
         let down = this.pointerDown;
         this.controlStarted(strings);

@@ -10,7 +10,7 @@
   "description": "Desenhe uma linha para criar uma corda. Puxe e solte para espalhar som e ondas pela água.",
   "canvas": "Superfície de água com cordas e ondulações",
   "instructions": "Arraste sobre a água livre para desenhar uma corda. Puxe-a para o lado e solte. Cordas longas soam mais graves e curtas, mais agudas. O comprimento define a altura sem afinação automática. A frequência e a nota mais próxima aparecem junto à sua mão.",
-  "tapMode": "Tocar sem puxar",
+  "tapMode": "Modo toque",
   "tapHint": "Quando ativo, uma corda soa assim que lhe toca. Desenhar sobre a água livre continua a criar cordas novas.",
   "harmonyTitle": "Guia de acordes",
   "reference": "Acorde de referência",

@@ -136,7 +136,7 @@ test.describe("several fingers", () => {
     await expect(selection).toContainText("튕겼습니다. 전체 2개 중 1번째");
   });
 
-  test("when tapping, each finger rings its own string and a drawing finger keeps its line", async ({ page }) => {
+  test("when tapping, each finger rings its own string, a resting first finger keeps the hand, and a drawing finger keeps its line", async ({ page }) => {
     await ready(page);
     await draw(page, 200);
     await draw(page, 400);
@@ -147,7 +147,13 @@ test.describe("several fingers", () => {
     await touch(page, "touchstart", [[2, 300, 400]], [[1, 300, 200], [2, 300, 400]]);
     await expect(selection).toContainText("튕겼습니다. 전체 2개 중 2번째");
     await touch(page, "touchend", [[2, 300, 400]], [[1, 300, 200]]);
+    // The first finger keeps the hand while it rests, as the page's own
+    // pointer guide assumes, so another finger draws no line meanwhile.
+    await touch(page, "touchstart", [[5, 100, 560]], [[1, 300, 200], [5, 100, 560]]);
+    await touch(page, "touchmove", [[5, 400, 560]], [[1, 300, 200], [5, 400, 560]]);
+    await touch(page, "touchend", [[5, 400, 560]], [[1, 300, 200]]);
     await touch(page, "touchend", [[1, 300, 200]], []);
+    await expect(selection).toContainText("전체 2개 중 2번째");
     await touch(page, "touchstart", [[3, 100, 560]], [[3, 100, 560]]);
     await touch(page, "touchmove", [[3, 400, 560]], [[3, 400, 560]]);
     await touch(page, "touchstart", [[4, 300, 200]], [[3, 400, 560], [4, 300, 200]]);

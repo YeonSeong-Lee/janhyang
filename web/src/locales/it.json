@@ -10,7 +10,7 @@
   "description": "Disegna una linea per creare una corda. Tirala e rilasciala per diffondere suoni e onde sull’acqua.",
   "canvas": "Superficie d’acqua con corde e increspature",
   "instructions": "Trascina sull’acqua libera per disegnare una corda. Tirala di lato e rilasciala. Le corde lunghe producono suoni gravi, quelle corte suoni acuti. La lunghezza determina l’altezza senza accordatura automatica. Accanto alla mano vedrai la frequenza e la nota più vicina.",
-  "tapMode": "Suona toccando",
+  "tapMode": "Tocca e suona",
   "tapHint": "Se attivo, una corda suona appena la tocchi. Tracciando una linea sull’acqua libera crei comunque una nuova corda.",
   "harmonyTitle": "Guida agli accordi",
   "reference": "Accordo di riferimento",

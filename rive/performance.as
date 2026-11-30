@@ -38,6 +38,11 @@ export class Performance {
     // While tapping, a press on a string rings it at once instead of
     // taking hold; a press on open water still draws.
     private tapping: bool = false;
+    // The owner holds nothing: it tapped while no finger was down, or its
+    // string was dropped when tapping began. Like the web host, the first
+    // finger down keeps the hand until it lifts; until then it makes no
+    // line, note or ripple and no other finger starts a pull or a line.
+    private handEmpty: bool = false;
     /// The note the last press rang by tapping, or null. Borrowed until the
     /// next press.
     tapNote: Struck? = null;
@@ -70,16 +75,23 @@ export class Performance {
     get tapMode(): bool { return this.tapping; }
 
     /// Switches between pulling strings and tapping them. A string held
-    /// when tapping begins is dropped without a sound; a line being drawn
-    /// and a phrase playing carry on.
+    /// when tapping begins is dropped without a sound, and its finger keeps
+    /// the hand, holding nothing; a line being drawn and a phrase playing
+    /// carry on.
     setTapMode(on: bool): void {
         if (on == this.tapping) return;
         this.tapping = on;
         this.strings.restReach = on;
-        if (on && this.strings.held != null) this.cancel();
+        if (on && this.strings.held != null) {
+            this.strings.cancel();
+            this.strings.unhover();
+            this.guide.left();
+            this.handEmpty = true;
+        }
         this.guide.setTapMode(on);
         let hovered = this.strings.hovered;
-        if (!this.pointerDown) this.cursor = hovered != null ? this.reachCursor() : "crosshair";
+        if (this.handEmpty) this.cursor = this.reachCursor();
+        else if (!this.pointerDown) this.cursor = hovered != null ? this.reachCursor() : "crosshair";
         this.revision++;
     }
 
@@ -115,7 +127,14 @@ export class Performance {
 
     press(id: f64, x: f64, y: f64): bool {
         this.tapNote = null;
-        if (this.tapping && this.tap(x, y)) return true;
+        if (this.tapping && this.tap(x, y)) {
+            if (!this.pointerDown) {
+                this.pointerDown = true;
+                this.pointerId = id;
+                this.handEmpty = true;
+            }
+            return true;
+        }
         if (this.pointerDown) return false;
         this.phrase.stop();
         this.showSelection = false;
@@ -131,6 +150,7 @@ export class Performance {
 
     move(id: f64, x: f64, y: f64): bool {
         if (this.pointerDown && id != this.pointerId) return false;
+        if (this.handEmpty) return true;
         if (this.pointerDown) {
             this.strings.drag(x, y);
             return true;
@@ -142,9 +162,10 @@ export class Performance {
         return false;
     }
 
-    // Rings the string under a tap without taking the pointer, so other
-    // fingers may tap or draw at the same time. Like a press, it stops a
-    // phrase and sends the guide away; like a pluck, it is kept for a letter.
+    // Rings the string under a tap without taking hold of it, so other
+    // fingers may tap meanwhile, and a finger already drawing carries on.
+    // Like a press, it stops a phrase and sends the guide away; like a
+    // pluck, it is kept for a letter.
     private tap(x: f64, y: f64): bool {
         let line = this.strings.strike(x, y, TAP_STRENGTH);
         if (line == null) return false;
@@ -169,6 +190,13 @@ export class Performance {
         if (!this.pointerDown || id != this.pointerId) return result;
         this.pointerDown = false;
         this.pointerId = -1;
+        if (this.handEmpty) {
+            // Nothing was held, so there is nothing to make or sound.
+            this.handEmpty = false;
+            this.strings.hover(x, y);
+            this.cursor = this.strings.hovered != null ? this.reachCursor() : "crosshair";
+            return result;
+        }
         result.accepted = true;
         let held = this.strings.held;
         result.note = this.record(this.strings.release(x, y));
@@ -191,6 +219,7 @@ export class Performance {
         this.phrase.stop();
         this.pointerDown = false;
         this.pointerId = -1;
+        this.handEmpty = false;
         this.strings.cancel();
         this.strings.unhover();
         this.guide.left();

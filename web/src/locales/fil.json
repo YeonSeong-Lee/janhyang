@@ -10,7 +10,7 @@
   "description": "Gumuhit ng linya para gumawa ng kuwerdas. Hilahin at bitawan ito para kumalat ang tunog at maliliit na alon sa tubig.",
   "canvas": "Ibabaw ng tubig na may mga kuwerdas at alon",
   "instructions": "I-drag sa bakanteng bahagi ng tubig para gumuhit ng kuwerdas. Hilahin ito patagilid at bitawan. Mababa ang tunog ng mahabang kuwerdas at mataas ang sa maikli. Haba ang nagtatakda ng tono nang walang awtomatikong pagtutono. Makikita sa tabi ng kamay ang dalas at pinakamalapit na nota.",
-  "tapMode": "Tugtog sa pag-tap",
+  "tapMode": "Pag-tap",
   "tapHint": "Kapag naka-on, tumutunog ang kuwerdas sa sandaling hawakan mo ito. Gumagawa pa rin ng bagong kuwerdas ang pagguhit ng linya sa bakanteng tubig.",
   "harmonyTitle": "Gabay sa mga akorde",
   "reference": "Batayang akorde",
