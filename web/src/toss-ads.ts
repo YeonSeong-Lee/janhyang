@@ -9,6 +9,12 @@ import type { AdState, SkinChannel, SkinStore } from "./skins";
 export const REWARDED_AD: string = import.meta.env.VITE_TOSS_REWARDED_AD || "ait-ad-test-rewarded-id";
 // Where the Toss app keeps earned skins for this mini-app, beyond the page's storage.
 const KEPT = "janhyang:skins";
+// A touch can settle an ad that never reported closing (see show). Its
+// subscription stays open this long for a late reward, unless it closes
+// first or the visitor asks for the next ad.
+const LINGER = 60_000;
+// With no sign the ad appeared, a touch this long after asking means it never did.
+const UNSEEN = 5_000;
 
 type Log = (name: string, type: "event" | "click", params?: Record<string, string | number>) => void;
 
@@ -28,8 +34,10 @@ export function rewardedAds(options: { note(line: string): void; log: Log }): Sk
   let showing = false;
   // The load's subscription stays open until its ad has been shown.
   let stopLoad: (() => void) | undefined;
-  // Closes a shown ad's subscription that a touch settled before the ad reported closing.
+  // Closes a shown ad's subscription that a touch settled before the ad
+  // reported closing, and whether a load waits for that.
   let lingering: (() => void) | undefined;
+  let deferred = false;
   const listeners: (() => void)[] = [];
 
   function set(next: AdState): void {
@@ -44,37 +52,44 @@ export function rewardedAds(options: { note(line: string): void; log: Log }): Sk
     try { stop?.(); } catch { /* Already gone. */ }
   }
 
+  function prepare(now = false): void {
+    if (lingering) {
+      // Loading beside an ad that may still be up could cost it its reward.
+      if (!now) { deferred = true; return; }
+      // The visitor asking for the next ad means the last one is gone.
+      deferred = false;
+      lingering();
+    }
+    // One load at a time: an Android app loses events when a second starts early.
+    if (showing || state === "loading" || state === "ready") return;
+    unsubscribeLoad();
+    set("loading");
+    try {
+      stopLoad = loadFullScreenAd({
+        options: { adGroupId: REWARDED_AD },
+        onEvent(event) {
+          if (event.type === "loaded" && state === "loading") set("ready");
+        },
+        onError(error) {
+          note(`ads: load failed: ${String(error)}`);
+          log("skin_ad", "event", { result: "load_failed" });
+          unsubscribeLoad();
+          set("failed");
+        },
+      });
+    } catch (error) {
+      note(`ads: load failed: ${String(error)}`);
+      log("skin_ad", "event", { result: "load_failed" });
+      set("failed");
+    }
+  }
+
   return {
     get state() { return state; },
     watch(listener) { listeners.push(listener); },
-    prepare() {
-      // One load at a time: an Android app loses events when a second starts early.
-      if (showing || state === "loading" || state === "ready") return;
-      unsubscribeLoad();
-      set("loading");
-      try {
-        stopLoad = loadFullScreenAd({
-          options: { adGroupId: REWARDED_AD },
-          onEvent(event) {
-            if (event.type === "loaded" && state === "loading") set("ready");
-          },
-          onError(error) {
-            note(`ads: load failed: ${String(error)}`);
-            log("skin_ad", "event", { result: "load_failed" });
-            unsubscribeLoad();
-            set("failed");
-          },
-        });
-      } catch (error) {
-        note(`ads: load failed: ${String(error)}`);
-        set("failed");
-      }
-    },
+    prepare,
     show(earned) {
       if (state !== "ready" || showing) return Promise.resolve("failed");
-      // An earlier ad whose closing was never reported is surely gone now.
-      lingering?.();
-      lingering = undefined;
       showing = true;
       set("idle");
       log("skin_ad", "click");
@@ -82,10 +97,12 @@ export function rewardedAds(options: { note(line: string): void; log: Log }): Sk
       const stopThisLoad = stopLoad;
       stopLoad = undefined;
       return new Promise((resolve) => {
+        const asked = Date.now();
         let rewarded = false;
         let shown = false;
         let settled = false;
         let closed = false;
+        let expiry = 0;
         let stop: () => void = () => {};
         // The page may play again: the promise settles and the sound returns.
         function settle(outcome: "closed" | "failed"): void {
@@ -101,17 +118,25 @@ export function rewardedAds(options: { note(line: string): void; log: Log }): Sk
         function end(outcome: "closed" | "failed"): void {
           if (closed) return;
           closed = true;
-          if (lingering === close) lingering = undefined;
+          window.clearTimeout(expiry);
+          const waited = lingering === close;
+          if (waited) lingering = undefined;
           try { stop(); } catch { /* Already gone. */ }
           settle(outcome);
+          if (waited && deferred) {
+            deferred = false;
+            prepare();
+          }
         }
         function close(): void { end("closed"); }
         // Some Android versions never report the ad closing, so a touch that
         // reaches the page settles it. The ad may still be up, though, so it
-        // keeps listening: a reward that comes later is still given.
+        // keeps listening for a while: a reward that comes later is still given.
         function touched(): void {
-          if (!shown) return;
+          // Before any sign of the ad, a touch soon after asking may land as it opens.
+          if (!shown && Date.now() - asked < UNSEEN) return;
           lingering = close;
+          expiry = window.setTimeout(close, LINGER);
           settle("closed");
         }
         document.addEventListener("pointerdown", touched, true);

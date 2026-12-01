@@ -170,6 +170,7 @@ function updateInstrumentControls(): void {
     : !ready ? messages.pressPlay : messages.keyboard;
   if (!ready) pointerSession.cancel();
   updateHarmony();
+  skins?.playback();
 }
 
 function renderSelection(): void {
@@ -390,6 +391,7 @@ async function start(): Promise<void> {
     channel: ads,
     store: kept,
     player: () => session.player,
+    canPlay: canPlayInstrument,
     announce,
     note,
     // Toss asks a mini-app to fall silent while an ad plays and to sound again after it.

@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import { localeHtml } from "./locale-html.ts";
 import tossKorean from "./toss-ko.json" with { type: "json" };
 
@@ -54,15 +54,25 @@ function tossCopy(): Plugin {
   };
 }
 
-export default defineConfig(({ mode }) => ({
-  plugins: mode === "toss"
-    ? [localeHtml({ ko: tossKorean }), tossHtml(), tossCopy()]
-    : [localeHtml()],
-  // Relative, so the same build works at a domain root and under a
-  // GitHub Pages project path.
-  base: "./",
-  // `ait build` packs this directory; see apps-in-toss.config.ts.
-  build: { outDir: mode === "toss" ? "dist-toss" : "dist" },
-  server: { headers: isolation },
-  preview: { headers: isolation },
-}));
+// Without a rewarded ad group the Toss build asks for test ads, which is
+// right for a QR test but not for a release; see docs/toss.md.
+function warnTestAds(mode: string): void {
+  if (mode !== "toss" || loadEnv(mode, process.cwd(), "VITE_").VITE_TOSS_REWARDED_AD) return;
+  console.warn("[janhyang] VITE_TOSS_REWARDED_AD is not set: this Toss build shows test ads (ait-ad-test-rewarded-id).");
+}
+
+export default defineConfig(({ mode }) => {
+  warnTestAds(mode);
+  return {
+    plugins: mode === "toss"
+      ? [localeHtml({ ko: tossKorean }), tossHtml(), tossCopy()]
+      : [localeHtml()],
+    // Relative, so the same build works at a domain root and under a
+    // GitHub Pages project path.
+    base: "./",
+    // `ait build` packs this directory; see apps-in-toss.config.ts.
+    build: { outDir: mode === "toss" ? "dist-toss" : "dist" },
+    server: { headers: isolation },
+    preview: { headers: isolation },
+  };
+});

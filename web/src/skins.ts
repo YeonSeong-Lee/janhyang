@@ -16,8 +16,11 @@ export interface SkinChannel {
   readonly state: AdState;
   /** Called whenever `state` changes. */
   watch(listener: () => void): void;
-  /** Loads an ad unless one is loaded, loading or on show. */
-  prepare(): void;
+  /**
+   * Loads an ad unless one is loaded, loading or on show. `now` means the
+   * visitor asked for it, so an ad whose closing was never reported is over.
+   */
+  prepare(now?: boolean): void;
   /**
    * Shows the loaded ad. `earned` runs the moment the viewer earns the reward,
    * before the ad closes. Settles once the ad has closed or failed to show.
@@ -34,6 +37,8 @@ export interface SkinStore {
 export interface SkinHost {
   ready(player: Player): void;
   language(): void;
+  /** The instrument started or stopped playing. */
+  playback(): void;
 }
 
 function parse(text: string | null): number[] {
@@ -48,6 +53,8 @@ export function connectSkins(options: {
   channel?: SkinChannel;
   store?: SkinStore;
   player(): Player | undefined;
+  /** Whether the water is moving. A paused one would not show a change of skin. */
+  canPlay(): boolean;
   announce(message: string): void;
   /** Hushes the instrument while an ad has the screen, and lets it sound again. */
   quiet(on: boolean): void;
@@ -73,12 +80,15 @@ export function connectSkins(options: {
   const owned = new Set<number>([0, ...parse(stored("skins"))]);
   if (options.free) for (let id = 1; id < SKINS; id++) owned.add(id);
   const kept = Number(stored("skin"));
-  let selected = Number.isInteger(kept) && owned.has(kept) ? kept : 0;
+  let selected = owned.has(kept) ? kept : 0;
   // The locked skin whose offer is open, shown on the water meanwhile.
   let offered: number | undefined;
   let showing = false;
   let player: Player | undefined;
   let failed = false;
+  // Picks and offers the visitor has made, so a late reward can tell whether
+  // the visitor moved on.
+  let picks = 0;
 
   function earned(): number[] {
     return [...owned].filter(skin => skin > 0).sort((a, b) => a - b);
@@ -100,10 +110,13 @@ export function connectSkins(options: {
   function render(): void {
     // A Toss app too old for ads shows only what was already earned.
     picker.hidden = !player?.canSkin || (owned.size === 1 && !earnable());
+    // Like the harmony controls, skins wait for the water to move.
+    const playing = options.canPlay();
     for (const choice of choices) {
       const id = Number(choice.dataset.skin);
       const locked = !owned.has(id);
       choice.hidden = locked && !earnable();
+      choice.setAttribute("aria-disabled", String(!playing));
       choice.toggleAttribute("data-locked", locked);
       choice.toggleAttribute("data-offered", id === offered);
       choice.setAttribute("aria-pressed", String(!locked && id === selected));
@@ -121,7 +134,7 @@ export function connectSkins(options: {
     if (offerText.textContent !== text) offerText.textContent = text;
     const waiting = showing || state === "loading" || state === "idle";
     watch.textContent = waiting ? messages.skinPreparing : messages.skinWatch;
-    watch.setAttribute("aria-disabled", String(waiting));
+    watch.setAttribute("aria-disabled", String(waiting || !playing));
   }
 
   function choose(id: number): void {
@@ -151,6 +164,10 @@ export function connectSkins(options: {
 
   function reward(id: number): void {
     choose(id);
+    announceEarned(id);
+  }
+
+  function announceEarned(id: number): void {
     notify(translate("skinEarned", { name: messages[NAMES[id]] }));
   }
 
@@ -166,7 +183,8 @@ export function connectSkins(options: {
   for (const choice of choices) {
     choice.addEventListener("click", () => {
       const id = Number(choice.dataset.skin);
-      if (showing) return;
+      if (showing || !options.canPlay()) return;
+      picks++;
       if (owned.has(id)) { choose(id); return; }
       // A locked skin shows on the water while its offer is open.
       offered = id;
@@ -179,10 +197,10 @@ export function connectSkins(options: {
 
   watch.addEventListener("click", async () => {
     const id = offered;
-    if (id === undefined || !channel || showing) return;
+    if (id === undefined || !channel || showing || !options.canPlay()) return;
     if (channel.state !== "ready") {
       // After a failure the button asks again.
-      channel.prepare();
+      channel.prepare(true);
       render();
       return;
     }
@@ -192,14 +210,19 @@ export function connectSkins(options: {
     options.quiet(true);
     let outcome: "closed" | "failed" = "closed";
     let settled = false;
+    let picksThen = 0;
     try {
       outcome = await channel.show(() => {
         grant(id);
-        // A reward can arrive after a touch has already settled the ad.
-        if (settled && !signal.aborted) reward(id);
+        if (!settled || signal.aborted) return;
+        // A reward can arrive after a touch has already settled the ad. It
+        // changes the water only if the visitor has picked nothing since.
+        if (picks === picksThen) reward(id);
+        else { render(); announceEarned(id); }
       });
     } finally {
       settled = true;
+      picksThen = picks;
       options.quiet(false);
       showing = false;
     }
@@ -225,13 +248,18 @@ export function connectSkins(options: {
   // The app's own store outlasts the page's; what either remembers is earned.
   void keeper?.restore().then(list => {
     if (signal.aborted) return;
-    let added = false;
-    for (const id of list) {
-      if (id > 0 && id < SKINS && !owned.has(id)) { owned.add(id); added = true; }
-    }
-    if (!added) return;
-    store("skins", earned().join(","));
-    if (owned.has(kept) && selected !== kept) selected = kept;
+    const restored = list.filter(id => Number.isInteger(id) && id > 0 && id < SKINS);
+    const before = owned.size;
+    for (const id of restored) owned.add(id);
+    const merged = earned();
+    // Either store may lack what the other has, as when a reward was kept
+    // before this answered and overwrote the app's list. Both get the union.
+    if (merged.some(id => !restored.includes(id))) keeper!.remember(merged);
+    if (owned.size === before) return;
+    store("skins", merged.join(","));
+    // The latest pick, which may have been made while this was on its way.
+    const latest = Number(stored("skin"));
+    if (owned.has(latest)) selected = latest;
     if (offered !== undefined && owned.has(offered)) offered = undefined;
     apply();
     render();
@@ -245,5 +273,6 @@ export function connectSkins(options: {
       render();
     },
     language: render,
+    playback: render,
   };
 }

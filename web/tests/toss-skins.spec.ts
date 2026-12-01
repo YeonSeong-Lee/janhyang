@@ -6,12 +6,13 @@ type AdEvent = "show" | "impression" | "userEarnedReward" | "dismissed" | "faile
 
 // Stand in for the Toss app's side of the bridge: rewarded ads that follow a
 // script, and the app's own storage. The SDK and the Toss build run unchanged.
-function installAdBridge(options: { ads: boolean; kept: string | null }) {
+function installAdBridge(options: { ads: boolean; kept: string | null; holdStorage?: boolean }) {
   type Emitter = { emit(event: string, value: unknown): void };
   const host = window as unknown as Window & { nativeEmitterMap: Record<string, Emitter>; __ads: unknown };
   const ads = {
     script: ["show", "impression", "userEarnedReward", "dismissed"] as string[],
-    // Loads answer at once unless held; held ones, and ad events after a "|", wait for release().
+    // Loads answer at once unless held. Held ones, ad events after a "|", and the
+    // app's storage when held from the start wait for release().
     hold: false,
     waiting: [] as (() => void)[],
     loads: 0,
@@ -32,7 +33,13 @@ function installAdBridge(options: { ads: boolean; kept: string | null }) {
       const { method, eventId, args } = body;
       const emitter = host.nativeEmitterMap[bridgeId];
       let result: unknown;
-      if (method === "getStorageItem") result = ads.kept;
+      if (method === "getStorageItem") {
+        result = ads.kept;
+        if (options.holdStorage) {
+          ads.waiting.push(() => emitter.emit(`${method}-${eventId}`, result));
+          return;
+        }
+      }
       if (method === "setStorageItem") ads.kept = args[0].value;
       if (method === "__subscribeAppEvent") {
         const { method: name, subscriptionId } = args[0];
@@ -91,7 +98,7 @@ test.beforeAll(async ({}, testInfo) => {
 
 test.afterAll(async () => { await server?.close(); });
 
-async function open(page: Page, options: { ads: boolean; kept: string | null }): Promise<void> {
+async function open(page: Page, options: { ads: boolean; kept: string | null; holdStorage?: boolean }): Promise<void> {
   await page.addInitScript(installAdBridge, options);
   await page.goto(home.href);
   await expect(page.getByRole("button", { name: "일시정지", exact: true })).toBeEnabled();
@@ -190,24 +197,79 @@ test("an ad whose closing is never reported ends at the next touch", async ({ pa
   await expect(page.getByRole("button", { name: "숲", exact: true })).toHaveAttribute("aria-pressed", "true");
 });
 
-test("a touch while the ad is still up brings the sound back and still honours a later reward", async ({ page }) => {
+test("an ad that shows no sign of itself ends at a touch a few seconds later", async ({ page }) => {
   const log = soundLog(page);
   await open(page, { ads: true, kept: null });
-  await page.locator('#skins [data-skin="3"]').click();
-  await control(page, ads => { ads.script = ["show", "impression", "|", "userEarnedReward", "dismissed"]; });
-  await expect(page.locator("#skin-watch")).toHaveAttribute("aria-disabled", "false");
-  await page.locator("#skin-watch").click();
+  await page.locator('#skins [data-skin="2"]').click();
+  await control(page, ads => { ads.script = []; });
+  const watch = page.locator("#skin-watch");
+  await expect(watch).toHaveAttribute("aria-disabled", "false");
+  await watch.click();
+  // A touch right away may land as the ad opens, so it is not taken as the end.
+  await page.locator("#settings-title").click();
   await page.waitForTimeout(300);
+  expect(log.filter(line => line.startsWith("ads:"))).toEqual(["ads: sound held"]);
+  await page.waitForTimeout(5000);
   await page.locator("#settings-title").click();
   await expect.poll(() => log.filter(line => line.startsWith("ads:"))).toEqual(["ads: sound held", "ads: sound back"]);
+  await expect(page.locator('#skins [data-skin="2"]')).toHaveAttribute("data-locked", "");
+});
+
+test("a touch while the ad is still up brings the sound back, holds the next load and still honours a later reward", async ({ page }) => {
+  const log = soundLog(page);
+  const sound = () => log.filter(line => line.startsWith("ads:"));
+  await open(page, { ads: true, kept: null });
+  const watch = page.locator("#skin-watch");
+  await control(page, ads => { ads.script = ["show", "impression", "|", "userEarnedReward", "dismissed"]; });
+
+  // Nothing picked meanwhile: the late reward puts its colour on the water.
+  await page.locator('#skins [data-skin="3"]').click();
+  await expect(watch).toHaveAttribute("aria-disabled", "false");
+  await watch.click();
+  await page.waitForTimeout(300);
+  await page.locator("#settings-title").click();
+  await expect.poll(sound).toEqual(["ads: sound held", "ads: sound back"]);
   await expect(page.locator('#skins [data-skin="3"]')).toHaveAttribute("data-locked", "");
-  // The ad was still showing; its reward arrives afterwards and counts.
+  // No new ad loads beside one that may still be on screen.
+  await page.waitForTimeout(300);
+  expect(await control(page, ads => ads.loads)).toBe(1);
   await control(page, ads => ads.release());
   await expect(page.getByRole("button", { name: "달빛", exact: true })).toHaveAttribute("aria-pressed", "true");
   expect(await control(page, ads => ads.kept)).toBe("3");
   await expect(page.locator("#status")).toHaveText("‘달빛’ 색을 받았어요.");
+  // Its closing lets the next ad load.
+  await expect.poll(() => control(page, ads => ads.loads)).toBe(2);
+
+  // A colour picked before the late reward stays on the water.
+  await page.locator('#skins [data-skin="1"]').click();
+  await expect(watch).toHaveAttribute("aria-disabled", "false");
+  await watch.click();
+  await page.waitForTimeout(300);
+  await page.locator("#settings-title").click();
+  await expect.poll(sound).toHaveLength(4);
+  await page.getByRole("button", { name: "밤", exact: true }).click();
+  await control(page, ads => ads.release());
+  await expect.poll(() => control(page, ads => ads.kept)).toBe("1,3");
+  await expect(page.locator('#skins [data-skin="1"]')).not.toHaveAttribute("data-locked");
+  await expect(page.getByRole("button", { name: "밤", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#status")).toHaveText("‘노을’ 색을 받았어요.");
   // The notice clears itself.
   await expect(page.locator("#status")).toHaveText("", { timeout: 6000 });
+});
+
+test("a colour earned before the app's store answers is kept there beside the restored ones", async ({ page }) => {
+  await open(page, { ads: true, kept: "2", holdStorage: true });
+  await page.locator('#skins [data-skin="1"]').click();
+  await expect(page.locator("#skin-watch")).toHaveAttribute("aria-disabled", "false");
+  await page.locator("#skin-watch").click();
+  await expect(page.getByRole("button", { name: "노을", exact: true })).toHaveAttribute("aria-pressed", "true");
+  // The reward overwrote the app's list before it answered with what it held.
+  expect(await control(page, ads => ads.kept)).toBe("1");
+  await control(page, ads => ads.release());
+  await expect.poll(() => control(page, ads => ads.kept)).toBe("1,2");
+  expect(await page.evaluate(() => localStorage.getItem("janhyang:toss:skins"))).toBe("1,2");
+  await expect(page.locator('#skins [data-skin="2"]')).not.toHaveAttribute("data-locked");
+  await expect(page.getByRole("button", { name: "노을", exact: true })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("skins kept by the Toss app return, and an app without ads offers no locked ones", async ({ browser }) => {

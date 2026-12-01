@@ -55,3 +55,21 @@ test("a Rive file without skins hides the picker", async ({ page }) => {
   await expect(page.locator("#language")).toBeVisible();
   await expect(page.locator("#skins")).toBeHidden();
 });
+
+test("while the water is paused the skins wait, as the harmony controls do", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "일시정지", exact: true }).click();
+  const play = page.getByRole("button", { name: "재생", exact: true });
+  await expect(play).toBeVisible();
+  await page.locator("summary").click();
+  const dusk = page.getByRole("group", { name: "수면 색" }).getByRole("button", { name: "노을", exact: true });
+  // A paused water would not show the change.
+  await expect(dusk).toHaveAttribute("aria-disabled", "true");
+  // Playwright waits for an aria-disabled button, so press it regardless.
+  await dusk.click({ force: true });
+  await expect(dusk).toHaveAttribute("aria-pressed", "false");
+  await play.click();
+  await expect(dusk).toHaveAttribute("aria-disabled", "false");
+  await dusk.click();
+  await expect(dusk).toHaveAttribute("aria-pressed", "true");
+});

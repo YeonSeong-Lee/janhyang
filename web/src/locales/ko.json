@@ -102,9 +102,9 @@
   "skinForest": "숲",
   "skinMoon": "달빛",
   "skinLocked": "잠김",
-  "skinOffer": "광고를 끝까지 보면 ‘{name}’ 색을 받아요.",
+  "skinOffer": "광고를 끝까지 보면 ‘{name}’ 색을 받습니다.",
   "skinWatch": "광고 보고 받기",
   "skinPreparing": "광고 준비 중…",
-  "skinEarned": "‘{name}’ 색을 받았어요.",
-  "skinAdError": "광고를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요."
+  "skinEarned": "‘{name}’ 색을 받았습니다.",
+  "skinAdError": "광고를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요."
 }
