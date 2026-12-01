@@ -39,6 +39,7 @@ const harmonySeed = document.querySelector<HTMLButtonElement>("#harmony-seed")!;
 const harmonyPluck = document.querySelector<HTMLButtonElement>("#harmony-pluck")!;
 const harmonyDemo = document.querySelector<HTMLButtonElement>("#harmony-demo")!;
 const tapMode = document.querySelector<HTMLButtonElement>("#tap-mode")!;
+const tapLabel = tapMode.querySelector("span")!;
 const help = document.querySelector<HTMLDetailsElement>(".controls details")!;
 const menu = help.querySelector("summary")!;
 const languagePicker = document.querySelector<HTMLSelectElement>("#language")!;
@@ -239,6 +240,33 @@ tapMode.addEventListener("click", () => {
   session.player?.setTapMode(tapping);
   updateHarmony();
 }, { signal: events.signal });
+
+// The share capsule leaves a narrow dock too little room for some languages'
+// labels, so there the mode keeps only its icon rather than grow a second line.
+// Measured, since the room a label needs differs by language and by font. Only
+// beside the share capsule: three controls leave enlarged text its room.
+function fitTapMode(): void {
+  tapMode.removeAttribute("data-compact");
+  tapLabel.classList.remove("visually-hidden");
+  const share = document.querySelector<HTMLElement>("#share");
+  if (tapMode.hidden || !share || share.hidden) return;
+  const height = tapLabel.getBoundingClientRect().height;
+  tapLabel.style.whiteSpace = "nowrap";
+  const line = tapLabel.getBoundingClientRect().height;
+  tapLabel.style.whiteSpace = "";
+  if (height <= line + 1) return;
+  tapMode.toggleAttribute("data-compact", true);
+  tapLabel.classList.add("visually-hidden");
+}
+window.addEventListener("resize", fitTapMode, { signal: events.signal });
+// The share capsule and the mode both appear by losing `hidden`. The menu's
+// contents change often while playing, so only the dock's own row counts.
+const dock = document.querySelector<HTMLElement>(".controls")!;
+const dockChanges = new MutationObserver(records => {
+  if (records.some(record => record.target === dock || record.target.parentElement === dock)) fitTapMode();
+});
+dockChanges.observe(dock, { attributeFilter: ["hidden"], subtree: true, childList: true });
+events.signal.addEventListener("abort", () => dockChanges.disconnect());
 harmonySeed.addEventListener("click", () => {
   if (canPlayInstrument() && instrument.count === 0) session.player!.harmonyStrings();
 }, { signal: events.signal });
@@ -300,6 +328,7 @@ function renderLanguage(): void {
   showHarmony();
   host?.language();
   pointerSession.observe(gesture);
+  fitTapMode();
 }
 
 languagePicker.addEventListener("change", async () => {

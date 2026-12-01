@@ -86,6 +86,43 @@ test("each advertised language translates the instrument without restarting it",
   await expect(page.locator("#playback")).toHaveText("Pausa");
 });
 
+test("once sharing joins a narrow dock, a mode label that would wrap leaves only its icon", async ({ page }) => {
+  // A visitor who has played before finds the share capsule there from the start.
+  await page.addInitScript(() => localStorage.setItem("janhyang:played", "1"));
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/");
+  await expect(page.locator("#playback")).toHaveText("일시정지");
+  await expect(page.locator("#share")).toBeVisible();
+  await page.locator("summary").click();
+  const picker = page.locator("#language");
+  const toggle = page.locator("#tap-mode");
+  const dock = page.locator("#playback, #tap-mode, .controls summary, #share");
+  for (const tag of [...catalogs.keys()].sort()) {
+    const copy = catalogs.get(tag)!;
+    await picker.selectOption(tag);
+    await expect(page.locator("html")).toHaveAttribute("lang", tag);
+    await expect(toggle).toHaveAccessibleName(copy.tapMode);
+    const heights = await dock.evaluateAll(controls => controls.map(control => Math.round(control.getBoundingClientRect().height)));
+    expect.soft(heights, `${tag} keeps one row`).toEqual([44, 44, 44, 44]);
+  }
+  const width = () => toggle.evaluate(control => Math.round(control.getBoundingClientRect().width));
+  await picker.selectOption("ha");
+  await expect(toggle).toHaveAttribute("data-compact", "");
+  expect(await width()).toBe(44);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(toggle).toHaveAccessibleName(catalogs.get("ha")!.tapMode);
+  // The label comes back once there is room for it.
+  await page.setViewportSize({ width: 480, height: 568 });
+  await expect(toggle).not.toHaveAttribute("data-compact");
+  expect(await width()).toBeGreaterThan(44);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(toggle).toHaveAttribute("data-compact", "");
+  await picker.selectOption("nl");
+  await expect(toggle).not.toHaveAttribute("data-compact");
+  expect(await width()).toBeGreaterThan(44);
+});
+
 for (const [preference, expected, dir] of [
   ["zh-SG", "zh-Hans", "ltr"], ["zh-Hans-TW", "zh-Hans", "ltr"], ["pa-PK", "pa-Arab", "rtl"],
   ["ja-JP", "ja", "ltr"], ["eo", "en", "ltr"],

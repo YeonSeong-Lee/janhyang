@@ -241,6 +241,13 @@ button:not([aria-disabled="true"]):active, .controls summary:active, #tap-mode:a
   padding: .55rem .95rem;
   text-align: start;
 }
+/* Beside the share capsule, a label that would break keeps only its icon (main.ts). */
+#tap-mode[data-compact] {
+  flex: none;
+  width: max(44px, 2.75em);
+  height: max(44px, 2.75em);
+  padding: 0;
+}
 #tap-mode[aria-pressed="true"] { border-color: var(--water); color: #14232c; background: var(--water); }
 .dock-icon {
   flex: none;
@@ -356,7 +363,7 @@ button:not([aria-disabled="true"]):active, .controls summary:active, #tap-mode:a
 @media (max-width: 36rem) {
   #tap-mode { padding-inline: .75rem; }
   /* Icon-only controls stop growing here, leaving enlarged text the room it needs. */
-  #playback, .controls summary { width: 44px; height: 44px; }
+  #playback, .controls summary, #tap-mode[data-compact] { width: 44px; height: 44px; }
   .water-title { top: 18%; }
 }
 @media (max-height: 28rem) {
