@@ -230,9 +230,12 @@ test("a touch while the ad is still up brings the sound back, holds the next loa
   await page.locator("#settings-title").click();
   await expect.poll(sound).toEqual(["ads: sound held", "ads: sound back"]);
   await expect(page.locator('#skins [data-skin="3"]')).toHaveAttribute("data-locked", "");
-  // No new ad loads beside one that may still be on screen.
+  // No new ad loads beside one that may still be on screen, but the button
+  // stays live, since asking again loads the next one at once.
   await page.waitForTimeout(300);
   expect(await control(page, ads => ads.loads)).toBe(1);
+  await expect(watch).toHaveText("광고 보고 받기");
+  await expect(watch).toHaveAttribute("aria-disabled", "false");
   await control(page, ads => ads.release());
   await expect(page.getByRole("button", { name: "달빛", exact: true })).toHaveAttribute("aria-pressed", "true");
   expect(await control(page, ads => ads.kept)).toBe("3");
@@ -255,6 +258,20 @@ test("a touch while the ad is still up brings the sound back, holds the next loa
   await expect(page.locator("#status")).toHaveText("‘노을’ 색을 받았어요.");
   // The notice clears itself.
   await expect(page.locator("#status")).toHaveText("", { timeout: 6000 });
+
+  // Asking again while an ad lingers loads the next one at once.
+  await page.locator('#skins [data-skin="2"]').click();
+  await expect(watch).toHaveAttribute("aria-disabled", "false");
+  const loads = await control(page, ads => ads.loads);
+  await watch.click();
+  await page.waitForTimeout(300);
+  await page.locator("#settings-title").click();
+  await expect.poll(sound).toHaveLength(6);
+  await expect(watch).toHaveText("광고 보고 받기");
+  expect(await control(page, ads => ads.loads)).toBe(loads);
+  await watch.click();
+  await expect.poll(() => control(page, ads => ads.loads)).toBe(loads + 1);
+  await expect(watch).toHaveAttribute("aria-disabled", "false");
 });
 
 test("a colour earned before the app's store answers is kept there beside the restored ones", async ({ page }) => {

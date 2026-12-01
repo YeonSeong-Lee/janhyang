@@ -55,7 +55,11 @@ export function rewardedAds(options: { note(line: string): void; log: Log }): Sk
   function prepare(now = false): void {
     if (lingering) {
       // Loading beside an ad that may still be up could cost it its reward.
-      if (!now) { deferred = true; return; }
+      if (!now) {
+        deferred = true;
+        set("held");
+        return;
+      }
       // The visitor asking for the next ad means the last one is gone.
       deferred = false;
       lingering();

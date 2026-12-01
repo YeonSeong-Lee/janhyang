@@ -10,7 +10,11 @@ import "./skins.css";
 const NAMES = ["skinNight", "skinDusk", "skinForest", "skinMoon"] as const;
 export const SKINS = NAMES.length;
 
-export type AdState = "idle" | "loading" | "ready" | "failed";
+/**
+ * "held": an ad a touch settled may still be on screen, so the next one
+ * waits; asking for it (`prepare(true)`) loads it at once.
+ */
+export type AdState = "idle" | "held" | "loading" | "ready" | "failed";
 
 export interface SkinChannel {
   readonly state: AdState;
@@ -132,6 +136,7 @@ export function connectSkins(options: {
     const text = state === "failed" || (failed && state !== "ready") ? messages.skinAdError
       : translate("skinOffer", { name });
     if (offerText.textContent !== text) offerText.textContent = text;
+    // A held channel can be asked again, so its button stays live.
     const waiting = showing || state === "loading" || state === "idle";
     watch.textContent = waiting ? messages.skinPreparing : messages.skinWatch;
     watch.setAttribute("aria-disabled", String(waiting || !playing));
