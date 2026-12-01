@@ -83,5 +83,17 @@
     "9": "A"
   },
   "enableJS": "Aktifkan JavaScript di peramban lalu buka kembali halaman ini untuk bermain.",
-  "languageError": "Bahasa gagal dimuat. Periksa koneksi lalu pilih lagi."
+  "languageError": "Bahasa gagal dimuat. Periksa koneksi lalu pilih lagi.",
+  "letterShare": "Kirim surat air",
+  "letterReply": "Kirim balasan",
+  "letterInvite": "Gambar garis di atas air, dan garis itu jadi senar. Yuk, main bareng aku.",
+  "letterSong": "Aku menyimpan senar dan sepotong melodi di surat air. Buka dan dengarkan, ya.",
+  "letterStrings": "Aku menyimpan senarku di surat air. Buka dan petik, ya.",
+  "letterAnswer": "Aku sudah membalas surat airmu. Buka dan dengarkan, ya.",
+  "letterListen": "Dengarkan surat",
+  "letterStop": "Berhenti mendengarkan",
+  "letterArrived": "Surat air telah tiba. Dengarkan, lalu tambahkan nadamu sendiri dan balas.",
+  "letterArrivedStrings": "Surat air telah tiba. Petik senarnya, lalu tambahkan nadamu sendiri dan balas.",
+  "letterCopied": "Tautan disalin. Tempel di mana saja untuk mengirim suratmu.",
+  "letterError": "Berbagi tidak dapat dibuka. Coba lagi sebentar lagi."
 }

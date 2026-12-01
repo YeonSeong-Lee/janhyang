@@ -83,5 +83,17 @@
     "9": "A"
   },
   "enableJS": "Schakel JavaScript in je browser in en open de pagina opnieuw om te spelen.",
-  "languageError": "De taal kon niet worden geladen. Controleer je verbinding en kies de taal opnieuw."
+  "languageError": "De taal kon niet worden geladen. Controleer je verbinding en kies de taal opnieuw.",
+  "letterShare": "Waterbrief sturen",
+  "letterReply": "Antwoord sturen",
+  "letterInvite": "Trek een lijn over het water en het wordt een snaar. Kom met me spelen.",
+  "letterSong": "Ik heb mijn snaren en een kleine melodie in een waterbrief gestopt. Open hem en luister.",
+  "letterStrings": "Ik heb mijn snaren in een waterbrief gestopt. Open hem en tokkel erop.",
+  "letterAnswer": "Ik heb je waterbrief beantwoord. Open hem en luister.",
+  "letterListen": "Brief beluisteren",
+  "letterStop": "Stoppen met luisteren",
+  "letterArrived": "Er is een waterbrief aangekomen. Luister, voeg een eigen toon toe en stuur een antwoord.",
+  "letterArrivedStrings": "Er is een waterbrief aangekomen. Tokkel op de snaren, voeg een eigen toon toe en stuur een antwoord.",
+  "letterCopied": "Link gekopieerd. Plak hem waar je wilt om je brief te sturen.",
+  "letterError": "Delen kon niet worden geopend. Probeer het zo opnieuw."
 }

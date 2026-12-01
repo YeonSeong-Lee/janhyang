@@ -83,5 +83,17 @@
     "9": "La"
   },
   "enableJS": "Pentru a cânta, activează JavaScript în browser și redeschide pagina.",
-  "languageError": "Limba nu s-a încărcat. Verifică conexiunea și selecteaz-o din nou."
+  "languageError": "Limba nu s-a încărcat. Verifică conexiunea și selecteaz-o din nou.",
+  "letterShare": "Trimite o scrisoare de apă",
+  "letterReply": "Trimite un răspuns",
+  "letterInvite": "Trasează o linie pe apă și devine o coardă. Hai să cântăm împreună.",
+  "letterSong": "Mi-am pus coardele și o mică melodie într-o scrisoare de apă. Deschide-o și ascultă.",
+  "letterStrings": "Mi-am pus coardele într-o scrisoare de apă. Deschide-o și ciupește-le.",
+  "letterAnswer": "Ți-am răspuns la scrisoarea de apă. Deschide-o și ascultă.",
+  "letterListen": "Ascultă scrisoarea",
+  "letterStop": "Oprește ascultarea",
+  "letterArrived": "A sosit o scrisoare de apă. Ascult-o, apoi adaugă o notă a ta și răspunde.",
+  "letterArrivedStrings": "A sosit o scrisoare de apă. Ciupește-i coardele, apoi adaugă o notă a ta și răspunde.",
+  "letterCopied": "Link copiat. Lipește-l oriunde pentru a-ți trimite scrisoarea.",
+  "letterError": "Partajarea nu s-a putut deschide. Încearcă din nou în curând."
 }

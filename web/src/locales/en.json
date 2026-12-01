@@ -83,5 +83,17 @@
     "9": "A"
   },
   "enableJS": "To play Janhyang, enable JavaScript in your browser and reopen this page.",
-  "languageError": "Couldn’t load that language. Check your connection and select it again."
+  "languageError": "Couldn’t load that language. Check your connection and select it again.",
+  "letterShare": "Send a water letter",
+  "letterReply": "Send a reply",
+  "letterInvite": "Draw a line across the water and it becomes a string. Come play with me.",
+  "letterSong": "I put my strings and a little tune in a water letter. Open it and listen.",
+  "letterStrings": "I put my strings in a water letter. Open it and pluck them.",
+  "letterAnswer": "I answered your water letter. Open it and listen.",
+  "letterListen": "Listen to the letter",
+  "letterStop": "Stop listening",
+  "letterArrived": "A water letter has arrived. Listen, then add a note of your own and reply.",
+  "letterArrivedStrings": "A water letter has arrived. Pluck its strings, then add a note of your own and reply.",
+  "letterCopied": "Link copied. Paste it anywhere to send your letter.",
+  "letterError": "Sharing could not open. Please try again shortly."
 }

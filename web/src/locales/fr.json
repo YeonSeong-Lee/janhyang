@@ -83,5 +83,17 @@
     "9": "La"
   },
   "enableJS": "Pour jouer, activez JavaScript dans votre navigateur et rouvrez la page.",
-  "languageError": "Impossible de charger cette langue. Vérifiez la connexion et sélectionnez-la à nouveau."
+  "languageError": "Impossible de charger cette langue. Vérifiez la connexion et sélectionnez-la à nouveau.",
+  "letterShare": "Envoyer une lettre d’eau",
+  "letterReply": "Envoyer une réponse",
+  "letterInvite": "Trace un trait sur l’eau et il devient une corde. Viens jouer avec moi.",
+  "letterSong": "J’ai mis mes cordes et une petite mélodie dans une lettre d’eau. Ouvre-la et écoute.",
+  "letterStrings": "J’ai mis mes cordes dans une lettre d’eau. Ouvre-la et pince-les.",
+  "letterAnswer": "J’ai répondu à ta lettre d’eau. Ouvre-la et écoute.",
+  "letterListen": "Écouter la lettre",
+  "letterStop": "Arrêter l’écoute",
+  "letterArrived": "Une lettre d’eau est arrivée. Écoutez-la, puis ajoutez votre propre note et répondez.",
+  "letterArrivedStrings": "Une lettre d’eau est arrivée. Pincez ses cordes, puis ajoutez votre propre note et répondez.",
+  "letterCopied": "Lien copié. Collez-le où vous voulez pour envoyer votre lettre.",
+  "letterError": "Impossible d’ouvrir le partage. Réessayez dans un instant."
 }

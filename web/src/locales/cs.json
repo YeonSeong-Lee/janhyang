@@ -83,5 +83,17 @@
     "9": "A"
   },
   "enableJS": "Chcete-li hrát, povolte v prohlížeči JavaScript a znovu otevřete stránku.",
-  "languageError": "Jazyk se nepodařilo načíst. Zkontrolujte připojení a vyberte ho znovu."
+  "languageError": "Jazyk se nepodařilo načíst. Zkontrolujte připojení a vyberte ho znovu.",
+  "letterShare": "Poslat vodní dopis",
+  "letterReply": "Poslat odpověď",
+  "letterInvite": "Nakresli čáru přes vodu a stane se z ní struna. Pojď si se mnou zahrát.",
+  "letterSong": "Moje struny a krátká melodie jsou ve vodním dopise. Otevři ho a poslechni si je.",
+  "letterStrings": "Moje struny jsou ve vodním dopise. Otevři ho a brnkni na ně.",
+  "letterAnswer": "Tady je odpověď na tvůj vodní dopis. Otevři ho a poslechni si ji.",
+  "letterListen": "Poslechnout dopis",
+  "letterStop": "Zastavit poslech",
+  "letterArrived": "Přišel vodní dopis. Poslechněte si ho, přidejte vlastní tón a odpovězte.",
+  "letterArrivedStrings": "Přišel vodní dopis. Brnkněte na jeho struny, přidejte vlastní tón a odpovězte.",
+  "letterCopied": "Odkaz zkopírován. Vložte ho kamkoli a dopis odešlete.",
+  "letterError": "Sdílení se nepodařilo otevřít. Zkuste to prosím za chvíli znovu."
 }

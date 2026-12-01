@@ -6,7 +6,7 @@ import { createDragGuide } from "./drag-guide";
 import { createPointerSession } from "./pointer-session";
 import { createPlaybackSession, type PlaybackState } from "./playback-session";
 import { canPlayFallback, createFallbackSound } from "./fallback-sound";
-import type { TossHost } from "./toss";
+import { connectLetters, webChannel, type LetterHost } from "./letters";
 import "./harmony.css";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#stage")!;
@@ -53,7 +53,7 @@ let harmonyIndex = 0;
 // Not remembered between visits: turning it on is a click, which lets the
 // first tap sound, as a touch press alone may not.
 let tapping = false;
-let host: TossHost | undefined;
+let host: LetterHost | undefined;
 const dragGuide = createDragGuide(canvas, () => harmonyGuide.checked ? harmonyIndex : null);
 const pointerSession = createPointerSession(canvas, {
   enabled: canPlayInstrument,
@@ -196,7 +196,10 @@ function renderPlayback(state: Readonly<PlaybackState>): void {
   loadingScreen.setAttribute("aria-hidden", String(state.curtain !== "visible"));
   loadingScreen.dataset.state = state.curtain === "leaving" ? "leaving" : "loading";
   loadingCaption.textContent = state.slow ? messages.slowCaption : messages.preparing;
-  announce(state.announcement ? messages[state.announcement] : "", state.visibleAnnouncement);
+  // A received letter's greeting outlasts the routine "ready", not a pause or a fault.
+  const greeting = host?.greeting() ?? "";
+  if (greeting && (!state.announcement || state.announcement === "ready")) announce(greeting);
+  else announce(state.announcement ? messages[state.announcement] : "", state.visibleAnnouncement);
   retry.hidden = !failed;
   if (failed && document.activeElement === playback) retry.focus();
   playback.hidden = failed;
@@ -317,25 +320,29 @@ languagePicker.addEventListener("change", async () => {
 async function start(): Promise<void> {
   await setLanguage(document.documentElement.lang).catch(error => note(`language load error: ${error}`));
   if (events.signal.aborted) return;
+  const letters = {
+    mood: () => harmonyIndex,
+    setMood: (index: number) => {
+      harmonyIndex = index;
+      harmonyMood.value = String(index);
+    },
+    announce,
+    note,
+    canPlay: canPlayInstrument,
+    player: () => session.player,
+    signal: events.signal,
+  };
   // Vite drops this branch, and with it the Toss SDK, from every other build.
   if (import.meta.env.MODE === "toss") {
     try {
-      host = (await import("./toss")).connectToss({
-        mood: () => harmonyIndex,
-        setMood: (index) => {
-          harmonyIndex = index;
-          harmonyMood.value = String(index);
-        },
-        announce,
-        note,
-        canPlay: canPlayInstrument,
-        player: () => session.player,
-        signal: events.signal,
-      });
+      host = (await import("./toss")).connectToss(letters);
     } catch (error) {
       note(`toss host unavailable: ${String(error)}`);
     }
     if (events.signal.aborted) return;
+  } else {
+    host = connectLetters({ ...letters, query: new URLSearchParams(location.search), storage: "janhyang:",
+      channel: webChannel });
   }
   // Revealed with its translation, so it never shows the Korean placeholder.
   tapMode.hidden = false;

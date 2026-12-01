@@ -83,5 +83,17 @@
     "9": "Lá"
   },
   "enableJS": "Ative o JavaScript no navegador e abra a página novamente para tocar.",
-  "languageError": "Não foi possível carregar o idioma. Verifique a ligação e selecione-o novamente."
+  "languageError": "Não foi possível carregar o idioma. Verifique a ligação e selecione-o novamente.",
+  "letterShare": "Enviar uma carta de água",
+  "letterReply": "Enviar resposta",
+  "letterInvite": "Desenha uma linha na água e ela torna-se uma corda. Vem tocar comigo.",
+  "letterSong": "Pus as minhas cordas e uma pequena melodia numa carta de água. Abre-a e ouve.",
+  "letterStrings": "Pus as minhas cordas numa carta de água. Abre-a e toca-as.",
+  "letterAnswer": "Respondi à tua carta de água. Abre-a e ouve.",
+  "letterListen": "Ouvir a carta",
+  "letterStop": "Parar de ouvir",
+  "letterArrived": "Chegou uma carta de água. Ouça-a, depois acrescente uma nota sua e responda.",
+  "letterArrivedStrings": "Chegou uma carta de água. Toque as suas cordas, depois acrescente uma nota sua e responda.",
+  "letterCopied": "Ligação copiada. Cole-a onde quiser para enviar a sua carta.",
+  "letterError": "Não foi possível abrir a partilha. Tente novamente daqui a pouco."
 }

@@ -83,5 +83,17 @@
     "9": "A"
   },
   "enableJS": "Don yin kiɗa, kunna JavaScript a burauzarka ka sake buɗe shafin.",
-  "languageError": "An kasa loda harshen. Duba haɗin intanet ɗinka ka sake zaɓarsa."
+  "languageError": "An kasa loda harshen. Duba haɗin intanet ɗinka ka sake zaɓarsa.",
+  "letterShare": "Aika wasiƙar ruwa",
+  "letterReply": "Aika amsa",
+  "letterInvite": "Zana layi a kan ruwa sai ya zama igiya. Zo mu kaɗa tare.",
+  "letterSong": "Na saka igiyoyina da ɗan kiɗa a cikin wasiƙar ruwa. Buɗe ta ka saurara.",
+  "letterStrings": "Na saka igiyoyina a cikin wasiƙar ruwa. Buɗe ta ka kaɗa su.",
+  "letterAnswer": "Na amsa wasiƙar ruwanka. Buɗe ta ka saurara.",
+  "letterListen": "Saurari wasiƙar",
+  "letterStop": "Daina saurare",
+  "letterArrived": "Wasiƙar ruwa ta iso. Saurara, sannan ka ƙara naka sauti ka mayar da amsa.",
+  "letterArrivedStrings": "Wasiƙar ruwa ta iso. Kaɗa igiyoyinta, sannan ka ƙara naka sauti ka mayar da amsa.",
+  "letterCopied": "An kwafi mahaɗin. Liƙa shi ko'ina don aika wasiƙarka.",
+  "letterError": "An kasa buɗe rabawa. Sake gwadawa nan ba da jimawa ba."
 }

@@ -83,5 +83,17 @@
     "9": "A"
   },
   "enableJS": "Aktivera JavaScript i webbläsaren och öppna sidan igen för att spela.",
-  "languageError": "Språket kunde inte laddas. Kontrollera anslutningen och välj det igen."
+  "languageError": "Språket kunde inte laddas. Kontrollera anslutningen och välj det igen.",
+  "letterShare": "Skicka ett vattenbrev",
+  "letterReply": "Skicka svar",
+  "letterInvite": "Dra ett streck över vattnet så blir det en sträng. Kom och spela med mig.",
+  "letterSong": "Jag har lagt mina strängar och en liten melodi i ett vattenbrev. Öppna det och lyssna.",
+  "letterStrings": "Jag har lagt mina strängar i ett vattenbrev. Öppna det och knäpp på dem.",
+  "letterAnswer": "Jag har svarat på ditt vattenbrev. Öppna det och lyssna.",
+  "letterListen": "Lyssna på brevet",
+  "letterStop": "Sluta lyssna",
+  "letterArrived": "Ett vattenbrev har kommit. Lyssna, lägg sedan till en egen ton och svara.",
+  "letterArrivedStrings": "Ett vattenbrev har kommit. Knäpp på strängarna, lägg sedan till en egen ton och svara.",
+  "letterCopied": "Länken har kopierats. Klistra in den var du vill för att skicka ditt brev.",
+  "letterError": "Delningen kunde inte öppnas. Försök igen om en stund."
 }

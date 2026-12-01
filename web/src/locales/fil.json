@@ -83,5 +83,17 @@
     "9": "A"
   },
   "enableJS": "I-enable ang JavaScript sa browser at buksang muli ang pahina para tumugtog.",
-  "languageError": "Hindi ma-load ang wika. Suriin ang koneksiyon at piliin itong muli."
+  "languageError": "Hindi ma-load ang wika. Suriin ang koneksiyon at piliin itong muli.",
+  "letterShare": "Magpadala ng liham-tubig",
+  "letterReply": "Magpadala ng sagot",
+  "letterInvite": "Gumuhit ng linya sa tubig at magiging kuwerdas ito. Tara, tumugtog tayo.",
+  "letterSong": "Inilagay ko ang mga kuwerdas ko at isang maikling himig sa isang liham-tubig. Buksan mo at pakinggan.",
+  "letterStrings": "Inilagay ko ang mga kuwerdas ko sa isang liham-tubig. Buksan mo at kalabitin ang mga ito.",
+  "letterAnswer": "Sinagot ko ang liham-tubig mo. Buksan mo at pakinggan.",
+  "letterListen": "Pakinggan ang liham",
+  "letterStop": "Ihinto ang pakikinig",
+  "letterArrived": "May dumating na liham-tubig. Pakinggan ito, saka magdagdag ng sarili mong nota at sumagot.",
+  "letterArrivedStrings": "May dumating na liham-tubig. Kalabitin ang mga kuwerdas nito, saka magdagdag ng sarili mong nota at sumagot.",
+  "letterCopied": "Nakopya ang link. I-paste ito kahit saan para maipadala ang liham mo.",
+  "letterError": "Hindi mabuksan ang pagbabahagi. Subukang muli maya-maya."
 }

@@ -83,5 +83,17 @@
     "9": "A"
   },
   "enableJS": "Aktiviere JavaScript im Browser und öffne die Seite erneut, um zu spielen.",
-  "languageError": "Die Sprache konnte nicht geladen werden. Prüfe die Verbindung und wähle sie erneut."
+  "languageError": "Die Sprache konnte nicht geladen werden. Prüfe die Verbindung und wähle sie erneut.",
+  "letterShare": "Wasserbrief senden",
+  "letterReply": "Antwort senden",
+  "letterInvite": "Zieh eine Linie übers Wasser, und sie wird zur Saite. Komm, spiel mit mir.",
+  "letterSong": "Ich habe meine Saiten und eine kleine Melodie in einen Wasserbrief gelegt. Öffne ihn und hör zu.",
+  "letterStrings": "Ich habe meine Saiten in einen Wasserbrief gelegt. Öffne ihn und zupf sie.",
+  "letterAnswer": "Ich habe auf deinen Wasserbrief geantwortet. Öffne ihn und hör zu.",
+  "letterListen": "Brief anhören",
+  "letterStop": "Anhören beenden",
+  "letterArrived": "Ein Wasserbrief ist angekommen. Hör ihn dir an, füge einen eigenen Ton hinzu und antworte.",
+  "letterArrivedStrings": "Ein Wasserbrief ist angekommen. Zupf seine Saiten, füge einen eigenen Ton hinzu und antworte.",
+  "letterCopied": "Link kopiert. Füge ihn irgendwo ein, um deinen Brief zu senden.",
+  "letterError": "Teilen konnte nicht geöffnet werden. Bitte versuch es gleich noch einmal."
 }
