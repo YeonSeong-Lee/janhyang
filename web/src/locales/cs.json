@@ -95,5 +95,16 @@
   "letterArrived": "Přišel vodní dopis. Poslechněte si ho, přidejte vlastní tón a odpovězte.",
   "letterArrivedStrings": "Přišel vodní dopis. Brnkněte na jeho struny, přidejte vlastní tón a odpovězte.",
   "letterCopied": "Odkaz zkopírován. Vložte ho kamkoli a dopis odešlete.",
-  "letterError": "Sdílení se nepodařilo otevřít. Zkuste to prosím za chvíli znovu."
+  "letterError": "Sdílení se nepodařilo otevřít. Zkuste to prosím za chvíli znovu.",
+  "skin": "Barva vody",
+  "skinNight": "Noc",
+  "skinDusk": "Soumrak",
+  "skinForest": "Les",
+  "skinMoon": "Měsíční svit",
+  "skinLocked": "Zamčeno",
+  "skinOffer": "Zhlédněte reklamu až do konce a získáte barvu {name}.",
+  "skinWatch": "Získat po zhlédnutí reklamy",
+  "skinPreparing": "Připravuje se reklama…",
+  "skinEarned": "Získali jste barvu {name}.",
+  "skinAdError": "Reklamu se nepodařilo načíst. Zkuste to prosím za chvíli znovu."
 }

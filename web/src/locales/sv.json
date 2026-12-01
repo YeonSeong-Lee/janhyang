@@ -95,5 +95,16 @@
   "letterArrived": "Ett vattenbrev har kommit. Lyssna, lägg sedan till en egen ton och svara.",
   "letterArrivedStrings": "Ett vattenbrev har kommit. Knäpp på strängarna, lägg sedan till en egen ton och svara.",
   "letterCopied": "Länken har kopierats. Klistra in den var du vill för att skicka ditt brev.",
-  "letterError": "Delningen kunde inte öppnas. Försök igen om en stund."
+  "letterError": "Delningen kunde inte öppnas. Försök igen om en stund.",
+  "skin": "Vattnets färg",
+  "skinNight": "Natt",
+  "skinDusk": "Skymning",
+  "skinForest": "Skog",
+  "skinMoon": "Månsken",
+  "skinLocked": "Låst",
+  "skinOffer": "Titta på en annons till slutet för att få färgen {name}.",
+  "skinWatch": "Titta på annons och få den",
+  "skinPreparing": "Förbereder annons…",
+  "skinEarned": "Du fick färgen {name}.",
+  "skinAdError": "Annonsen kunde inte läsas in. Försök igen om en stund."
 }

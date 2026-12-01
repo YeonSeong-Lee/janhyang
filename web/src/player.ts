@@ -37,6 +37,12 @@ export interface Player {
   readonly canTap: boolean;
   /** Pressing a string rings it at once instead of taking hold of it. */
   setTapMode(on: boolean): void;
+  /** False for a Rive file older than skins, which has one water. */
+  readonly canSkin: boolean;
+  /** Paints the water and its ink in skin `id`; see rive/skin.as. */
+  setSkin(id: number): void;
+  /** Silences the file's own sound while something else, such as an ad, has the screen. */
+  setMuted(muted: boolean): void;
   cleanup(): void;
 }
 
@@ -116,8 +122,9 @@ export async function createPlayer(
   const letterIn = model?.string("letterIn");
   const letterOwner = model?.number("letterOwner");
   const playLetter = model?.trigger("playLetter");
-  // Tapping arrived later still.
+  // Tapping arrived later still, and skins after it.
   const tapMode = model?.number("tapMode");
+  const skin = model?.number("skin");
   const stateProperties = [count, selected, frequency, notesPlayed, demoPlaying];
   let previousState: InstrumentState | undefined;
   const emitState = () => {
@@ -134,6 +141,7 @@ export async function createPlayer(
   emitState();
 
   let playing = false;
+  let muted = false;
   const emitGesture = () => {
     const value = playing ? cursor.value : "default";
     canvas.style.cursor = ["grab", "grabbing", "crosshair", "pointer"].includes(value) ? value : "default";
@@ -178,7 +186,7 @@ export async function createPlayer(
   return {
     play() {
       playing = true;
-      rive.volume = 1;
+      rive.volume = muted ? 0 : 1;
       rive.play();
       emitGesture();
       note("play");
@@ -216,6 +224,12 @@ export async function createPlayer(
     playLetter() { playLetter?.trigger(); },
     canTap: Boolean(tapMode),
     setTapMode(on) { if (tapMode) tapMode.value = on ? 1 : 0; },
+    canSkin: Boolean(skin),
+    setSkin(id) { if (skin) skin.value = id; },
+    setMuted(on) {
+      muted = on;
+      rive.volume = playing && !muted ? 1 : 0;
+    },
     cleanup() {
       cursor.off(emitGesture);
       previewFrequency.off(emitGesture);

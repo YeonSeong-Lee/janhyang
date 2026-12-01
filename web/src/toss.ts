@@ -1,9 +1,12 @@
 // Everything that only exists inside the Toss app: the water letter channel,
-// analytics, haptics and the review request. Only the Toss build imports this module.
+// rewarded ads for skins, analytics, haptics and the review request. Only the
+// Toss build imports this module.
 import { Analytics, Device, Environment, Review, SafeArea, Share } from "@apps-in-toss/web-framework";
 import { locale } from "./i18n";
 import { connectLetters, shareable, type LetterHost } from "./letters";
 import type { Player } from "./player";
+import type { SkinChannel, SkinStore } from "./skins";
+import { keptSkins, rewardedAds } from "./toss-ads";
 import { TOSS_APP_NAME } from "./toss-app";
 import "./toss.css";
 
@@ -54,7 +57,7 @@ export function connectToss(options: {
   canPlay(): boolean;
   player(): Player | undefined;
   signal: AbortSignal;
-}): LetterHost | undefined {
+}): { letters: LetterHost; ads?: SkinChannel; kept: SkinStore } | undefined {
   const bridge = window as { ReactNativeWebView?: unknown; __appsInTossConstants?: unknown };
   // The SDK throws without the app's bridge, as in a desktop preview of this build.
   if (bridge.ReactNativeWebView == null || bridge.__appsInTossConstants == null) {
@@ -126,10 +129,14 @@ export function connectToss(options: {
     },
   });
   return {
-    ...letters,
-    language() {
-      letters.language();
-      hint.textContent = shortcut[locale === "ko" ? "ko" : "en"];
+    letters: {
+      ...letters,
+      language() {
+        letters.language();
+        hint.textContent = shortcut[locale === "ko" ? "ko" : "en"];
+      },
     },
+    ads: rewardedAds({ note: options.note, log }),
+    kept: keptSkins(options.note),
   };
 }

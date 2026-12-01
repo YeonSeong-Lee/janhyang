@@ -7,6 +7,7 @@ import { createPointerSession } from "./pointer-session";
 import { createPlaybackSession, type PlaybackState } from "./playback-session";
 import { canPlayFallback, createFallbackSound } from "./fallback-sound";
 import { connectLetters, webChannel, type LetterHost } from "./letters";
+import { connectSkins, type SkinChannel, type SkinHost, type SkinStore } from "./skins";
 import "./harmony.css";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#stage")!;
@@ -55,6 +56,7 @@ let harmonyIndex = 0;
 // first tap sound, as a touch press alone may not.
 let tapping = false;
 let host: LetterHost | undefined;
+let skins: SkinHost | undefined;
 const dragGuide = createDragGuide(canvas, () => harmonyGuide.checked ? harmonyIndex : null);
 const pointerSession = createPointerSession(canvas, {
   enabled: canPlayInstrument,
@@ -87,6 +89,7 @@ const session = createPlaybackSession({
     // An older cached Rive file can only pull, so it offers no tapping.
     if (!player.canTap) tapMode.hidden = true;
     host?.ready(player);
+    skins?.ready(player);
     return player;
   },
   changed: renderPlayback,
@@ -327,6 +330,7 @@ function renderLanguage(): void {
   renderSelection();
   showHarmony();
   host?.language();
+  skins?.language();
   pointerSession.observe(gesture);
   fitTapMode();
 }
@@ -362,9 +366,15 @@ async function start(): Promise<void> {
     signal: events.signal,
   };
   // Vite drops this branch, and with it the Toss SDK, from every other build.
-  if (import.meta.env.MODE === "toss") {
+  const toss = import.meta.env.MODE === "toss";
+  let ads: SkinChannel | undefined;
+  let kept: SkinStore | undefined;
+  if (toss) {
     try {
-      host = (await import("./toss")).connectToss(letters);
+      const connected = (await import("./toss")).connectToss(letters);
+      host = connected?.letters;
+      ads = connected?.ads;
+      kept = connected?.kept;
     } catch (error) {
       note(`toss host unavailable: ${String(error)}`);
     }
@@ -373,6 +383,23 @@ async function start(): Promise<void> {
     host = connectLetters({ ...letters, query: new URLSearchParams(location.search), storage: "janhyang:",
       channel: webChannel });
   }
+  // The open web offers every skin. In Toss each further skin is a rewarded ad's prize.
+  skins = connectSkins({
+    storage: toss ? "janhyang:toss:" : "janhyang:",
+    free: !toss,
+    channel: ads,
+    store: kept,
+    player: () => session.player,
+    announce,
+    note,
+    // Toss asks a mini-app to fall silent while an ad plays and to sound again after it.
+    quiet: (on) => {
+      session.player?.setMuted(on);
+      fallbackSound?.hold(on);
+      note(`ads: sound ${on ? "held" : "back"}`);
+    },
+    signal: events.signal,
+  });
   // Revealed with its translation, so it never shows the Korean placeholder.
   tapMode.hidden = false;
   instrumentControls.hidden = false;

@@ -95,5 +95,16 @@
   "letterArrived": "A sosit o scrisoare de apă. Ascult-o, apoi adaugă o notă a ta și răspunde.",
   "letterArrivedStrings": "A sosit o scrisoare de apă. Ciupește-i coardele, apoi adaugă o notă a ta și răspunde.",
   "letterCopied": "Link copiat. Lipește-l oriunde pentru a-ți trimite scrisoarea.",
-  "letterError": "Partajarea nu s-a putut deschide. Încearcă din nou în curând."
+  "letterError": "Partajarea nu s-a putut deschide. Încearcă din nou în curând.",
+  "skin": "Culoarea apei",
+  "skinNight": "Noapte",
+  "skinDusk": "Amurg",
+  "skinForest": "Pădure",
+  "skinMoon": "Lumina lunii",
+  "skinLocked": "Blocat",
+  "skinOffer": "Urmărește o reclamă până la capăt ca să primești culoarea {name}.",
+  "skinWatch": "Urmărește reclama și primește",
+  "skinPreparing": "Se pregătește reclama…",
+  "skinEarned": "Ai primit culoarea {name}.",
+  "skinAdError": "Reclama nu s-a putut încărca. Încearcă din nou în curând."
 }

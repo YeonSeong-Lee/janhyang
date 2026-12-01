@@ -95,5 +95,16 @@
   "letterArrived": "Surat air telah tiba. Dengarkan, lalu tambahkan nadamu sendiri dan balas.",
   "letterArrivedStrings": "Surat air telah tiba. Petik senarnya, lalu tambahkan nadamu sendiri dan balas.",
   "letterCopied": "Tautan disalin. Tempel di mana saja untuk mengirim suratmu.",
-  "letterError": "Berbagi tidak dapat dibuka. Coba lagi sebentar lagi."
+  "letterError": "Berbagi tidak dapat dibuka. Coba lagi sebentar lagi.",
+  "skin": "Warna air",
+  "skinNight": "Malam",
+  "skinDusk": "Senja",
+  "skinForest": "Hutan",
+  "skinMoon": "Cahaya bulan",
+  "skinLocked": "Terkunci",
+  "skinOffer": "Tonton iklan sampai selesai untuk mendapatkan warna {name}.",
+  "skinWatch": "Tonton iklan untuk mendapatkannya",
+  "skinPreparing": "Menyiapkan iklan…",
+  "skinEarned": "Anda mendapatkan warna {name}.",
+  "skinAdError": "Iklan tidak dapat dimuat. Coba lagi sebentar lagi."
 }

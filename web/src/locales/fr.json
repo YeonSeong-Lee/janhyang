@@ -95,5 +95,16 @@
   "letterArrived": "Une lettre d’eau est arrivée. Écoutez-la, puis ajoutez votre propre note et répondez.",
   "letterArrivedStrings": "Une lettre d’eau est arrivée. Pincez ses cordes, puis ajoutez votre propre note et répondez.",
   "letterCopied": "Lien copié. Collez-le où vous voulez pour envoyer votre lettre.",
-  "letterError": "Impossible d’ouvrir le partage. Réessayez dans un instant."
+  "letterError": "Impossible d’ouvrir le partage. Réessayez dans un instant.",
+  "skin": "Couleur de l’eau",
+  "skinNight": "Nuit",
+  "skinDusk": "Crépuscule",
+  "skinForest": "Forêt",
+  "skinMoon": "Clair de lune",
+  "skinLocked": "Verrouillé",
+  "skinOffer": "Regardez une publicité jusqu’au bout pour obtenir la couleur {name}.",
+  "skinWatch": "Regarder une pub pour l’obtenir",
+  "skinPreparing": "Préparation de la publicité…",
+  "skinEarned": "Vous avez obtenu la couleur {name}.",
+  "skinAdError": "Impossible de charger la publicité. Réessayez dans un instant."
 }

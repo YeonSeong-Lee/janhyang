@@ -95,5 +95,16 @@
   "letterArrived": "Ha llegado una carta de agua. Escúchala, añade una nota tuya y responde.",
   "letterArrivedStrings": "Ha llegado una carta de agua. Pulsa sus cuerdas, añade una nota tuya y responde.",
   "letterCopied": "Enlace copiado. Pégalo donde quieras para enviar tu carta.",
-  "letterError": "No se ha podido abrir la opción de compartir. Inténtalo de nuevo en un momento."
+  "letterError": "No se ha podido abrir la opción de compartir. Inténtalo de nuevo en un momento.",
+  "skin": "Color del agua",
+  "skinNight": "Noche",
+  "skinDusk": "Atardecer",
+  "skinForest": "Bosque",
+  "skinMoon": "Luz de luna",
+  "skinLocked": "Bloqueado",
+  "skinOffer": "Mira un anuncio hasta el final para conseguir el color {name}.",
+  "skinWatch": "Ver anuncio y conseguirlo",
+  "skinPreparing": "Preparando el anuncio…",
+  "skinEarned": "Has conseguido el color {name}.",
+  "skinAdError": "No se ha podido cargar el anuncio. Inténtalo de nuevo en un momento."
 }

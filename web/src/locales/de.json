@@ -95,5 +95,16 @@
   "letterArrived": "Ein Wasserbrief ist angekommen. Hör ihn dir an, füge einen eigenen Ton hinzu und antworte.",
   "letterArrivedStrings": "Ein Wasserbrief ist angekommen. Zupf seine Saiten, füge einen eigenen Ton hinzu und antworte.",
   "letterCopied": "Link kopiert. Füge ihn irgendwo ein, um deinen Brief zu senden.",
-  "letterError": "Teilen konnte nicht geöffnet werden. Bitte versuch es gleich noch einmal."
+  "letterError": "Teilen konnte nicht geöffnet werden. Bitte versuch es gleich noch einmal.",
+  "skin": "Farbe des Wassers",
+  "skinNight": "Nacht",
+  "skinDusk": "Dämmerung",
+  "skinForest": "Wald",
+  "skinMoon": "Mondlicht",
+  "skinLocked": "Gesperrt",
+  "skinOffer": "Sieh dir eine Werbung bis zum Ende an, um die Farbe „{name}“ zu erhalten.",
+  "skinWatch": "Mit Werbung freischalten",
+  "skinPreparing": "Werbung wird vorbereitet…",
+  "skinEarned": "Du hast die Farbe „{name}“ erhalten.",
+  "skinAdError": "Die Werbung konnte nicht geladen werden. Bitte versuch es gleich noch einmal."
 }

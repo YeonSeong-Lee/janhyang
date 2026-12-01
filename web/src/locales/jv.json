@@ -95,5 +95,16 @@
   "letterArrived": "Ana layang banyu teka. Rungokna, banjur tambahna nada dhewe lan bales.",
   "letterArrivedStrings": "Ana layang banyu teka. Petiken senare, banjur tambahna nada dhewe lan bales.",
   "letterCopied": "Link wis disalin. Tempelna ing ngendi wae kanggo ngirim layangmu.",
-  "letterError": "Ora bisa mbukak panuduh. Coba maneh sedhela engkas."
+  "letterError": "Ora bisa mbukak panuduh. Coba maneh sedhela engkas.",
+  "skin": "Werna banyu",
+  "skinNight": "Wengi",
+  "skinDusk": "Surup",
+  "skinForest": "Alas",
+  "skinMoon": "Padhang mbulan",
+  "skinLocked": "Dikunci",
+  "skinOffer": "Tonton iklan nganti rampung kanggo entuk werna {name}.",
+  "skinWatch": "Tonton iklan kanggo entuk",
+  "skinPreparing": "Nyiapake iklan…",
+  "skinEarned": "Sampeyan entuk werna {name}.",
+  "skinAdError": "Iklan ora bisa dimuat. Coba maneh sedhela engkas."
 }

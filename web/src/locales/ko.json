@@ -95,5 +95,16 @@
   "letterArrived": "수면 편지가 도착했습니다. 들어 보고, 한 음 보태서 답장해 보세요.",
   "letterArrivedStrings": "수면 편지가 도착했습니다. 받은 현을 튕겨 보고, 한 음 보태서 답장해 보세요.",
   "letterCopied": "링크를 복사했습니다. 원하는 곳에 붙여 넣어 보내세요.",
-  "letterError": "공유를 열지 못했습니다. 잠시 뒤 다시 시도해 주세요."
+  "letterError": "공유를 열지 못했습니다. 잠시 뒤 다시 시도해 주세요.",
+  "skin": "수면 색",
+  "skinNight": "밤",
+  "skinDusk": "노을",
+  "skinForest": "숲",
+  "skinMoon": "달빛",
+  "skinLocked": "잠김",
+  "skinOffer": "광고를 끝까지 보면 ‘{name}’ 색을 받아요.",
+  "skinWatch": "광고 보고 받기",
+  "skinPreparing": "광고 준비 중…",
+  "skinEarned": "‘{name}’ 색을 받았어요.",
+  "skinAdError": "광고를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요."
 }
