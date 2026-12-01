@@ -14,7 +14,7 @@ test("loads the real instrument and all binaries from the same origin", async ({
   expect(requests.some((url) => url.endsWith(".wasm"))).toBe(true);
   expect(requests.filter((url) => new URL(url).origin !== "http://127.0.0.1:4187")).toEqual([]);
   expect(errors).toEqual([]);
-  await page.getByText("사용 안내", { exact: true }).click();
+  await page.locator(".controls summary").click();
   const accessibility = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
   expect(accessibility.violations).toEqual([]);
 });
@@ -86,7 +86,7 @@ test("resizes the drawing surface on a high-density narrow viewport", async ({ b
   await expect(page.getByRole("button", { name: "일시정지" })).toBeEnabled();
   await expect(page.locator("#stage")).toHaveJSProperty("width", 640);
   await expect(page.locator("#stage")).toHaveJSProperty("height", 1136);
-  await page.getByText("사용 안내", { exact: true }).click();
+  await page.locator(".controls summary").click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const accessibility = await new AxeBuilder({ page }).analyze();
   expect(accessibility.violations).toEqual([]);

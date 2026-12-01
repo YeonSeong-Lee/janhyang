@@ -1,7 +1,7 @@
 Third-party notices
 ===================
 
-Lucide: the "languages" icon
+Lucide: the "languages", "menu" and "pointer" icons
 https://lucide.dev/
 
 ISC License

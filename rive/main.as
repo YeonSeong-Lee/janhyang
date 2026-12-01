@@ -46,6 +46,7 @@ export class Main extends Layout {
     letterProperty: PropertyString? = null;
     letterInProperty: PropertyString? = null;
     letterOwnerProperty: PropertyNumber? = null;
+    tapModeProperty: PropertyNumber? = null;
     cancelSerial: f64 = 0;
     // The received letter last handed to the performance.
     letterIn: string = "";
@@ -98,6 +99,7 @@ export class Main extends Layout {
             this.letterProperty = model.getString("letter");
             this.letterInProperty = model.getString("letterIn");
             this.letterOwnerProperty = model.getNumber("letterOwner");
+            this.tapModeProperty = model.getNumber("tapMode");
         }
         let cancel = this.cancelProperty;
         if (cancel != null && cancel.value != this.cancelSerial) {
@@ -106,6 +108,8 @@ export class Main extends Layout {
         }
         let harmony = this.harmonyProperty;
         if (harmony != null) this.starterHarmony = harmonyId(harmony.value);
+        let tapMode = this.tapModeProperty;
+        if (tapMode != null) this.performance.setTapMode(tapMode.value > 0);
         let letterIn = this.letterInProperty;
         if (letterIn != null && letterIn.value != this.letterIn) {
             this.letterIn = letterIn.value;
@@ -142,6 +146,8 @@ export class Main extends Layout {
         this.syncControls();
         if (this.performance.press(event.id, event.position.x, event.position.y)) {
             this.wakeSound();
+            let note = this.performance.tapNote;
+            if (note != null) this.soundNote(note);
             event.hit();
         }
         this.publish();

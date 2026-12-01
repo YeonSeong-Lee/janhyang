@@ -102,6 +102,38 @@ export class GuideTests extends Tests {
             expect.that(visit.strings.lines.length).is(0);
         });
 
+        test("tapping shows no pull, and the owed pull comes once it ends", (expect) => {
+            let visit = createVisit();
+            visit.setTapMode(true);
+            draw(visit);
+            let line = visit.strings.lines[0];
+            wait(visit, 6);
+            expect.that(line.heldPoint).is(-1);
+            expect.that(visit.guide.shown).is(0);
+            visit.setTapMode(false);
+            wait(visit, 4.1);
+            expect.that(line.heldPoint).greaterThanOrEqual(0);
+            expect.that(visit.guide.rung).is(false);
+        });
+
+        test("a tap takes the string from the pull demonstration and retires the guide", (expect) => {
+            let visit = createVisit();
+            draw(visit);
+            let line = visit.strings.lines[0];
+            wait(visit, 4.1);
+            expect.that(line.heldPoint).greaterThanOrEqual(0);
+            visit.setTapMode(true);
+            expect.that(visit.press(1, 600, 300 + line.swingAt(0.5))).is(true);
+            expect.that(visit.tapNote != null).is(true);
+            expect.that(line.heldPoint).is(-1);
+            expect.that(visit.guide.rung).is(true);
+            visit.release(1, 600, 300);
+            visit.setTapMode(false);
+            wait(visit, 25);
+            expect.that(visit.guide.shown).is(0);
+            expect.that(line.heldPoint).is(-1);
+        });
+
         test("a successful user pluck ends every hint", (expect) => {
             let visit = createVisit();
             draw(visit);

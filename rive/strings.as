@@ -369,8 +369,14 @@ export class Strings {
         this.paint.join = StrokeJoin.round;
     }
 
+    /// While true, a string is also within reach of where it rests, not
+    /// only of where it stands now: a tap aims at a string's line, and a
+    /// string just rung swings too far and too fast to follow.
+    restReach: bool = false;
+
     // The nearest string within `reach` of the point where it stands now,
-    // or null; `nearAlong` is set to where along it.
+    // or where it rests while `restReach`, or null; `nearAlong` is set to
+    // where along it.
     private nearAlong: f64 = 0;
     private nearest(x: f64, y: f64, reach: f64): StringLine? {
         let best: StringLine? = null;
@@ -387,6 +393,9 @@ export class Strings {
             let along = Math.min(Math.max(rawAlong, 0.06), 0.94);
             let across = (x - line.ax) * -dy + (y - line.ay) * dx;
             let aside = across - line.swingAt(along);
+            if (this.restReach && Math.abs(across) < Math.abs(aside)) {
+                aside = across;
+            }
             let beyond = (rawAlong - along) * line.length;
             let distance = Math.sqrt(aside * aside + beyond * beyond);
             if (distance < bestDistance) {
@@ -456,6 +465,29 @@ export class Strings {
         this.startY = y;
         this.endX = x;
         this.endY = y;
+    }
+
+    /// A tap on a string rings it at once, as if it were pulled toward the
+    /// tap's side where the tap fell and let go; nothing is held and no line
+    /// is started. Returns the string, with what to sound in `struck`, or
+    /// null when no string is within reach.
+    strike(x: f64, y: f64, strength: f64): StringLine? {
+        let line = this.nearest(x, y, GRAB_REACH);
+        if (line == null || line == this.held) {
+            return null;
+        }
+        let dx = (line.bx - line.ax) / line.length;
+        let dy = (line.by - line.ay) / line.length;
+        let across = (x - line.ax) * -dy + (y - line.ay) * dx;
+        let side = across < line.swingAt(this.nearAlong) ? -1.0 : 1.0;
+        let amount = Math.min(Math.max(strength, 0.1), 1);
+        line.hold(this.nearAlong);
+        line.fingerTarget = side * line.length * PULL_LIMIT * amount;
+        line.letGo();
+        this.released = RELEASED_PLUCK;
+        this.struck.frequency = line.frequency;
+        this.struck.strength = amount;
+        return line;
     }
 
     /// The pointer moved while down.
