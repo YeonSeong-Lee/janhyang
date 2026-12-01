@@ -11,6 +11,7 @@ import { Struck, SAMPLES } from "./strings";
 import { Inputs, Note, Pluck } from "./pluck";
 import { Performance } from "./performance";
 import { harmonyId } from "./harmony";
+import { skin, skinOf } from "./skin";
 
 // The most time one draw catches the surface up on. A frame can come late,
 // and a headless capture advances many times before its single draw.
@@ -47,6 +48,7 @@ export class Main extends Layout {
     letterInProperty: PropertyString? = null;
     letterOwnerProperty: PropertyNumber? = null;
     tapModeProperty: PropertyNumber? = null;
+    skinProperty: PropertyNumber? = null;
     cancelSerial: f64 = 0;
     // The received letter last handed to the performance.
     letterIn: string = "";
@@ -100,6 +102,7 @@ export class Main extends Layout {
             this.letterInProperty = model.getString("letterIn");
             this.letterOwnerProperty = model.getNumber("letterOwner");
             this.tapModeProperty = model.getNumber("tapMode");
+            this.skinProperty = model.getNumber("skin");
         }
         let cancel = this.cancelProperty;
         if (cancel != null && cancel.value != this.cancelSerial) {
@@ -110,6 +113,8 @@ export class Main extends Layout {
         if (harmony != null) this.starterHarmony = harmonyId(harmony.value);
         let tapMode = this.tapModeProperty;
         if (tapMode != null) this.performance.setTapMode(tapMode.value > 0);
+        let skinValue = this.skinProperty;
+        if (skinValue != null) skin.set(skinOf(skinValue.value));
         let letterIn = this.letterInProperty;
         if (letterIn != null && letterIn.value != this.letterIn) {
             this.letterIn = letterIn.value;

@@ -1,5 +1,6 @@
 // Turns the medium's state into what is seen: dark water lit from its
-// slope, with ink glowing from cold to hot by how hard it was struck.
+// slope, with ink glowing from cold to hot by how hard it was struck. The
+// colours are the skin's palette, which skin.as writes.
 //
 // The state is sampled at this fragment's own position in the canvas, as a
 // fraction of the canvas, so it lines up with the state texture's storage on
@@ -17,6 +18,14 @@ struct Show {
     pad0: f32,
     pad1: f32,
     pad2: f32,
+    // The skin: the water, the light glancing off it, and the ink from cold
+    // to hot. Only rgb is used.
+    water: vec4<f32>,
+    glance: vec4<f32>,
+    cold: vec4<f32>,
+    cool: vec4<f32>,
+    warm: vec4<f32>,
+    hot: vec4<f32>,
 };
 
 @group(0) @binding(0) var<uniform> show: Show;
@@ -42,12 +51,12 @@ fn heightAt(uv: vec2<f32>) -> f32 {
     return textureSampleLevel(state, stateSampler, uv, 0.0).r - show.bias;
 }
 
-// Cold to hot: deep blue, cyan, amber, near white.
+// Cold to hot, as skin.as blends the same four colours for the strings.
 fn inkColor(amount: f32) -> vec3<f32> {
-    let cold = vec3<f32>(0.05, 0.35, 0.95);
-    let cool = vec3<f32>(0.10, 0.85, 0.90);
-    let warm = vec3<f32>(1.00, 0.62, 0.15);
-    let hot = vec3<f32>(1.00, 0.95, 0.85);
+    let cold = show.cold.rgb;
+    let cool = show.cool.rgb;
+    let warm = show.warm.rgb;
+    let hot = show.hot.rgb;
     let a = clamp(amount, 0.0, 1.0);
     if (a < 0.33) {
         return mix(cold, cool, a / 0.33);
@@ -72,8 +81,7 @@ fn fs_main(in: VertexOutput) -> @location(0) vec4<f32> {
     let light = normalize(vec3<f32>(-0.4, -0.6, 0.7));
     let glance = pow(max(dot(normal, light), 0.0), 24.0);
 
-    let water = vec3<f32>(0.020, 0.028, 0.045);
-    var color = water + vec3<f32>(0.25, 0.32, 0.45) * glance * 0.6;
+    var color = show.water.rgb + show.glance.rgb * glance * 0.6;
     color += inkColor(ink) * ink * ink * 1.4;
 
     if (show.debug > 0.5) {

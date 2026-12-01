@@ -95,5 +95,16 @@
   "letterArrived": "Przyszedł wodny list. Posłuchaj, dodaj własny dźwięk i odpowiedz.",
   "letterArrivedStrings": "Przyszedł wodny list. Szarpnij jego struny, dodaj własny dźwięk i odpowiedz.",
   "letterCopied": "Link skopiowany. Wklej go gdziekolwiek, aby wysłać list.",
-  "letterError": "Nie udało się otworzyć udostępniania. Spróbuj ponownie za chwilę."
+  "letterError": "Nie udało się otworzyć udostępniania. Spróbuj ponownie za chwilę.",
+  "skin": "Kolor wody",
+  "skinNight": "Noc",
+  "skinDusk": "Zmierzch",
+  "skinForest": "Las",
+  "skinMoon": "Światło księżyca",
+  "skinLocked": "Zablokowane",
+  "skinOffer": "Obejrzyj reklamę do końca, aby zdobyć kolor {name}.",
+  "skinWatch": "Obejrzyj reklamę i odbierz",
+  "skinPreparing": "Przygotowywanie reklamy…",
+  "skinEarned": "Zdobyto kolor {name}.",
+  "skinAdError": "Nie udało się wczytać reklamy. Spróbuj ponownie za chwilę."
 }

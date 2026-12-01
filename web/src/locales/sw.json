@@ -95,5 +95,16 @@
   "letterArrived": "Barua ya maji imefika. Isikilize, kisha ongeza noti yako na ujibu.",
   "letterArrivedStrings": "Barua ya maji imefika. Piga nyuzi zake, kisha ongeza noti yako na ujibu.",
   "letterCopied": "Kiungo kimenakiliwa. Kibandike popote ili kutuma barua yako.",
-  "letterError": "Imeshindikana kufungua kushiriki. Jaribu tena baada ya muda mfupi."
+  "letterError": "Imeshindikana kufungua kushiriki. Jaribu tena baada ya muda mfupi.",
+  "skin": "Rangi ya maji",
+  "skinNight": "Usiku",
+  "skinDusk": "Machweo",
+  "skinForest": "Msitu",
+  "skinMoon": "Mwanga wa mwezi",
+  "skinLocked": "Imefungwa",
+  "skinOffer": "Tazama tangazo hadi mwisho ili upate rangi ya {name}.",
+  "skinWatch": "Tazama tangazo upate",
+  "skinPreparing": "Inaandaa tangazo…",
+  "skinEarned": "Umepata rangi ya {name}.",
+  "skinAdError": "Imeshindikana kupakia tangazo. Jaribu tena baada ya muda mfupi."
 }

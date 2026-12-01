@@ -95,5 +95,16 @@
   "letterArrived": "Er is een waterbrief aangekomen. Luister, voeg een eigen toon toe en stuur een antwoord.",
   "letterArrivedStrings": "Er is een waterbrief aangekomen. Tokkel op de snaren, voeg een eigen toon toe en stuur een antwoord.",
   "letterCopied": "Link gekopieerd. Plak hem waar je wilt om je brief te sturen.",
-  "letterError": "Delen kon niet worden geopend. Probeer het zo opnieuw."
+  "letterError": "Delen kon niet worden geopend. Probeer het zo opnieuw.",
+  "skin": "Kleur van het water",
+  "skinNight": "Nacht",
+  "skinDusk": "Schemering",
+  "skinForest": "Bos",
+  "skinMoon": "Maanlicht",
+  "skinLocked": "Vergrendeld",
+  "skinOffer": "Bekijk een advertentie tot het einde om de kleur {name} te krijgen.",
+  "skinWatch": "Advertentie bekijken en ontvangen",
+  "skinPreparing": "Advertentie wordt voorbereid…",
+  "skinEarned": "Je hebt de kleur {name} gekregen.",
+  "skinAdError": "De advertentie kon niet worden geladen. Probeer het zo opnieuw."
 }

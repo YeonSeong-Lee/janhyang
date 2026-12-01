@@ -95,5 +95,16 @@
   "letterArrived": "水面の手紙が届きました。聴いてから、音をひとつ加えて返事をしてみましょう。",
   "letterArrivedStrings": "水面の手紙が届きました。届いた弦を弾いてから、音をひとつ加えて返事をしてみましょう。",
   "letterCopied": "リンクをコピーしました。好きな場所に貼り付けて送ってください。",
-  "letterError": "共有を開けませんでした。しばらくしてからもう一度お試しください。"
+  "letterError": "共有を開けませんでした。しばらくしてからもう一度お試しください。",
+  "skin": "水面の色",
+  "skinNight": "夜",
+  "skinDusk": "夕焼け",
+  "skinForest": "森",
+  "skinMoon": "月明かり",
+  "skinLocked": "ロック中",
+  "skinOffer": "広告を最後まで見ると「{name}」の色がもらえます。",
+  "skinWatch": "広告を見てもらう",
+  "skinPreparing": "広告を準備中…",
+  "skinEarned": "「{name}」の色を手に入れました。",
+  "skinAdError": "広告を読み込めませんでした。しばらくしてからもう一度お試しください。"
 }

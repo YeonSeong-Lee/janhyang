@@ -129,6 +129,20 @@
                 </label>
                 <select id="language" name="janhyang:language" aria-label="언어" data-i18n-label="language" autocomplete="off"><!-- language-options --></select>
               </div>
+              <fieldset id="skins" hidden>
+                <legend data-i18n="skin">수면 색</legend>
+                <!-- Icon: Lucide "lock" (ISC), see third-party-licenses.txt -->
+                <div class="skin-choices">
+                  <button class="skin" type="button" data-skin="0" aria-pressed="true"><span class="skin-swatch" aria-hidden="true"></span><span data-i18n="skinNight">밤</span><svg class="skin-lock" viewBox="0 0 24 24" aria-hidden="true" hidden><rect width="18" height="11" x="3" y="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg><span class="skin-locked visually-hidden" data-i18n="skinLocked" hidden>잠김</span></button>
+                  <button class="skin" type="button" data-skin="1" aria-pressed="false"><span class="skin-swatch" aria-hidden="true"></span><span data-i18n="skinDusk">노을</span><svg class="skin-lock" viewBox="0 0 24 24" aria-hidden="true" hidden><rect width="18" height="11" x="3" y="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg><span class="skin-locked visually-hidden" data-i18n="skinLocked" hidden>잠김</span></button>
+                  <button class="skin" type="button" data-skin="2" aria-pressed="false"><span class="skin-swatch" aria-hidden="true"></span><span data-i18n="skinForest">숲</span><svg class="skin-lock" viewBox="0 0 24 24" aria-hidden="true" hidden><rect width="18" height="11" x="3" y="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg><span class="skin-locked visually-hidden" data-i18n="skinLocked" hidden>잠김</span></button>
+                  <button class="skin" type="button" data-skin="3" aria-pressed="false"><span class="skin-swatch" aria-hidden="true"></span><span data-i18n="skinMoon">달빛</span><svg class="skin-lock" viewBox="0 0 24 24" aria-hidden="true" hidden><rect width="18" height="11" x="3" y="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg><span class="skin-locked visually-hidden" data-i18n="skinLocked" hidden>잠김</span></button>
+                </div>
+                <div id="skin-offer" hidden>
+                  <p id="skin-offer-text" aria-live="polite"></p>
+                  <button id="skin-watch" type="button" aria-disabled="true">광고 준비 중…</button>
+                </div>
+              </fieldset>
             </section>
             <h2 id="help-title" data-i18n="help">사용 안내</h2>
             <p id="instructions" data-i18n="instructions">빈 수면을 드래그해 현을 만들고, 만든 현을 옆으로 당겼다 놓아보세요. 긴 현은 낮게, 짧은 현은 높게 울립니다. 그린 길이가 그대로 음높이가 되며 자동으로 조율하지 않습니다. 손 옆에는 실제 주파수와 가장 가까운 음 이름이 표시됩니다.</p>

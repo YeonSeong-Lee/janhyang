@@ -95,5 +95,16 @@
   "letterArrived": "Wasiƙar ruwa ta iso. Saurara, sannan ka ƙara naka sauti ka mayar da amsa.",
   "letterArrivedStrings": "Wasiƙar ruwa ta iso. Kaɗa igiyoyinta, sannan ka ƙara naka sauti ka mayar da amsa.",
   "letterCopied": "An kwafi mahaɗin. Liƙa shi ko'ina don aika wasiƙarka.",
-  "letterError": "An kasa buɗe rabawa. Sake gwadawa nan ba da jimawa ba."
+  "letterError": "An kasa buɗe rabawa. Sake gwadawa nan ba da jimawa ba.",
+  "skin": "Launin ruwa",
+  "skinNight": "Dare",
+  "skinDusk": "Magariba",
+  "skinForest": "Daji",
+  "skinMoon": "Hasken wata",
+  "skinLocked": "A kulle",
+  "skinOffer": "Kalli talla har ƙarshe don samun launin {name}.",
+  "skinWatch": "Kalli talla don samu",
+  "skinPreparing": "Ana shirya talla…",
+  "skinEarned": "Ka sami launin {name}.",
+  "skinAdError": "An kasa loda talla. Sake gwadawa nan ba da jimawa ba."
 }

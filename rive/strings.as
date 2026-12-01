@@ -5,6 +5,7 @@ import { Paint, PaintStyle, StrokeCap, StrokeJoin } from "rive/paint";
 import { Path } from "rive/path";
 import { Renderer } from "rive/renderer";
 import { Vector } from "rive/vector";
+import { skin } from "./skin";
 
 /// The most strings kept; drawing one more lets the oldest go.
 export const MAX_KEPT: i32 = 12;
@@ -802,17 +803,9 @@ export function smooth(t: f64): f64 {
     return c * c * (3 - 2 * c);
 }
 
-// The ink's colours, cold to hot, as show.wgsl paints them: deep blue, cyan,
-// amber, near white.
+// The ink's colour at `amount`, cold to hot, in the skin show.wgsl paints.
 export function inkColor(amount: f64): Color {
-    let a = Math.min(Math.max(amount, 0), 1);
-    if (a < 0.33) {
-        return Color.lerp(Color.rgb(13, 89, 242), Color.rgb(26, 217, 230), <f32>(a / 0.33));
-    }
-    if (a < 0.66) {
-        return Color.lerp(Color.rgb(26, 217, 230), Color.rgb(255, 158, 38), <f32>((a - 0.33) / 0.33));
-    }
-    return Color.lerp(Color.rgb(255, 158, 38), Color.rgb(255, 242, 217), <f32>((a - 0.66) / 0.34));
+    return skin.ink(amount);
 }
 
 export function glowOf(owner: i32): Color {

@@ -17,6 +17,8 @@ export interface FallbackSound {
   unlock(): void;
   /** Plays one pluck. Silent until `unlock` has run once. */
   play(frequency: number, gain: number): void;
+  /** Holds every sound, playing or to come, until released. */
+  hold(held: boolean): void;
 }
 
 function audioContextClass(): AudioContextClass | undefined {
@@ -65,6 +67,7 @@ export function renderPluck(rate: number, frequency: number, gain: number, rando
 
 export function createFallbackSound(note: (message: string) => void): FallbackSound {
   let context: AudioContext | undefined;
+  let held = false;
   return {
     unlock() {
       try {
@@ -81,13 +84,13 @@ export function createFallbackSound(note: (message: string) => void): FallbackSo
           note(`fallback sound: ${context.sampleRate} Hz`);
         }
         // iOS also reports "interrupted" after the app returns from the background.
-        if (context.state !== "running" && context.state !== "closed") void context.resume().catch(() => {});
+        if (!held && context.state !== "running" && context.state !== "closed") void context.resume().catch(() => {});
       } catch (error) {
         note(`fallback sound error: ${String(error)}`);
       }
     },
     play(frequency, gain) {
-      if (!context || context.state === "closed" || !(frequency > 0)) return;
+      if (held || !context || context.state === "closed" || !(frequency > 0)) return;
       try {
         const samples = renderPluck(context.sampleRate, frequency, gain);
         const buffer = context.createBuffer(1, samples.length, context.sampleRate);
@@ -99,6 +102,11 @@ export function createFallbackSound(note: (message: string) => void): FallbackSo
       } catch (error) {
         note(`fallback sound error: ${String(error)}`);
       }
+    },
+    hold(on) {
+      held = on;
+      if (!context || context.state === "closed") return;
+      void (on ? context.suspend() : context.resume()).catch(() => {});
     },
   };
 }

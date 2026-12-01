@@ -13,6 +13,7 @@ import {
     GPUTextureDesc, GPUTextureView,
 } from "rive/gpu";
 import { SAMPLES, STRING_STEP } from "./strings";
+import { PALETTE_BYTES, skin } from "./skin";
 import {
     BufferUsage, Filter, LoadOp, StoreOp, TextureFormat, WrapMode,
 } from "rive/gpu_enums";
@@ -39,7 +40,10 @@ const DROP_STEPS: i32 = 8;
 // Per string: ends, drive, then SAMPLES offsets now and a step before.
 const STRING_BYTES: i32 = 32 + 8 * SAMPLES;
 const SIM_BYTES: u32 = <u32>(HEADER_BYTES + STRING_BYTES * MAX_STRINGS);
-const SHOW_BYTES: u32 = 32;
+// show.wgsl's Show: the canvas, the bias, the debug and feature flags and
+// three spare floats, then the skin's palette.
+const SHOW_HEADER_BYTES: i32 = 32;
+const SHOW_BYTES: u32 = <u32>(SHOW_HEADER_BYTES + PALETTE_BYTES);
 
 export class Medium {
     canvas: GPUCanvas? = null;
@@ -309,6 +313,7 @@ export class Medium {
         Buffer.writef32(bytes, 8, this.bias);
         Buffer.writef32(bytes, 12, debug);
         Buffer.writef32(bytes, 16, this.featureBits);
+        skin.write(bytes, SHOW_HEADER_BYTES);
         this.showUniforms!.update(0, bytes);
 
         this.showAttachment.view = null;

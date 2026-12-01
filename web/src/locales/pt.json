@@ -95,5 +95,16 @@
   "letterArrived": "Chegou uma carta de água. Ouça-a, depois acrescente uma nota sua e responda.",
   "letterArrivedStrings": "Chegou uma carta de água. Toque as suas cordas, depois acrescente uma nota sua e responda.",
   "letterCopied": "Ligação copiada. Cole-a onde quiser para enviar a sua carta.",
-  "letterError": "Não foi possível abrir a partilha. Tente novamente daqui a pouco."
+  "letterError": "Não foi possível abrir a partilha. Tente novamente daqui a pouco.",
+  "skin": "Cor da água",
+  "skinNight": "Noite",
+  "skinDusk": "Crepúsculo",
+  "skinForest": "Floresta",
+  "skinMoon": "Luar",
+  "skinLocked": "Bloqueado",
+  "skinOffer": "Veja um anúncio até ao fim para obter a cor {name}.",
+  "skinWatch": "Ver anúncio e obter",
+  "skinPreparing": "A preparar o anúncio…",
+  "skinEarned": "Obteve a cor {name}.",
+  "skinAdError": "Não foi possível carregar o anúncio. Tente novamente daqui a pouco."
 }

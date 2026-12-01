@@ -95,5 +95,16 @@
   "letterArrived": "A water letter has arrived. Listen, then add a note of your own and reply.",
   "letterArrivedStrings": "A water letter has arrived. Pluck its strings, then add a note of your own and reply.",
   "letterCopied": "Link copied. Paste it anywhere to send your letter.",
-  "letterError": "Sharing could not open. Please try again shortly."
+  "letterError": "Sharing could not open. Please try again shortly.",
+  "skin": "Water colour",
+  "skinNight": "Night",
+  "skinDusk": "Dusk",
+  "skinForest": "Forest",
+  "skinMoon": "Moonlight",
+  "skinLocked": "Locked",
+  "skinOffer": "Watch an ad to the end to get the {name} colour.",
+  "skinWatch": "Watch an ad to get it",
+  "skinPreparing": "Preparing an ad…",
+  "skinEarned": "You got the {name} colour.",
+  "skinAdError": "Couldn’t load an ad. Please try again shortly."
 }

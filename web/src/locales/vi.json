@@ -95,5 +95,16 @@
   "letterArrived": "Một lá thư mặt nước vừa đến. Hãy nghe, rồi thêm một nốt của riêng bạn và trả lời.",
   "letterArrivedStrings": "Một lá thư mặt nước vừa đến. Hãy gảy các dây trong thư, rồi thêm một nốt của riêng bạn và trả lời.",
   "letterCopied": "Đã sao chép liên kết. Dán vào bất kỳ đâu để gửi thư của bạn.",
-  "letterError": "Không mở được chia sẻ. Vui lòng thử lại sau giây lát."
+  "letterError": "Không mở được chia sẻ. Vui lòng thử lại sau giây lát.",
+  "skin": "Màu mặt nước",
+  "skinNight": "Đêm",
+  "skinDusk": "Hoàng hôn",
+  "skinForest": "Rừng",
+  "skinMoon": "Ánh trăng",
+  "skinLocked": "Đã khóa",
+  "skinOffer": "Xem hết một quảng cáo để nhận màu {name}.",
+  "skinWatch": "Xem quảng cáo để nhận",
+  "skinPreparing": "Đang chuẩn bị quảng cáo…",
+  "skinEarned": "Bạn đã nhận màu {name}.",
+  "skinAdError": "Không tải được quảng cáo. Vui lòng thử lại sau giây lát."
 }

@@ -95,5 +95,16 @@
   "letterArrived": "一封水面信到了。听一听，再添上一个你自己的音，写封回信吧。",
   "letterArrivedStrings": "一封水面信到了。拨一拨信里的琴弦，再添上一个你自己的音，写封回信吧。",
   "letterCopied": "链接已复制。粘贴到任意地方即可寄出你的信。",
-  "letterError": "无法打开分享。请稍后再试。"
+  "letterError": "无法打开分享。请稍后再试。",
+  "skin": "水面颜色",
+  "skinNight": "夜晚",
+  "skinDusk": "黄昏",
+  "skinForest": "森林",
+  "skinMoon": "月光",
+  "skinLocked": "已锁定",
+  "skinOffer": "完整观看广告即可获得“{name}”颜色。",
+  "skinWatch": "看广告领取",
+  "skinPreparing": "正在准备广告…",
+  "skinEarned": "已获得“{name}”颜色。",
+  "skinAdError": "无法加载广告。请稍后再试。"
 }

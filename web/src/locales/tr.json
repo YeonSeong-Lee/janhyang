@@ -95,5 +95,16 @@
   "letterArrived": "Bir su mektubu geldi. Dinleyin, ardından kendi notanızı ekleyip yanıtlayın.",
   "letterArrivedStrings": "Bir su mektubu geldi. Tellerini çalın, ardından kendi notanızı ekleyip yanıtlayın.",
   "letterCopied": "Bağlantı kopyalandı. Mektubunuzu göndermek için istediğiniz yere yapıştırın.",
-  "letterError": "Paylaşım açılamadı. Lütfen biraz sonra yeniden deneyin."
+  "letterError": "Paylaşım açılamadı. Lütfen biraz sonra yeniden deneyin.",
+  "skin": "Su rengi",
+  "skinNight": "Gece",
+  "skinDusk": "Alacakaranlık",
+  "skinForest": "Orman",
+  "skinMoon": "Ay ışığı",
+  "skinLocked": "Kilitli",
+  "skinOffer": "{name} rengini almak için bir reklamı sonuna kadar izleyin.",
+  "skinWatch": "Reklam izleyip alın",
+  "skinPreparing": "Reklam hazırlanıyor…",
+  "skinEarned": "{name} rengini aldınız.",
+  "skinAdError": "Reklam yüklenemedi. Lütfen biraz sonra yeniden deneyin."
 }

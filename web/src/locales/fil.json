@@ -95,5 +95,16 @@
   "letterArrived": "May dumating na liham-tubig. Pakinggan ito, saka magdagdag ng sarili mong nota at sumagot.",
   "letterArrivedStrings": "May dumating na liham-tubig. Kalabitin ang mga kuwerdas nito, saka magdagdag ng sarili mong nota at sumagot.",
   "letterCopied": "Nakopya ang link. I-paste ito kahit saan para maipadala ang liham mo.",
-  "letterError": "Hindi mabuksan ang pagbabahagi. Subukang muli maya-maya."
+  "letterError": "Hindi mabuksan ang pagbabahagi. Subukang muli maya-maya.",
+  "skin": "Kulay ng tubig",
+  "skinNight": "Gabi",
+  "skinDusk": "Takipsilim",
+  "skinForest": "Gubat",
+  "skinMoon": "Liwanag ng buwan",
+  "skinLocked": "Naka-lock",
+  "skinOffer": "Manood ng ad hanggang dulo para makuha ang kulay na {name}.",
+  "skinWatch": "Manood ng ad para makuha",
+  "skinPreparing": "Inihahanda ang ad…",
+  "skinEarned": "Nakuha mo ang kulay na {name}.",
+  "skinAdError": "Hindi ma-load ang ad. Subukang muli maya-maya."
 }
