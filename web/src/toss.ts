@@ -5,7 +5,7 @@ import { Analytics, Device, Environment, Review, SafeArea, Share } from "@apps-i
 import { locale } from "./i18n";
 import { connectLetters, shareable, type LetterHost } from "./letters";
 import type { Player } from "./player";
-import type { SkinChannel, SkinStore } from "./skins";
+import type { SkinAds, SkinStore } from "./skin-session";
 import { keptSkins, rewardedAds } from "./toss-ads";
 import { TOSS_APP_NAME } from "./toss-app";
 import "./toss.css";
@@ -57,7 +57,7 @@ export function connectToss(options: {
   canPlay(): boolean;
   player(): Player | undefined;
   signal: AbortSignal;
-}): { letters: LetterHost; ads?: SkinChannel; kept: SkinStore } | undefined {
+}): { letters: LetterHost; ads?: SkinAds; kept: SkinStore } | undefined {
   const bridge = window as { ReactNativeWebView?: unknown; __appsInTossConstants?: unknown };
   // The SDK throws without the app's bridge, as in a desktop preview of this build.
   if (bridge.ReactNativeWebView == null || bridge.__appsInTossConstants == null) {
