@@ -7,7 +7,8 @@ import { createPointerSession } from "./pointer-session";
 import { createPlaybackSession, type PlaybackState } from "./playback-session";
 import { canPlayFallback, createFallbackSound } from "./fallback-sound";
 import { connectLetters, webChannel, type LetterHost } from "./letters";
-import { connectSkins, type SkinChannel, type SkinHost, type SkinStore } from "./skins";
+import { connectSkins, type SkinHost } from "./skins";
+import type { SkinAds, SkinStore } from "./skin-session";
 import "./harmony.css";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#stage")!;
@@ -368,7 +369,7 @@ async function start(): Promise<void> {
   };
   // Vite drops this branch, and with it the Toss SDK, from every other build.
   const toss = import.meta.env.MODE === "toss";
-  let ads: SkinChannel | undefined;
+  let ads: SkinAds | undefined;
   let kept: SkinStore | undefined;
   if (toss) {
     try {
@@ -388,7 +389,7 @@ async function start(): Promise<void> {
   skins = connectSkins({
     storage: toss ? "janhyang:toss:" : "janhyang:",
     free: !toss,
-    channel: ads,
+    ads,
     store: kept,
     player: () => session.player,
     canPlay: canPlayInstrument,
