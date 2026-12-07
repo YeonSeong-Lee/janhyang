@@ -1,6 +1,6 @@
 {
   "nativeName": "English",
-  "brand": "Janhyang",
+  "brand": "Ripplestring",
   "tagline": "Play the water with sound and ripples",
   "language": "Language",
   "settings": "Settings",
@@ -82,7 +82,7 @@
     "7": "G",
     "9": "A"
   },
-  "enableJS": "To play Janhyang, enable JavaScript in your browser and reopen this page.",
+  "enableJS": "To play Ripplestring, enable JavaScript in your browser and reopen this page.",
   "languageError": "Couldn’t load that language. Check your connection and select it again.",
   "letterShare": "Send a water letter",
   "letterReply": "Send a reply",

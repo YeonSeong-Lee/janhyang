@@ -1,4 +1,4 @@
-# 잔향
+# 물결현
 
 [![빈 수면에 첫 현을 긋고 두 번 튕기는 장면](docs/demo.gif)](https://youtu.be/m9J3eBIOgbY)
 
