@@ -1,6 +1,6 @@
 {
   "nativeName": "한국어",
-  "brand": "잔향",
+  "brand": "물결현",
   "tagline": "소리와 파문으로 연주하는 수면",
   "language": "언어",
   "settings": "설정",
@@ -82,7 +82,7 @@
     "7": "솔",
     "9": "라"
   },
-  "enableJS": "잔향은 JavaScript로 소리와 파문을 만듭니다. 브라우저에서 JavaScript를 켜고 다시 열어 주세요.",
+  "enableJS": "물결현은 JavaScript로 소리와 파문을 만듭니다. 브라우저에서 JavaScript를 켜고 다시 열어 주세요.",
   "languageError": "언어를 불러오지 못했습니다. 연결을 확인한 뒤 다시 선택해 주세요.",
   "letterShare": "수면 편지 보내기",
   "letterReply": "답장 보내기",

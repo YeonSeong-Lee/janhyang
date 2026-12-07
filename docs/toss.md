@@ -161,6 +161,7 @@ VITE_TOSS_REWARDED_AD=<보상형 광고 그룹 ID> pnpm build:toss
 ## 등록 순서
 
 1. [앱인토스 콘솔](https://apps-in-toss.toss.im/)에서 앱 이름 `janhyang`, 비게임 유형으로 등록합니다.
+   `janhyang`은 업로드 대상과 공유 링크 호스트로 쓰이는 ID라 바꾸지 않습니다. 화면에 보이는 이름은 **물결현**(영문 Ripplestring)입니다.
    2026-11-29에 등록했고, 카테고리는 엔터테인먼트 > 음악·오디오 > 악기 연주·연습입니다.
 2. 워크스페이스의 ‘연동’ 메뉴에서 콘솔 API 키를 발급받습니다. 키 값은 발급할 때 한 번만 보입니다.
 3. `pnpm build:toss`와 `pnpm deploy:toss --api-key <API 키>`로 올립니다. `-m` 메모는 영문만 받습니다.

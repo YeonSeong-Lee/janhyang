@@ -1,4 +1,4 @@
-// 잔향: lines drawn across a dark surface become strings. Pulled aside and
+// 물결현: lines drawn across a dark surface become strings. Pulled aside and
 // let go, a string sounds, and its swing spreads through the surface as
 // ripples and ink.
 import { Layout, Context } from "rive/host";
