@@ -58,6 +58,14 @@ export class Performance {
     private letterStrengths: Array<f64> = [];
     private letterGaps: Array<f64> = [];
     private pendingLetter: Letter? = null;
+    // The strings the dock's chord button laid, and the chord they play:
+    // -1 before the first. Strings drawn by hand are never among them.
+    private starters: Array<StringLine> = [];
+    private starterChord: i32 = -1;
+    // The band cycleStarters lays strings in, set by a host that draws its
+    // own title and dock over the water. Below zero, seed's own band.
+    starterTop: f64 = -1;
+    starterBottom: f64 = -1;
 
     get selected(): StringLine? { return this.controls.current(this.strings); }
     get count(): i32 { return this.controls.kept(this.strings).length; }
@@ -231,6 +239,17 @@ export class Performance {
         if (!this.pointerDown || id == this.pointerId) this.cancel();
     }
 
+    /// Drops the hover of a pointer that left the scene with nothing in
+    /// hand, and nothing else: unlike leave, a phrase keeps playing. The
+    /// standalone dock uses it for an exit that follows a button click, so
+    /// the string last under the mouse does not stay lit with a grab cursor.
+    unhover(): void {
+        if (this.pointerDown) return;
+        this.strings.unhover();
+        this.guide.hovering(false);
+        this.cursor = "crosshair";
+    }
+
     private beginControl(): void {
         this.cancel();
         this.guide.controlStarted(this.strings);
@@ -250,6 +269,27 @@ export class Performance {
         this.controls.seed(this.strings, this.width, this.height, harmony);
         if (this.count > before) this.strings.released = RELEASED_STRING;
         this.guide.released(this.strings);
+    }
+
+    /// Lets the starter strings the last call laid fade away and lays the
+    /// next chord's in their place: A minor first, then C major, F major and
+    /// round again. Strings drawn by hand stay. Returns the chord laid.
+    /// Unlike harmonyStrings, it lays strings even when some are there.
+    cycleStarters(): i32 {
+        this.beginControl();
+        for (let i = 0; i < this.starters.length; i++) {
+            let line = this.starters[i];
+            if (this.strings.keeps(line)) line.leaving = true;
+        }
+        this.starterChord = (this.starterChord + 1) % 3;
+        let top = this.starterTop >= 0 ? this.starterTop : 84;
+        let bottom = this.starterBottom >= 0 ? this.starterBottom
+            : Math.max(184, Math.min(this.height * 0.48, this.height - 340));
+        this.starters = this.controls.lay(this.strings, this.width, this.height, top, Math.max(top, bottom), this.starterChord);
+        this.strings.released = RELEASED_STRING;
+        this.guide.released(this.strings);
+        this.revision++;
+        return this.starterChord;
     }
 
     playPhrase(): bool {

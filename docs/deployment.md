@@ -68,6 +68,20 @@ Rive 프로젝트는 Rive 계정의 Personal Files에 있는 `janhyang` 파일�
 편집기에서도 열어 보려면 `rtk proxy rive push rive --name="<변경 요약>"`으로 새 리비전을 올립니다.
 푸시는 `scene.rml`의 객체에 ID를 붙일 수 있으니 그 변경도 함께 커밋하세요. 배포되는 파일은 여전히 `--publish=local`로 서명한 `.riv`입니다.
 
+## Rive Realm 출품 빌드
+
+Realm 빌드는 같은 소스에 `STANDALONE_UI` 빌드 상수를 켜서, 캔버스 안에 제목과 아이콘 도크를 그려요. 상수가 없는 웹과 토스 빌드는 그 UI를 만들지도 그리지도 않아요. 계획과 이유는 [realm-plan.md](realm-plan.md)에 있어요.
+
+- 게시 확인은 Rive CLI 1.12.0으로 했어요(https://releases.rive.app/cli/latest/manifest.json 에서 받은 바이너리). 2026-12-08 기준 Homebrew cask는 1.11.0까지만 있어요. 설치된 1.9.2도 `--verify`와 `--test --define=STANDALONE_UI`(59/59)는 통과했지만, 1.9.2·1.11로 게시해 보지는 않았어요.
+- 모양 확인은 허용량을 쓰지 않아요: `rtk proxy rive rive --define=STANDALONE_UI --viewport=390x844 --screenshot=/tmp/realm.png`
+- 페이지 게시(허용량 1회): `rtk proxy rive rive --publish=web --name=ripplestring --define=STANDALONE_UI --drawer=hidden`
+  - `--drawer=hidden`은 매번 붙여요. 빼면 페이지 아래 컨트롤 바가 펼쳐진 채 시작해 도크를 가려요.
+  - 무료 플랜 페이지는 첫 게시 후 며칠 만에 만료돼요(시험 페이지는 12/8 게시, 12/11 만료). 재게시해도 날짜는 그대로이고, 만료되면 같은 이름으로 새 URL이 생겨요. 그래서 출품 페이지는 제출 당일에 처음 게시해요.
+  - 첫 게시가 `rive/rive.yaml`에 `pages:` 연결을 기록해요. 그 변경도 커밋하세요.
+  - 게시 후 Realm의 Submit에 페이지 링크를 넣어요. 같은 계정이어야 하고, 이후 재게시는 출품작을 바꾸지 않아요.
+- 웹용 `--publish=local`에는 `--define`을 붙이지 마세요.
+- 무료 플랜은 push와 publish를 합쳐 한 달 50회예요.
+
 ## 같은 커밋 다시 배포하기
 
 GitHub 저장소의 **Actions → CI/CD → Run workflow**에서 `main`을 선택합니다.
