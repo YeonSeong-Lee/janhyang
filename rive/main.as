@@ -6,12 +6,14 @@ import { Renderer } from "rive/renderer";
 import { PointerEvent } from "rive/events";
 import { Audio, AudioHandle } from "rive/audio";
 import { PropertyNumber, PropertyString } from "rive/data";
+import { Artboard } from "rive/artboard";
 import { Medium, MAX_STRINGS, STEP } from "./medium";
 import { Struck, SAMPLES } from "./strings";
 import { Inputs, Note, Pluck } from "./pluck";
 import { Performance } from "./performance";
 import { harmonyId } from "./harmony";
-import { skin, skinOf } from "./skin";
+import { skin, skinOf, SKINS } from "./skin";
+import { Dock, BUTTON_PHRASE, BUTTON_SEED, BUTTON_TAP, BUTTON_SKIN, NO_BUTTON } from "./dock";
 
 // The most time one draw catches the surface up on. A frame can come late,
 // and a headless capture advances many times before its single draw.
@@ -27,16 +29,34 @@ const QUIET: f64 = 2;
 // Times the sound is started before a failing one is left silent.
 const MAX_SOUND_STARTS: i32 = 3;
 
+/// True in the build made with --define=STANDALONE_UI (or `defines:` in
+/// rive.yaml), which draws its own title and dock for a host with no page
+/// around the scene, such as Realm. A define of 0 or false counts as off.
+export function standaloneUi(): bool {
+    if (isDefined(STANDALONE_UI)) {
+        return <i32>STANDALONE_UI != 0;
+    }
+    return false;
+}
+
 export class Main extends Layout {
     // 1 draws the markers that show which way up the scene arrives and what
     // the GPU offers. Off by default; set to 1 when checking a new backend.
     @input debug: f64 = 0;
     @input lengthFraction: f64 = 0.5;
     @input pluckStrength: f64 = 0.5;
+    // The standalone build's title and dock button. Other builds leave them
+    // unused.
+    @input title: Artboard? = null;
+    @input dockButton: Artboard? = null;
 
     context: Context? = null;
     medium: Medium = new Medium();
     performance: Performance = new Performance();
+    // Off unless built standalone; a test may turn it on to drive the dock
+    // without a host.
+    standalone: bool = standaloneUi();
+    dock: Dock = new Dock();
     publishedRevision: i32 = -1;
     cursorProperty: PropertyString? = null;
     cancelProperty: PropertyNumber? = null;
@@ -67,6 +87,7 @@ export class Main extends Layout {
 
     override init(context: Context): bool {
         this.context = context;
+        if (this.standalone) this.dock.attach(this.title, this.dockButton);
         if (!this.medium.setup(context)) {
             return false;
         }
@@ -76,6 +97,11 @@ export class Main extends Layout {
     override resize(width: f64, height: f64, scale: f64): void {
         this.performance.resize(width, height);
         this.medium.resize(width, height, scale);
+        if (this.standalone) {
+            this.dock.resize(width, height);
+            this.performance.starterTop = this.dock.layout.starterTop;
+            this.performance.starterBottom = this.dock.layout.starterBottom;
+        }
     }
 
     override advance(seconds: f64): bool {
@@ -83,6 +109,7 @@ export class Main extends Layout {
         let note = this.performance.advance(seconds);
         if (note != null) this.soundNote(note);
         this.publish();
+        if (this.standalone) this.advanceDock(seconds);
         this.pending = Math.min(this.pending + seconds, MAX_CATCH_UP);
         return true;
     }
@@ -149,6 +176,10 @@ export class Main extends Layout {
 
     override pointerDown(event: PointerEvent): void {
         this.syncControls();
+        if (this.standalone && this.dock.press(event.id, event.position.x, event.position.y) != NO_BUTTON) {
+            event.hit();
+            return;
+        }
         if (this.performance.press(event.id, event.position.x, event.position.y)) {
             this.wakeSound();
             let note = this.performance.tapNote;
@@ -160,6 +191,21 @@ export class Main extends Layout {
 
     override pointerMove(event: PointerEvent): void {
         this.syncControls();
+        if (this.standalone) {
+            // A pointer leaving the scene arrives here as a move, and after
+            // every touch lift. When the gesture was the dock's, that exit
+            // must not reach the strings, whose leave would stop a phrase
+            // the play button just started.
+            if (event.type == "pointerExit") {
+                if (this.dockLeave(event.id)) {
+                    event.hit();
+                    return;
+                }
+            } else if (this.dock.move(event.id, event.position.x, event.position.y)) {
+                event.hit();
+                return;
+            }
+        }
         if (this.performance.move(event.id, event.position.x, event.position.y)) event.hit();
         this.publish();
     }
@@ -167,6 +213,15 @@ export class Main extends Layout {
     override pointerUp(event: PointerEvent): void {
         // Apply pending cancellation before a release can create a string/note.
         this.syncControls();
+        if (this.standalone) {
+            let owned = this.dock.owns(event.id);
+            let button = this.dock.release(event.id, event.position.x, event.position.y);
+            if (owned) {
+                event.hit();
+                this.pressButton(button);
+                return;
+            }
+        }
         let result = this.performance.release(event.id, event.position.x, event.position.y);
         if (result.accepted) {
             if (result.tapped) this.medium.drop(result.x, result.y);
@@ -260,7 +315,18 @@ export class Main extends Layout {
         }
     }
 
+    // True when a leaving pointer's last gesture was the dock's. The mouse
+    // may have wandered over the strings since that click, so their hover
+    // still goes, but not through leave, which would stop the phrase.
+    private dockLeave(id: f64): bool {
+        if (!this.dock.leave(id)) return false;
+        this.performance.unhover();
+        this.publish();
+        return true;
+    }
+
     override pointerExit(event: PointerEvent): void {
+        if (this.standalone && this.dockLeave(event.id)) return;
         this.performance.leave(event.id);
         this.publish();
     }
@@ -293,5 +359,45 @@ export class Main extends Layout {
         }
         medium.show(renderer, this.debug);
         this.performance.draw(renderer);
+        if (this.standalone) this.dock.draw(renderer);
+    }
+
+    // Shows each button's mode, quiets the title once there is a string,
+    // and moves the buttons' own machines on.
+    private advanceDock(seconds: f64): void {
+        let dock = this.dock;
+        dock.setOn(BUTTON_PHRASE, this.performance.demoPlaying);
+        dock.setOn(BUTTON_TAP, this.performance.tapMode);
+        dock.quiet = this.performance.count > 0;
+        dock.advance(seconds);
+    }
+
+    /// Does what a dock button does when released over itself. It runs
+    /// inside that release, a user gesture, so a browser lets the sound
+    /// start. Tap mode and the skin go through the view model, as the web
+    /// page's controls do, so they live in one place.
+    pressButton(button: i32): void {
+        this.syncControls();
+        if (button == BUTTON_PHRASE) {
+            // Play is the first button a visitor tries. On empty water the
+            // phrase has nothing to play, so lay the first chord to play on.
+            if (this.performance.count == 0 && !this.performance.demoPlaying) this.performance.cycleStarters();
+            this.performance.playPhrase();
+            this.wakeSound();
+        } else if (button == BUTTON_SEED) {
+            this.performance.cycleStarters();
+            this.wakeSound();
+        } else if (button == BUTTON_TAP) {
+            let tapMode = this.tapModeProperty;
+            if (tapMode != null) tapMode.value = this.performance.tapMode ? 0 : 1;
+            else this.performance.setTapMode(!this.performance.tapMode);
+        } else if (button == BUTTON_SKIN) {
+            let next = (skin.id + 1) % SKINS;
+            let skinValue = this.skinProperty;
+            if (skinValue != null) skinValue.value = <f64>next;
+            else skin.set(next);
+        }
+        this.syncControls();
+        this.publish();
     }
 }

@@ -61,11 +61,11 @@ Realm 게시가 필수라서 캔버스로 옮기는 작업(12/9\~12/12)은 빼�
 ## 확인할 것과 출처
 
 - [x] 전체 규칙 읽기: 제출물, 심사 기준, 복수 출품
-- [ ] Rive CLI로 테스트 publish해서, rive.to 플레이어에서 오디오와 WebGPU 수면이 동작하는지 확인
-- [ ] Rive 계정으로 Realm에 로그인하고 제출 양식 확인
-- [ ] 이용약관과 로열티 조건 확인(로열티는 "Coming soon")
+- [x] Rive CLI로 테스트 publish해서, rive.to 플레이어에서 오디오와 WebGPU 수면이 동작하는지 확인: 2026-12-08 CLI 1.12로 확인했어요. 데스크톱과 폰 터치 모두 isolated이고, 소리, 수면, 캔버스 도크가 동작해요([realm-plan.md](realm-plan.md))
+- [ ] Rive 계정으로 Realm에 로그인하고 제출 양식 확인: 2026-12-08에 로그인 없이 열면 "Your Library"만 보여서, 양식은 로그인한 본인만 확인할 수 있어요
+- [ ] 이용약관과 로열티 조건 확인(로열티는 "Coming soon"): 2026-12-08에 가이드라인을 다시 읽었고 내용은 위와 같아요. "terms & conditions"는 로그인하지 않으면 열리지 않아서, Contra에 로그인해 직접 확인해야 해요
 - [x] 출품작 이름 결정: 2026-12-07에 Ripplestring(한국어 물결현)으로 바꿨어요
-- [ ] 소셜 게시 채널(X, LinkedIn, Instagram) 정하기
+- [x] 소셜 게시 채널(X, LinkedIn, Instagram) 정하기: 2026-12-08에 X로 정했어요. 글 초안은 [realm-submission.md](realm-submission.md)에 있어요
 
 출처
 
