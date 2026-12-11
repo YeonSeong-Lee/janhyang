@@ -104,7 +104,7 @@
     here are placeholders meant to be redrawn by hand in the Rive Editor.
 -->
 
-<!-- Title: the name, fading in once, then fading back once there is a string. -->
+<!-- Title: the name, shown once at the start and then gone for good. -->
 <Artboard isComponent="true" defaultStateMachineId="0:515" viewModelId="0:520"
           viewModelInstanceId="0:522" width="420" height="88" x="1400" y="0"
           name="Title" id="0:500">
@@ -624,83 +624,157 @@
             </PointsPath>
             <Fill name="Fill" id="0:153936"><SolidColor colorValue="F2E6F4FF" name="Ink" id="0:153937"/></Fill>
         </Shape>
-        <Shape x="0" y="34" name="Ripple" id="0:505">
+        <!-- A plucked string under the word: a wave that dies out toward
+             both ends, drawn out from the centre and fading at its tips. -->
+        <Shape x="0" y="33" name="Ripple" id="0:505">
             <PointsPath name="Wave" id="0:153938">
-                <StraightVertex x="-36" y="0" id="0:153939"/>
-                <CubicDetachedVertex x="-12" y="0" inRotation="3.1415927" inDistance="6" outRotation="-0.6" outDistance="6" id="0:153940"/>
-                <CubicDetachedVertex x="12" y="0" inRotation="-2.54" inDistance="6" outRotation="0" outDistance="6" id="0:153941"/>
-                <StraightVertex x="36" y="0" id="0:153942"/>
+                <StraightVertex x="-84" y="-0.00" id="0:155100"/>
+                <StraightVertex x="-81" y="0.00" id="0:155101"/>
+                <StraightVertex x="-78" y="0.01" id="0:155102"/>
+                <StraightVertex x="-75" y="0.02" id="0:155103"/>
+                <StraightVertex x="-72" y="0.00" id="0:155104"/>
+                <StraightVertex x="-69" y="-0.03" id="0:155105"/>
+                <StraightVertex x="-66" y="-0.06" id="0:155106"/>
+                <StraightVertex x="-63" y="-0.05" id="0:155107"/>
+                <StraightVertex x="-60" y="0.02" id="0:155108"/>
+                <StraightVertex x="-57" y="0.13" id="0:155109"/>
+                <StraightVertex x="-54" y="0.20" id="0:155110"/>
+                <StraightVertex x="-51" y="0.11" id="0:155111"/>
+                <StraightVertex x="-48" y="-0.15" id="0:155112"/>
+                <StraightVertex x="-45" y="-0.43" id="0:155113"/>
+                <StraightVertex x="-42" y="-0.48" id="0:155114"/>
+                <StraightVertex x="-39" y="-0.10" id="0:155115"/>
+                <StraightVertex x="-36" y="0.55" id="0:155116"/>
+                <StraightVertex x="-33" y="1.01" id="0:155117"/>
+                <StraightVertex x="-30" y="0.78" id="0:155118"/>
+                <StraightVertex x="-27" y="-0.20" id="0:155119"/>
+                <StraightVertex x="-24" y="-1.33" id="0:155120"/>
+                <StraightVertex x="-21" y="-1.70" id="0:155121"/>
+                <StraightVertex x="-18" y="-0.82" id="0:155122"/>
+                <StraightVertex x="-15" y="0.89" id="0:155123"/>
+                <StraightVertex x="-12" y="2.20" id="0:155124"/>
+                <StraightVertex x="-9" y="2.04" id="0:155125"/>
+                <StraightVertex x="-6" y="0.36" id="0:155126"/>
+                <StraightVertex x="-3" y="-1.69" id="0:155127"/>
+                <StraightVertex x="0" y="-2.60" id="0:155128"/>
+                <StraightVertex x="3" y="-1.69" id="0:155129"/>
+                <StraightVertex x="6" y="0.36" id="0:155130"/>
+                <StraightVertex x="9" y="2.04" id="0:155131"/>
+                <StraightVertex x="12" y="2.20" id="0:155132"/>
+                <StraightVertex x="15" y="0.89" id="0:155133"/>
+                <StraightVertex x="18" y="-0.82" id="0:155134"/>
+                <StraightVertex x="21" y="-1.70" id="0:155135"/>
+                <StraightVertex x="24" y="-1.33" id="0:155136"/>
+                <StraightVertex x="27" y="-0.20" id="0:155137"/>
+                <StraightVertex x="30" y="0.78" id="0:155138"/>
+                <StraightVertex x="33" y="1.01" id="0:155139"/>
+                <StraightVertex x="36" y="0.55" id="0:155140"/>
+                <StraightVertex x="39" y="-0.10" id="0:155141"/>
+                <StraightVertex x="42" y="-0.48" id="0:155142"/>
+                <StraightVertex x="45" y="-0.43" id="0:155143"/>
+                <StraightVertex x="48" y="-0.15" id="0:155144"/>
+                <StraightVertex x="51" y="0.11" id="0:155145"/>
+                <StraightVertex x="54" y="0.20" id="0:155146"/>
+                <StraightVertex x="57" y="0.13" id="0:155147"/>
+                <StraightVertex x="60" y="0.02" id="0:155148"/>
+                <StraightVertex x="63" y="-0.05" id="0:155149"/>
+                <StraightVertex x="66" y="-0.06" id="0:155150"/>
+                <StraightVertex x="69" y="-0.03" id="0:155151"/>
+                <StraightVertex x="72" y="0.00" id="0:155152"/>
+                <StraightVertex x="75" y="0.02" id="0:155153"/>
+                <StraightVertex x="78" y="0.01" id="0:155154"/>
+                <StraightVertex x="81" y="0.00" id="0:155155"/>
+                <StraightVertex x="84" y="-0.00" id="0:155156"/>
             </PointsPath>
-            <Stroke thickness="1.25" cap="round" name="Stroke" id="0:153943">
-                <SolidColor colorValue="808FD8F0" name="C" id="0:153944"/>
+            <Stroke thickness="1.25" cap="round" join="round" name="Stroke" id="0:153943">
+                <LinearGradient startX="-84" startY="0" endX="84" endY="0" name="C" id="0:153944">
+                    <GradientStop colorValue="008FD8F0" position="0" id="0:155002"/>
+                    <GradientStop colorValue="B38FD8F0" position="0.5" id="0:155003"/>
+                    <GradientStop colorValue="008FD8F0" position="1" id="0:155004"/>
+                </LinearGradient>
+                <TrimPath start="0.5" end="0.5" modeValue="sequential" name="Draw" id="0:155005"/>
             </Stroke>
         </Shape>
     </Node>
-    <!-- Every state keys the same two properties of the lockup. -->
-    <LinearAnimation duration="84" name="Enter" id="0:510">
-        <KeyedObject objectId="0:501" id="0:153945">
-            <KeyedProperty property="opacity" id="0:153946">
-                <KeyFrameDouble value="0" frame="0" id="0:153947"/>
-                <KeyFrameDouble value="0" frame="12" interpolationType="cubic" id="0:153948">
-                    <CubicEaseInterpolator x1="0.33" y1="0" x2="0.2" y2="1" id="0:153949"/>
-                </KeyFrameDouble>
-                <KeyFrameDouble value="1" frame="84" id="0:153950"/>
-            </KeyedProperty>
-            <KeyedProperty property="y" id="0:153951">
-                <KeyFrameDouble value="48" frame="0" id="0:153952"/>
-                <KeyFrameDouble value="48" frame="12" interpolationType="cubic" id="0:153953">
-                    <CubicEaseInterpolator x1="0.33" y1="0" x2="0.2" y2="1" id="0:153954"/>
-                </KeyFrameDouble>
-                <KeyFrameDouble value="40" frame="84" id="0:153955"/>
-            </KeyedProperty>
-        </KeyedObject>
+    <!--
+        Intro plays once: the word rises and settles while the ripple draws out
+        from the centre, holds about two and a half seconds, then sinks away.
+        Laying a string cuts the hold short. Gone is where the title stays.
+    -->
+    <LinearAnimation duration="330" name="Intro" id="0:510">
+            <KeyedObject objectId="0:501" id="0:155217">
+                <KeyedProperty property="opacity" id="0:155208">
+                    <KeyFrameDouble value="0" frame="0" id="0:155201"/>
+                    <KeyFrameDouble value="0" frame="12" interpolationType="cubic" id="0:155202"><CubicEaseInterpolator x1="0.33" y1="0" x2="0.2" y2="1" id="0:155203"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="84" id="0:155204"/>
+                    <KeyFrameDouble value="1" frame="240" interpolationType="cubic" id="0:155205"><CubicEaseInterpolator x1="0.5" y1="0" x2="0.75" y2="0" id="0:155206"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0" frame="330" id="0:155207"/>
+                </KeyedProperty>
+                <KeyedProperty property="y" id="0:155216">
+                    <KeyFrameDouble value="46" frame="0" id="0:155209"/>
+                    <KeyFrameDouble value="46" frame="12" interpolationType="cubic" id="0:155210"><CubicEaseInterpolator x1="0.33" y1="0" x2="0.2" y2="1" id="0:155211"/></KeyFrameDouble>
+                    <KeyFrameDouble value="40" frame="84" id="0:155212"/>
+                    <KeyFrameDouble value="40" frame="240" interpolationType="cubic" id="0:155213"><CubicEaseInterpolator x1="0.5" y1="0" x2="0.75" y2="0" id="0:155214"/></KeyFrameDouble>
+                    <KeyFrameDouble value="36" frame="330" id="0:155215"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleX" id="0:155400">
+                    <KeyFrameDouble value="1.04" frame="0" id="0:155401"/>
+                    <KeyFrameDouble value="1.04" frame="12" interpolationType="cubic" id="0:155402"><CubicEaseInterpolator x1="0.33" y1="0" x2="0.2" y2="1" id="0:155403"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="84" id="0:155404"/>
+                    <KeyFrameDouble value="1" frame="240" interpolationType="cubic" id="0:155405"><CubicEaseInterpolator x1="0.5" y1="0" x2="0.75" y2="0" id="0:155406"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.985" frame="330" id="0:155407"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleY" id="0:155408">
+                    <KeyFrameDouble value="1.04" frame="0" id="0:155409"/>
+                    <KeyFrameDouble value="1.04" frame="12" interpolationType="cubic" id="0:155410"><CubicEaseInterpolator x1="0.33" y1="0" x2="0.2" y2="1" id="0:155411"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="84" id="0:155412"/>
+                    <KeyFrameDouble value="1" frame="240" interpolationType="cubic" id="0:155413"><CubicEaseInterpolator x1="0.5" y1="0" x2="0.75" y2="0" id="0:155414"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.985" frame="330" id="0:155415"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:155005" id="0:155243">
+                <KeyedProperty property="start" id="0:155234">
+                    <KeyFrameDouble value="0.5" frame="0" id="0:155227"/>
+                    <KeyFrameDouble value="0.5" frame="36" interpolationType="cubic" id="0:155228"><CubicEaseInterpolator x1="0.33" y1="0" x2="0.2" y2="1" id="0:155229"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0" frame="120" id="0:155230"/>
+                    <KeyFrameDouble value="0" frame="240" interpolationType="cubic" id="0:155231"><CubicEaseInterpolator x1="0.5" y1="0" x2="0.75" y2="0" id="0:155232"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.5" frame="320" id="0:155233"/>
+                </KeyedProperty>
+                <KeyedProperty property="end" id="0:155242">
+                    <KeyFrameDouble value="0.5" frame="0" id="0:155235"/>
+                    <KeyFrameDouble value="0.5" frame="36" interpolationType="cubic" id="0:155236"><CubicEaseInterpolator x1="0.33" y1="0" x2="0.2" y2="1" id="0:155237"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="120" id="0:155238"/>
+                    <KeyFrameDouble value="1" frame="240" interpolationType="cubic" id="0:155239"><CubicEaseInterpolator x1="0.5" y1="0" x2="0.75" y2="0" id="0:155240"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.5" frame="320" id="0:155241"/>
+                </KeyedProperty>
+            </KeyedObject>
     </LinearAnimation>
-    <LinearAnimation duration="1" name="Shown" id="0:511">
-        <KeyedObject objectId="0:501" id="0:153956">
-            <KeyedProperty property="opacity" id="0:153957"><KeyFrameDouble value="1" frame="0" id="0:153958"/></KeyedProperty>
-            <KeyedProperty property="y" id="0:153959"><KeyFrameDouble value="40" frame="0" id="0:153960"/></KeyedProperty>
-        </KeyedObject>
-    </LinearAnimation>
-    <LinearAnimation duration="1" name="Quiet" id="0:512">
-        <KeyedObject objectId="0:501" id="0:153961">
-            <KeyedProperty property="opacity" id="0:153962"><KeyFrameDouble value="0.22" frame="0" id="0:153963"/></KeyedProperty>
-            <KeyedProperty property="y" id="0:153964"><KeyFrameDouble value="36" frame="0" id="0:153965"/></KeyedProperty>
-        </KeyedObject>
+    <LinearAnimation duration="1" name="Gone" id="0:511">
+            <KeyedObject objectId="0:501" id="0:155248">
+                <KeyedProperty property="opacity" id="0:155245">
+                    <KeyFrameDouble value="0" frame="0" id="0:155244"/>
+                </KeyedProperty>
+                <KeyedProperty property="y" id="0:155247">
+                    <KeyFrameDouble value="36" frame="0" id="0:155246"/>
+                </KeyedProperty>
+            </KeyedObject>
     </LinearAnimation>
     <StateMachine name="Title Machine" id="0:515">
         <StateMachineLayer name="Presence" id="0:516">
             <AnyState id="0:153966"/><ExitState id="0:153967"/>
             <EntryState id="0:153968"><StateTransition stateToId="0:517" id="0:153969"/></EntryState>
             <AnimationState animationId="0:510" id="0:517">
-                <StateTransition stateToId="0:519" duration="900" id="0:153970">
-                    <TransitionViewModelCondition id="0:153971">
-                        <TransitionPropertyViewModelComparator id="0:153972"><BindablePropertyBoolean id="0:153973">
-                            <DataBindContext sourcePathIds="0:520-0:521" propertyKey="634" id="0:153974"/>
+                <StateTransition stateToId="0:519" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100" id="0:153970"/>
+                <StateTransition stateToId="0:519" duration="700" id="0:153976">
+                    <TransitionViewModelCondition id="0:155249">
+                        <TransitionPropertyViewModelComparator id="0:155250"><BindablePropertyBoolean id="0:155251">
+                            <DataBindContext sourcePathIds="0:520-0:521" propertyKey="634" id="0:155252"/>
                         </BindablePropertyBoolean></TransitionPropertyViewModelComparator>
-                        <TransitionValueBooleanComparator value="true" id="0:153975"/>
+                        <TransitionValueBooleanComparator value="true" id="0:155253"/>
                     </TransitionViewModelCondition>
                 </StateTransition>
             </AnimationState>
-            <AnimationState animationId="0:511" id="0:518">
-                <StateTransition stateToId="0:519" duration="900" id="0:153976">
-                    <TransitionViewModelCondition id="0:153977">
-                        <TransitionPropertyViewModelComparator id="0:153978"><BindablePropertyBoolean id="0:153979">
-                            <DataBindContext sourcePathIds="0:520-0:521" propertyKey="634" id="0:153980"/>
-                        </BindablePropertyBoolean></TransitionPropertyViewModelComparator>
-                        <TransitionValueBooleanComparator value="true" id="0:153981"/>
-                    </TransitionViewModelCondition>
-                </StateTransition>
-            </AnimationState>
-            <AnimationState animationId="0:512" id="0:519">
-                <StateTransition stateToId="0:518" duration="600" id="0:153982">
-                    <TransitionViewModelCondition id="0:153983">
-                        <TransitionPropertyViewModelComparator id="0:153984"><BindablePropertyBoolean id="0:153985">
-                            <DataBindContext sourcePathIds="0:520-0:521" propertyKey="634" id="0:153986"/>
-                        </BindablePropertyBoolean></TransitionPropertyViewModelComparator>
-                        <TransitionValueBooleanComparator value="false" id="0:153987"/>
-                    </TransitionViewModelCondition>
-                </StateTransition>
-            </AnimationState>
+            <AnimationState animationId="0:511" id="0:519"/>
         </StateMachineLayer>
     </StateMachine>
 </Artboard>
