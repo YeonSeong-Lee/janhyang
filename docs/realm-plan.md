@@ -38,7 +38,7 @@
    - `DockButton` view model: number `icon`(0~3), boolean `hover`, `down`, `on`.
    - state machine은 이 값으로 rest/hover/press/on 상태를 바꿔요(짧은 cross-fade). 사람이 Editor에서 모양과 움직임을 다듬을 자리예요.
    - 아이콘 네 개는 같은 artboard 안 `Icon Phrase`, `Icon Seed`, `Icon Tap`, `Icon Skin` 그룹이에요. `icon` 값에 따라 하나만 보여요. 데이터 바인딩이 안 되면 icon별 artboard 4개로 나눠요.
-   - `Title`: Lora(OFL)로 조판한 "Ripplestring"을 외곽선(`PointsPath`)으로 바꿔 넣어요. 폰트를 실으면 웹과 토스 `.riv`까지 약 200KB 커져서예요. 처음 나타나는 entry 애니메이션과 `quiet` boolean(옅어지기)이 있어요. 다시 만드는 법은 `tools/title-outline/README.md`에 있어요.
+   - `Title`: Lora(OFL)로 조판한 "Ripplestring"을 외곽선(`PointsPath`)으로 바꿔 넣어요. 폰트를 실으면 웹과 토스 `.riv`까지 약 200KB 커져서예요. 시작할 때 한 번만 약 5초 떠올랐다가 사라지는 `Intro` 애니메이션이 있고, 그 사이 줄이 놓이면(`quiet`) 바로 사라져요. 한 번 사라지면 다시 나오지 않아요. 다시 만드는 법은 `tools/title-outline/README.md`에 있어요.
    - id는 `0:500`부터 써요(한 문서 안 공유 namespace).
 2. `scene.rml`의 `ScriptedLayout "Instrument"`에 `<ScriptInputArtboard name="title" …>`와 `name="dockButton"`을 추가해요.
 3. 스크립트(`rive/dock.as` 새 모듈 + `main.as` 연결):

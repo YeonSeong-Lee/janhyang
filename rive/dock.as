@@ -152,6 +152,7 @@ export class Dock {
     /// The button under a pointer that holds nothing, such as a mouse at
     /// rest, or NO_BUTTON. A finger has no hover.
     hovered: i32 = NO_BUTTON;
+    /// Set once there is a string: the title's intro ends early.
     quiet: bool = false;
 
     private views: Array<ButtonView> = [];

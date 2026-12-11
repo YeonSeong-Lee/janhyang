@@ -362,7 +362,7 @@ export class Main extends Layout {
         if (this.standalone) this.dock.draw(renderer);
     }
 
-    // Shows each button's mode, quiets the title once there is a string,
+    // Shows each button's mode, sends the title away once there is a string,
     // and moves the buttons' own machines on.
     private advanceDock(seconds: f64): void {
         let dock = this.dock;
