@@ -42,6 +42,8 @@ const harmonyPluck = document.querySelector<HTMLButtonElement>("#harmony-pluck")
 const harmonyDemo = document.querySelector<HTMLButtonElement>("#harmony-demo")!;
 const tapMode = document.querySelector<HTMLButtonElement>("#tap-mode")!;
 const tapLabel = tapMode.querySelector("span")!;
+const rainMode = document.querySelector<HTMLButtonElement>("#rain-mode")!;
+const rainHint = document.querySelector<HTMLElement>("#rain-hint")!;
 const help = document.querySelector<HTMLDetailsElement>(".controls details")!;
 const menu = help.querySelector("summary")!;
 const languagePicker = document.querySelector<HTMLSelectElement>("#language")!;
@@ -56,6 +58,7 @@ let harmonyIndex = 0;
 // Not remembered between visits: turning it on is a click, which lets the
 // first tap sound, as a touch press alone may not.
 let tapping = false;
+let adMuted = false;
 let host: LetterHost | undefined;
 let skins: SkinHost | undefined;
 const dragGuide = createDragGuide(canvas, () => harmonyGuide.checked ? harmonyIndex : null);
@@ -84,7 +87,11 @@ const session = createPlaybackSession({
     if (await isolation === "reloading" || signal.aborted) return;
     const { createPlayer } = await import("./player");
     if (signal.aborted) return;
-    const player = await createPlayer(canvas, note, updateInstrument, updateGesture);
+    const player = await createPlayer(canvas, note, updateInstrument, updateGesture,
+      (frequency, gain) => fallbackSound?.play(frequency, gain),
+      playing => rainMode.setAttribute("aria-pressed", String(playing)));
+    rainMode.hidden = !player.toggleRain;
+    rainHint.hidden = rainMode.hidden;
     player.setHarmony(harmonyIndex);
     player.setTapMode(tapping);
     // An older cached Rive file can only pull, so it offers no tapping.
@@ -160,6 +167,12 @@ function announce(message: string, visible = true): void {
 
 function canPlayInstrument(): boolean { return session.canPlay; }
 
+function syncSound(): void {
+  const muted = adMuted || document.hidden;
+  session.player?.setMuted(muted);
+  fallbackSound?.hold(muted || !session.canPlay);
+}
+
 function updateInstrumentControls(): void {
   const ready = canPlayInstrument();
   createString.setAttribute("aria-disabled", String(!ready));
@@ -216,6 +229,8 @@ function renderPlayback(state: Readonly<PlaybackState>): void {
   playbackLabel.textContent = action;
   playback.title = action;
   canvas.inert = state.phase !== "playing";
+  rainMode.disabled = state.phase !== "playing";
+  syncSound();
   updateInstrumentControls();
 }
 
@@ -226,6 +241,11 @@ function updateGesture(state: GestureState): void {
 }
 
 playback.addEventListener("click", () => session.toggle(), { signal: events.signal });
+rainMode.addEventListener("click", () => {
+  if (canPlayInstrument()) session.player?.toggleRain?.();
+}, { signal: events.signal });
+
+document.addEventListener("visibilitychange", syncSound, { signal: events.signal });
 
 canvas.addEventListener("pointerdown", (event) => {
   if (event.button === 0 && canPlayInstrument()) waterIntro.toggleAttribute("data-played", true);
@@ -327,6 +347,7 @@ function renderLanguage(): void {
   // The icon-only menu shows its name as a tooltip; the mode explains itself in one.
   menu.title = messages.menu;
   tapMode.title = messages.tapHint;
+  rainMode.title = messages.rainHint;
   help.hidden = false;
   canvas.removeAttribute("lang");
   renderSelection();
@@ -397,8 +418,8 @@ async function start(): Promise<void> {
     note,
     // Toss asks a mini-app to fall silent while an ad plays and to sound again after it.
     quiet: (on) => {
-      session.player?.setMuted(on);
-      fallbackSound?.hold(on);
+      adMuted = on;
+      syncSound();
       note(`ads: sound ${on ? "held" : "back"}`);
     },
     signal: events.signal,

@@ -12,6 +12,8 @@
   "instructions": "Tracez une corde sur l’eau libre, tirez-la sur le côté puis relâchez-la. Une corde longue sonne plus grave, une courte plus aigu. Sa longueur détermine la hauteur sans accordage automatique. La fréquence et la note la plus proche s’affichent près de votre main.",
   "tapMode": "Jeu au toucher",
   "tapHint": "Activé, une corde sonne dès que vous la touchez. Tracer sur l’eau libre crée toujours une nouvelle corde.",
+  "raindrops": "Gouttes d’eau",
+  "rainHint": "Tracez une corde en pente pour guider l’eau vers la suivante.",
   "harmonyTitle": "Guide des accords",
   "reference": "Accord de référence",
   "calm": "Calme",

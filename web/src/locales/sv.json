@@ -12,6 +12,8 @@
   "instructions": "Dra över en fri vattenyta för att rita en sträng. Dra den åt sidan och släpp. Långa strängar ger låga toner och korta strängar höga. Längden bestämmer tonhöjden utan automatisk stämning. Frekvensen och närmaste ton visas vid din hand.",
   "tapMode": "Tryckläge",
   "tapHint": "När det är på låter en sträng så fort du trycker på den. En linje över öppet vatten gör fortfarande en ny sträng.",
+  "raindrops": "Vattendroppar",
+  "rainHint": "Rita en sträng på sned så att vattnet rinner ner på nästa.",
   "harmonyTitle": "Ackordguide",
   "reference": "Referensackord",
   "calm": "Lugnt",

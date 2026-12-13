@@ -2,6 +2,8 @@ import { Renderer } from "rive/renderer";
 import { Strings, StringLine, Struck, glowOf, coreOf, withAlpha, RELEASED_TAP, RELEASED_STRING, RELEASED_PLUCK } from "./strings";
 import { Controls } from "./controls";
 import { Guide } from "./guide";
+import { Echoes } from "./echo";
+import { Rain } from "./rain";
 import { Phrase } from "./phrase";
 import { Letter, Played, LONGEST_GAP, MAX_LETTER_NOTES, readLetter, writeLetter } from "./letter";
 
@@ -29,6 +31,11 @@ export class Performance {
     guide: Guide = new Guide();
     private controls: Controls = new Controls();
     private phrase: Phrase = new Phrase();
+    private ripples: Echoes = new Echoes();
+    rain: Rain = new Rain();
+    /// What the strings answering a ripple sounded in the last `advance`.
+    /// Answers are neither counted as notes played nor kept for a letter.
+    echoes: Array<Struck> = [];
     private pointerId: f64 = -1;
     private pointerDown: bool = false;
     private width: f64 = 0;
@@ -120,7 +127,13 @@ export class Performance {
     advance(seconds: f64): Struck? {
         this.clock += Math.max(0, seconds);
         this.strings.advance(seconds);
-        this.guide.advance(seconds, this.strings);
+        this.echoes.length = 0;
+        this.ripples.advance(this.strings, seconds, this.echoes);
+        if (this.rain.playing) {
+            let streak = this.rain.streak;
+            this.rain.advance(seconds, this.width, this.height, this.strings);
+            if (this.rain.hit || this.rain.streak != streak) this.revision++;
+        } else this.guide.advance(seconds, this.strings);
         let wasPlaying = this.phrase.playing;
         let line = this.phrase.advance(seconds);
         if (wasPlaying && !this.phrase.playing) this.guide.left();
@@ -128,6 +141,7 @@ export class Performance {
         if (line != null) {
             this.controls.selected = line;
             note = this.record(this.controls.pluck(this.strings, this.phrase.strength));
+            this.send(line, note);
         }
         if (line != null || wasPlaying != this.phrase.playing) this.revision++;
         return note;
@@ -182,6 +196,7 @@ export class Performance {
         this.controls.selected = line;
         this.tapNote = this.record(this.strings.struck);
         this.keep(line, this.tapNote);
+        this.send(line, this.tapNote);
         this.guide.tapped(this.strings);
         this.strings.unhover();
         if (!this.pointerDown) this.cursor = this.reachCursor();
@@ -209,6 +224,7 @@ export class Performance {
         let held = this.strings.held;
         result.note = this.record(this.strings.release(x, y));
         this.keep(held, result.note);
+        this.send(held, result.note);
         this.strings.unhover();
         this.guide.released(this.strings);
         result.tapped = this.strings.released == RELEASED_TAP;
@@ -294,9 +310,33 @@ export class Performance {
 
     playPhrase(): bool {
         let wasPlaying = this.phrase.playing;
+        this.rain.stop();
         this.beginControl();
         if (!wasPlaying) this.phrase.start(this.strings);
         return this.phrase.playing;
+    }
+
+    toggleRain(harmony: i32): bool {
+        if (this.rain.playing) {
+            this.rain.stop();
+        } else {
+            if (this.width <= 0 || this.height <= 0) return false;
+            this.beginControl();
+            this.showSelection = false;
+            let firstX = 0.5;
+            if (this.count == 0) {
+                this.controls.seedRain(this.strings, this.width, this.height, harmony);
+                this.strings.released = RELEASED_STRING;
+                this.guide.released(this.strings);
+            } else {
+                let selected = this.selected;
+                if (selected != null) firstX = (selected.ax + selected.bx) / (2 * this.width);
+                this.guide.left();
+            }
+            this.rain.start(firstX);
+        }
+        this.revision++;
+        return this.rain.playing;
     }
 
     selectString(direction: i32): void {
@@ -310,6 +350,7 @@ export class Performance {
         let line = this.controls.current(this.strings);
         let note = this.record(this.controls.pluck(this.strings, strength));
         this.keep(line, note);
+        this.send(line, note);
         if (note != null) this.strings.released = RELEASED_PLUCK;
         this.guide.released(this.strings);
         return note;
@@ -318,6 +359,11 @@ export class Performance {
     private record(note: Struck?): Struck? {
         if (note != null) this.notesPlayed++;
         return note;
+    }
+
+    // Sends the ripple of a note out to the other strings.
+    private send(line: StringLine?, note: Struck?): void {
+        if (line != null && note != null) this.ripples.ripple(this.strings, line, note.strength);
     }
 
     // Keeps a note played by hand for the next letter. Played-back notes
@@ -353,6 +399,7 @@ export class Performance {
     }
 
     private placeLetter(letter: Letter): void {
+        this.rain.stop();
         this.beginControl();
         this.showSelection = false;
         while (this.strings.lines.length > 0) this.strings.remove(this.strings.lines[0]);
@@ -404,6 +451,7 @@ export class Performance {
     /// Plays the received notes back, or stops them. True while playing.
     playLetter(): bool {
         let wasPlaying = this.phrase.playing;
+        this.rain.stop();
         this.beginControl();
         this.showSelection = false;
         if (!wasPlaying) this.phrase.play(this.letterLines, this.letterStrengths, this.letterGaps);
@@ -412,7 +460,8 @@ export class Performance {
 
     draw(renderer: Renderer): void {
         this.strings.draw(renderer);
-        this.guide.draw(renderer, this.strings);
+        if (this.rain.playing) this.rain.draw(renderer, this.width, this.height, this.strings);
+        else this.guide.draw(renderer, this.strings);
         let selected = this.selected;
         if (this.showSelection && selected != null) {
             this.strings.drawDot(renderer, this.strings.pointOn(selected, 0.5), 4,

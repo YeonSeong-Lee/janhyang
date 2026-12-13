@@ -23,7 +23,8 @@ export const BUTTON_PHRASE: i32 = 0;
 export const BUTTON_SEED: i32 = 1;
 export const BUTTON_TAP: i32 = 2;
 export const BUTTON_SKIN: i32 = 3;
-export const BUTTONS: i32 = 4;
+export const BUTTON_RAIN: i32 = 4;
+export const BUTTONS: i32 = 5;
 /// What a release did when it pressed no button.
 export const NO_BUTTON: i32 = -1;
 
@@ -60,6 +61,7 @@ export class DockLayout {
     /// The dock's top-left corner.
     left: f64 = 0;
     top: f64 = 0;
+    private gap: f64 = BUTTON_GAP;
     /// Where the title artboard is drawn, and at what scale.
     titleX: f64 = 0;
     titleY: f64 = 0;
@@ -68,7 +70,8 @@ export class DockLayout {
     resize(width: f64, height: f64): void {
         this.width = width;
         this.height = height;
-        let span = <f64>BUTTONS * BUTTON_SIZE + <f64>(BUTTONS - 1) * BUTTON_GAP;
+        this.gap = Math.max(0, Math.min(BUTTON_GAP, (width - 16 - BUTTONS * BUTTON_SIZE) / (BUTTONS - 1)));
+        let span = BUTTONS * BUTTON_SIZE + (BUTTONS - 1) * this.gap;
         this.left = (width - span) / 2;
         this.top = height - BOTTOM_SAFE - BUTTON_SIZE;
         // A phone narrower than the title's artboard shrinks it to fit.
@@ -78,7 +81,7 @@ export class DockLayout {
     }
 
     buttonX(index: i32): f64 {
-        return this.left + <f64>index * (BUTTON_SIZE + BUTTON_GAP);
+        return this.left + <f64>index * (BUTTON_SIZE + this.gap);
     }
 
     /// The button whose square holds the point, or NO_BUTTON. The gaps

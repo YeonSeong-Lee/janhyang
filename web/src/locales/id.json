@@ -12,6 +12,8 @@
   "instructions": "Seret di atas air yang kosong untuk menggambar senar, lalu tarik ke samping dan lepaskan. Senar panjang bernada rendah, senar pendek bernada tinggi. Panjang menentukan nada tanpa penyeteman otomatis. Frekuensi dan not terdekat terlihat di dekat tanganmu.",
   "tapMode": "Mode ketuk",
   "tapHint": "Jika aktif, senar berbunyi begitu kamu menyentuhnya. Menggambar garis di air yang kosong tetap membuat senar baru.",
+  "raindrops": "Tetes air",
+  "rainHint": "Gambar senar miring agar air mengalir ke senar berikutnya.",
   "harmonyTitle": "Panduan akor",
   "reference": "Akor acuan",
   "calm": "Tenang",

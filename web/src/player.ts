@@ -24,6 +24,8 @@ export interface Player {
   setHarmony(id: number): void;
   harmonyStrings(): void;
   playPhrase(): void;
+  /** Available on files that can sound strings with falling drops. */
+  toggleRain?: () => void;
   createString(length: number): void;
   selectString(direction: -1 | 1): void;
   pluckString(strength: number): void;
@@ -51,6 +53,8 @@ export async function createPlayer(
   note: (message: string) => void,
   onInstrumentChange: (state: InstrumentState) => void,
   onGestureChange: (state: GestureState) => void = () => {},
+  onAutomaticNote: (frequency: number, gain: number) => void = () => {},
+  onRainChange: (playing: boolean) => void = () => {},
 ): Promise<Player> {
   // Bundle the installed binaries, including the compatibility fallback.
   RuntimeLoader.setWasmUrl(wasmURL);
@@ -139,6 +143,34 @@ export async function createPlayer(
   };
   for (const property of stateProperties) property.on(emitState);
   emitState();
+  // Strings answering a ripple arrived after skins. The file sounds them
+  // itself; this is for the page that has to make the sound.
+  const echoCount = model?.number("echoCount");
+  const echoFrequency = model?.number("echoFrequency");
+  const echoGain = model?.number("echoGain");
+  const emitEcho = () => {
+    if (echoFrequency && echoGain) onAutomaticNote(echoFrequency.value, echoGain.value);
+  };
+  echoCount?.on(emitEcho);
+
+  const toggleRain = model?.trigger("toggleRain");
+  const rainPlaying = model?.number("rainPlaying");
+  const rainFrequency = model?.number("rainFrequency");
+  // Earlier files consumed a drop on its first hit and counted that catch as a note.
+  const rainImpacts = model?.number("rainImpacts") ?? model?.number("rainCaught");
+  const rainGain = model?.number("rainGain");
+  let previousImpacts = 0;
+  const emitRainNote = () => {
+    const impacts = rainImpacts?.value ?? 0;
+    if (rainPlaying?.value && rainFrequency && impacts > previousImpacts) {
+      onAutomaticNote(rainFrequency.value, rainGain?.value ?? 0.625);
+    }
+    previousImpacts = impacts;
+  };
+  rainImpacts?.on(emitRainNote);
+  const emitRain = () => onRainChange((rainPlaying?.value ?? 0) > 0);
+  rainPlaying?.on(emitRain);
+  emitRain();
 
   let playing = false;
   let muted = false;
@@ -205,6 +237,7 @@ export async function createPlayer(
     setHarmony(id) { harmony.value = id === 1 || id === 2 ? id : 0; },
     harmonyStrings() { seed.trigger(); },
     playPhrase() { phrase.trigger(); },
+    toggleRain: toggleRain && rainPlaying && rainFrequency && rainImpacts ? () => toggleRain.trigger() : undefined,
     createString(length) {
       lengthFraction.value = length;
       create.trigger();
@@ -235,6 +268,9 @@ export async function createPlayer(
       previewFrequency.off(emitGesture);
       drawing.off(emitGesture);
       for (const property of stateProperties) property.off(emitState);
+      echoCount?.off(emitEcho);
+      rainPlaying?.off(emitRain);
+      rainImpacts?.off(emitRainNote);
       observer.disconnect();
       resolution.removeEventListener("change", watchResolution);
       cancelAnimationFrame(resizeFrame);

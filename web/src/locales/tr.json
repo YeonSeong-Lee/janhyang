@@ -12,6 +12,8 @@
   "instructions": "Suyun boş bir yerinde sürükleyerek tel çizin, sonra yana çekip bırakın. Uzun teller pes, kısa teller tiz ses verir. Ses yüksekliğini uzunluk belirler, otomatik akort yapılmaz. Elinizin yanında frekans ve en yakın nota görünür.",
   "tapMode": "Dokunarak çal",
   "tapHint": "Açıkken tel, dokunduğunuz anda çalar. Boş suya çizgi çekmek yine yeni bir tel oluşturur.",
+  "raindrops": "Su damlaları",
+  "rainHint": "Suyu bir sonraki tele yönlendirmek için eğimli bir tel çiz.",
   "harmonyTitle": "Akor rehberi",
   "reference": "Referans akor",
   "calm": "Sakin",

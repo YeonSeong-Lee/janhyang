@@ -33,6 +33,9 @@
             <ScriptInputTrigger name="playLetter" id="0:114">
                 <DataBindContext sourcePathIds="0:40-0:79" propertyKey="870" id="0:115"/>
             </ScriptInputTrigger>
+            <ScriptInputTrigger name="toggleRain" id="0:170">
+                <DataBindContext sourcePathIds="0:40-0:160" propertyKey="870" id="0:171"/>
+            </ScriptInputTrigger>
             <ScriptInputArtboard artboardId="0:500" name="title" id="0:600"/>
             <ScriptInputArtboard artboardId="0:530" name="dockButton" id="0:601"/>
         </ScriptedLayout>
@@ -67,6 +70,16 @@
     <ViewModelPropertyTrigger name="playLetter" id="0:79"/>
     <ViewModelPropertyNumber name="tapMode" id="0:144"/>
     <ViewModelPropertyNumber name="skin" id="0:146"/>
+    <ViewModelPropertyNumber name="echoCount" id="0:148"/>
+    <ViewModelPropertyNumber name="echoFrequency" id="0:149"/>
+    <ViewModelPropertyNumber name="echoGain" id="0:150"/>
+    <ViewModelPropertyTrigger name="toggleRain" id="0:160"/>
+    <ViewModelPropertyNumber name="rainPlaying" id="0:161"/>
+    <ViewModelPropertyNumber name="rainCaught" id="0:162"/>
+    <ViewModelPropertyNumber name="rainStreak" id="0:163"/>
+    <ViewModelPropertyNumber name="rainFrequency" id="0:164"/>
+    <ViewModelPropertyNumber name="rainGain" id="0:172"/>
+    <ViewModelPropertyNumber name="rainImpacts" id="0:173"/>
     <ViewModelInstance name="Default" id="0:41" exports="true">
         <ViewModelInstanceNumber viewModelPropertyId="0:42" propertyValue="0.5" id="0:119"/>
         <ViewModelInstanceNumber viewModelPropertyId="0:43" propertyValue="0.5" id="0:120"/>
@@ -92,6 +105,16 @@
         <ViewModelInstanceTrigger viewModelPropertyId="0:79" id="0:139"/>
         <ViewModelInstanceNumber viewModelPropertyId="0:144" propertyValue="0" id="0:145"/>
         <ViewModelInstanceNumber viewModelPropertyId="0:146" propertyValue="0" id="0:147"/>
+        <ViewModelInstanceNumber viewModelPropertyId="0:148" propertyValue="0" id="0:151"/>
+        <ViewModelInstanceNumber viewModelPropertyId="0:149" propertyValue="0" id="0:152"/>
+        <ViewModelInstanceNumber viewModelPropertyId="0:150" propertyValue="0" id="0:153"/>
+        <ViewModelInstanceTrigger viewModelPropertyId="0:160" id="0:165"/>
+        <ViewModelInstanceNumber viewModelPropertyId="0:161" propertyValue="0" id="0:166"/>
+        <ViewModelInstanceNumber viewModelPropertyId="0:162" propertyValue="0" id="0:167"/>
+        <ViewModelInstanceNumber viewModelPropertyId="0:163" propertyValue="0" id="0:168"/>
+        <ViewModelInstanceNumber viewModelPropertyId="0:164" propertyValue="0" id="0:169"/>
+        <ViewModelInstanceNumber viewModelPropertyId="0:172" propertyValue="0" id="0:174"/>
+        <ViewModelInstanceNumber viewModelPropertyId="0:173" propertyValue="0" id="0:175"/>
     </ViewModelInstance>
 </ViewModel>
 <!--
@@ -788,9 +811,9 @@
 </ViewModel>
 
 <!--
-    Dock button: one artboard for all four buttons. main.as instances it once
+    Dock button: one artboard for all buttons. main.as instances it once
     per button, each with its own DockButton view model, and sets `icon`
-    (0 phrase, 1 starter strings, 2 tap mode, 3 water colour). Three layers
+    (0 phrase, 1 starter strings, 2 tap mode, 3 water colour, 4 rain). Three layers
     read the view model, each keying its own objects: Look (rest, hover,
     press) the plate, Lit (`on`) the halo ring, Icon which glyph shows.
     The first-declared shape draws on top.
@@ -848,6 +871,20 @@
             </PointsPath>
             <Fill name="Fill" id="0:154018"><SolidColor colorValue="388FD8F0" name="C" id="0:154019"/></Fill>
             <Stroke thickness="1.75" join="round" name="Stroke" id="0:154020"><SolidColor colorValue="EBE8F6FF" name="C" id="0:154021"/></Stroke>
+        </Shape>
+    </Node>
+    <Node x="28" y="28" opacity="0" name="Icon Rain" id="0:180">
+        <Shape name="Rain on a string" id="0:181">
+            <PointsPath isClosed="false" name="Left drop" id="0:182">
+                <StraightVertex x="-4" y="-9" id="0:183"/><StraightVertex x="-4" y="-4" id="0:184"/>
+            </PointsPath>
+            <PointsPath isClosed="false" name="Right drop" id="0:185">
+                <StraightVertex x="5" y="-5" id="0:186"/><StraightVertex x="5" y="0" id="0:187"/>
+            </PointsPath>
+            <PointsPath isClosed="false" name="String" id="0:188">
+                <StraightVertex x="-10" y="4" id="0:189"/><StraightVertex x="3" y="8" radius="3" id="0:190"/><StraightVertex x="10" y="4" id="0:191"/>
+            </PointsPath>
+            <Stroke thickness="2" cap="round" join="round" name="Stroke" id="0:192"><SolidColor colorValue="EBE8F6FF" name="C" id="0:193"/></Stroke>
         </Shape>
     </Node>
     <!-- Lit: a soft halo while the button's mode is on. -->
@@ -910,30 +947,41 @@
     </LinearAnimation>
     <!-- Icon: one glyph shown, the rest at zero opacity. -->
     <LinearAnimation duration="1" name="Show Phrase" id="0:550">
+        <KeyedObject objectId="0:180" id="0:200"><KeyedProperty property="opacity" id="0:201"><KeyFrameDouble value="0" frame="0" id="0:202"/></KeyedProperty></KeyedObject>
         <KeyedObject objectId="0:531" id="0:154078"><KeyedProperty property="opacity" id="0:154079"><KeyFrameDouble value="1" frame="0" id="0:154080"/></KeyedProperty></KeyedObject>
         <KeyedObject objectId="0:533" id="0:154081"><KeyedProperty property="opacity" id="0:154082"><KeyFrameDouble value="0" frame="0" id="0:154083"/></KeyedProperty></KeyedObject>
         <KeyedObject objectId="0:535" id="0:154084"><KeyedProperty property="opacity" id="0:154085"><KeyFrameDouble value="0" frame="0" id="0:154086"/></KeyedProperty></KeyedObject>
         <KeyedObject objectId="0:538" id="0:154087"><KeyedProperty property="opacity" id="0:154088"><KeyFrameDouble value="0" frame="0" id="0:154089"/></KeyedProperty></KeyedObject>
     </LinearAnimation>
     <LinearAnimation duration="1" name="Show Seed" id="0:551">
+        <KeyedObject objectId="0:180" id="0:203"><KeyedProperty property="opacity" id="0:204"><KeyFrameDouble value="0" frame="0" id="0:205"/></KeyedProperty></KeyedObject>
         <KeyedObject objectId="0:531" id="0:154090"><KeyedProperty property="opacity" id="0:154091"><KeyFrameDouble value="0" frame="0" id="0:154092"/></KeyedProperty></KeyedObject>
         <KeyedObject objectId="0:533" id="0:154093"><KeyedProperty property="opacity" id="0:154094"><KeyFrameDouble value="1" frame="0" id="0:154095"/></KeyedProperty></KeyedObject>
         <KeyedObject objectId="0:535" id="0:154096"><KeyedProperty property="opacity" id="0:154097"><KeyFrameDouble value="0" frame="0" id="0:154098"/></KeyedProperty></KeyedObject>
         <KeyedObject objectId="0:538" id="0:154099"><KeyedProperty property="opacity" id="0:154100"><KeyFrameDouble value="0" frame="0" id="0:154101"/></KeyedProperty></KeyedObject>
     </LinearAnimation>
     <LinearAnimation duration="1" name="Show Tap" id="0:552">
+        <KeyedObject objectId="0:180" id="0:206"><KeyedProperty property="opacity" id="0:207"><KeyFrameDouble value="0" frame="0" id="0:208"/></KeyedProperty></KeyedObject>
         <KeyedObject objectId="0:531" id="0:154102"><KeyedProperty property="opacity" id="0:154103"><KeyFrameDouble value="0" frame="0" id="0:154104"/></KeyedProperty></KeyedObject>
         <KeyedObject objectId="0:533" id="0:154105"><KeyedProperty property="opacity" id="0:154106"><KeyFrameDouble value="0" frame="0" id="0:154107"/></KeyedProperty></KeyedObject>
         <KeyedObject objectId="0:535" id="0:154108"><KeyedProperty property="opacity" id="0:154109"><KeyFrameDouble value="1" frame="0" id="0:154110"/></KeyedProperty></KeyedObject>
         <KeyedObject objectId="0:538" id="0:154111"><KeyedProperty property="opacity" id="0:154112"><KeyFrameDouble value="0" frame="0" id="0:154113"/></KeyedProperty></KeyedObject>
     </LinearAnimation>
     <LinearAnimation duration="1" name="Show Skin" id="0:553">
+        <KeyedObject objectId="0:180" id="0:209"><KeyedProperty property="opacity" id="0:210"><KeyFrameDouble value="0" frame="0" id="0:211"/></KeyedProperty></KeyedObject>
         <KeyedObject objectId="0:531" id="0:154114"><KeyedProperty property="opacity" id="0:154115"><KeyFrameDouble value="0" frame="0" id="0:154116"/></KeyedProperty></KeyedObject>
         <KeyedObject objectId="0:533" id="0:154117"><KeyedProperty property="opacity" id="0:154118"><KeyFrameDouble value="0" frame="0" id="0:154119"/></KeyedProperty></KeyedObject>
         <KeyedObject objectId="0:535" id="0:154120"><KeyedProperty property="opacity" id="0:154121"><KeyFrameDouble value="0" frame="0" id="0:154122"/></KeyedProperty></KeyedObject>
         <KeyedObject objectId="0:538" id="0:154123"><KeyedProperty property="opacity" id="0:154124"><KeyFrameDouble value="1" frame="0" id="0:154125"/></KeyedProperty></KeyedObject>
     </LinearAnimation>
 
+    <LinearAnimation duration="1" name="Show Rain" id="0:212">
+        <KeyedObject objectId="0:531" id="0:213"><KeyedProperty property="opacity" id="0:214"><KeyFrameDouble value="0" frame="0" id="0:215"/></KeyedProperty></KeyedObject>
+        <KeyedObject objectId="0:533" id="0:216"><KeyedProperty property="opacity" id="0:217"><KeyFrameDouble value="0" frame="0" id="0:218"/></KeyedProperty></KeyedObject>
+        <KeyedObject objectId="0:535" id="0:219"><KeyedProperty property="opacity" id="0:220"><KeyFrameDouble value="0" frame="0" id="0:221"/></KeyedProperty></KeyedObject>
+        <KeyedObject objectId="0:538" id="0:222"><KeyedProperty property="opacity" id="0:223"><KeyFrameDouble value="0" frame="0" id="0:224"/></KeyedProperty></KeyedObject>
+        <KeyedObject objectId="0:180" id="0:225"><KeyedProperty property="opacity" id="0:226"><KeyFrameDouble value="1" frame="0" id="0:227"/></KeyedProperty></KeyedObject>
+    </LinearAnimation>
     <StateMachine name="Button Machine" id="0:555">
         <StateMachineLayer name="Look" id="0:556">
             <AnyState id="0:154126"/><ExitState id="0:154127"/>
@@ -1031,6 +1079,14 @@
         </StateMachineLayer>
         <StateMachineLayer name="Icon" id="0:563">
             <AnyState id="0:154192">
+                <StateTransition stateToId="0:228" id="0:229">
+                    <TransitionViewModelCondition id="0:230">
+                        <TransitionPropertyViewModelComparator id="0:231"><BindablePropertyNumber id="0:232">
+                            <DataBindContext sourcePathIds="0:570-0:571" propertyKey="636" id="0:233"/>
+                        </BindablePropertyNumber></TransitionPropertyViewModelComparator>
+                        <TransitionValueNumberComparator value="4" id="0:234"/>
+                    </TransitionViewModelCondition>
+                </StateTransition>
                 <StateTransition stateToId="0:564" id="0:154193">
                     <TransitionViewModelCondition id="0:154194">
                         <TransitionPropertyViewModelComparator id="0:154195"><BindablePropertyNumber id="0:154196">
@@ -1070,6 +1126,7 @@
             <AnimationState animationId="0:551" id="0:565"/>
             <AnimationState animationId="0:552" id="0:566"/>
             <AnimationState animationId="0:553" id="0:567"/>
+            <AnimationState animationId="0:212" id="0:228"/>
         </StateMachineLayer>
     </StateMachine>
 </Artboard>

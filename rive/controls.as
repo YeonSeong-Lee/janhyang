@@ -48,17 +48,33 @@ export class Controls {
         let laid: Array<StringLine> = [];
         let longest = Math.max(40, Math.min(areaWidth - 48, height * 0.68));
         for (let degree = 0; degree < 3; degree++) {
-            let midi = chordMidi(harmony, degree);
-            let length = longest * Math.pow(2, <f64>(chordMidi(harmony, 0) - midi) / 12);
-            let x = (areaWidth - length) / 2;
             let y = top + (bottom - top) * <f64>degree / 2;
-            let line = strings.add(x, y, x + length, y);
-            // Only this explicitly requested preset assigns chord pitches.
-            line.frequency = frequencyOf(midi);
-            this.selected = line;
-            laid.push(line);
+            laid.push(this.chordString(strings, areaWidth / 2, y, longest, harmony, degree));
         }
         return laid;
+    }
+
+    // Two opposite slopes feed a level string. The first drop demonstrates
+    // the whole route; the outer lanes leave room to draw.
+    seedRain(strings: Strings, width: f64, height: f64, harmony: i32): void {
+        let span = Math.min(width * 0.52, height * 0.42);
+        let x = width / 2;
+        // Fall height sets the length of the first rebound as well as its height.
+        let y = span * 0.64;
+        this.chordString(strings, x + 0.22 * span, y, span, harmony, 0, -0.35);
+        this.chordString(strings, x - 0.42 * span, y + 0.62 * span, span, harmony, 1, 0.35);
+        this.chordString(strings, x + 0.18 * span, y + 1.08 * span, span, harmony, 2);
+    }
+
+    private chordString(strings: Strings, centre: f64, y: f64, longest: f64, harmony: i32, degree: i32,
+        slope: f64 = 0): StringLine {
+        let midi = chordMidi(harmony, degree);
+        let length = longest * Math.pow(2, <f64>(chordMidi(harmony, 0) - midi) / 12);
+        let dx = length / (2 * Math.sqrt(1 + slope * slope));
+        let line = strings.add(centre - dx, y - dx * slope, centre + dx, y + dx * slope);
+        line.frequency = frequencyOf(midi);
+        this.selected = line;
+        return line;
     }
 
     select(strings: Strings, direction: i32): void {

@@ -1,0 +1,113 @@
+import { expect, test } from "@playwright/test";
+
+declare global {
+  interface Window {
+    rainPeak(): number;
+    rainDurations: number[];
+  }
+}
+
+// Meter the signal headed to the speakers in both sound paths. The drop
+// button is the only gesture: no manual pluck should be needed to hear it.
+function meterSound() {
+  const meters: AnalyserNode[] = [];
+  const connect = AudioNode.prototype.connect;
+  AudioNode.prototype.connect = function (this: AudioNode, ...args: [AudioNode | AudioParam, number?, number?]) {
+    if (args[0] instanceof AudioDestinationNode) {
+      const meter = this.context.createAnalyser();
+      Reflect.apply(connect, this, [meter]);
+      meters.push(meter);
+    }
+    return Reflect.apply(connect, this, args);
+  } as typeof connect;
+  const samples = new Float32Array(2048);
+  window.rainPeak = () => {
+    let peak = 0;
+    for (const meter of meters) {
+      meter.getFloatTimeDomainData(samples);
+      for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
+    }
+    return peak;
+  };
+}
+
+// A host without isolation plays each automatic note through a Web Audio buffer.
+function useFallbackAudio() {
+  navigator.serviceWorker.register = () => Promise.reject(new Error("registration blocked"));
+  window.rainDurations = [];
+  const start = AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start = function (...args: Parameters<typeof start>) {
+    if (this.buffer && this.buffer.length > 1) window.rainDurations.push(this.buffer.duration);
+    return start.apply(this, args);
+  };
+}
+
+test("a new string drawn low on the water rings when the drop reaches it", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 720 });
+  await page.addInitScript(useFallbackAudio);
+  await page.goto("http://127.0.0.1:4188/janhyang/");
+  const toggle = page.getByRole("button", { name: "물방울 놀이" });
+  await expect(toggle).toBeEnabled();
+  await page.mouse.move(42, 215);
+  await page.mouse.down();
+  await page.mouse.move(154, 215, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.locator("#selection")).toContainText("전체 1개");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await page.mouse.move(35, 525);
+  await page.mouse.down();
+  await page.mouse.move(170, 540, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.locator("#selection")).toContainText("전체 2개");
+  await expect.poll(() => page.evaluate(() => new Set(window.rainDurations).size)).toBe(2);
+  const notes = await page.evaluate(() => window.rainDurations);
+  // The upper string repeats as the bead bounces. The longer one below sounds lower.
+  expect(notes[1]).toBe(notes[0]);
+  expect(notes.at(-1)).toBeGreaterThan(notes[0]);
+  await expect(page.locator("#share")).toBeHidden();
+});
+
+for (const isolated of [true, false]) {
+  test(`rain hits real strings and sounds with isolation ${isolated}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 720 });
+    await page.addInitScript(meterSound);
+    if (!isolated) await page.addInitScript(useFallbackAudio);
+    await page.goto(isolated ? "/" : "http://127.0.0.1:4188/janhyang/");
+    expect(await page.evaluate(() => crossOriginIsolated)).toBe(isolated);
+    const toggle = page.getByRole("button", { name: "물방울 놀이" });
+    await expect(toggle).toHaveAccessibleDescription(/현을 비스듬히/);
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(() => page.evaluate(() => window.rainPeak()),
+      { intervals: [50, 100] }).toBeGreaterThan(0.001);
+    if (!isolated) {
+      // A rebound repeats a pitch before the same bead reaches the bottom string.
+      // The three distinct pitches have progressively shorter pluck buffers.
+      await expect.poll(() => page.evaluate(() => new Set(window.rainDurations).size)).toBe(3);
+      const notes = await page.evaluate(() => window.rainDurations);
+      const [low, middle, high] = [...new Set(notes)];
+      expect(notes.length).toBeGreaterThan(3);
+      expect(low).toBeGreaterThan(middle);
+      expect(middle).toBeGreaterThan(high);
+    }
+    await expect(page.locator("#selection")).toContainText("전체 3개");
+    await expect(page.locator("#share")).toBeHidden();
+
+    await page.locator("#playback").click();
+    await expect(toggle).toBeDisabled();
+    if (!isolated) {
+      const paused = await page.evaluate(() => window.rainDurations.length);
+      await page.waitForTimeout(1600);
+      expect(await page.evaluate(() => window.rainDurations.length)).toBe(paused);
+      await page.locator("#playback").click();
+      await expect.poll(() => page.evaluate(() => window.rainDurations.length)).toBeGreaterThan(paused);
+    } else {
+      await page.locator("#playback").click();
+    }
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator("#selection")).toContainText("전체 3개");
+  });
+}

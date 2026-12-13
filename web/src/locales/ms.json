@@ -12,6 +12,8 @@
   "instructions": "Seret pada ruang air yang kosong untuk melukis tali. Tarik tali ke sisi dan lepaskan. Tali panjang bernada rendah dan tali pendek bernada tinggi. Panjang menentukan nada tanpa penalaan automatik. Frekuensi dan not terdekat terpapar di sebelah tangan anda.",
   "tapMode": "Mod sentuh",
   "tapHint": "Apabila dihidupkan, tali berbunyi sebaik sahaja anda menyentuhnya. Melukis garisan di atas air yang kosong masih mencipta tali baharu.",
+  "raindrops": "Titisan air",
+  "rainHint": "Lukis tali condong supaya air mengalir ke tali seterusnya.",
   "harmonyTitle": "Panduan kord",
   "reference": "Kord rujukan",
   "calm": "Tenang",

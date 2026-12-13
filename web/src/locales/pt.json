@@ -12,6 +12,8 @@
   "instructions": "Arraste sobre a água livre para desenhar uma corda. Puxe-a para o lado e solte. Cordas longas soam mais graves e curtas, mais agudas. O comprimento define a altura sem afinação automática. A frequência e a nota mais próxima aparecem junto à sua mão.",
   "tapMode": "Modo toque",
   "tapHint": "Quando ativo, uma corda soa assim que lhe toca. Desenhar sobre a água livre continua a criar cordas novas.",
+  "raindrops": "Gotas de água",
+  "rainHint": "Incline uma corda para a água escorrer até à seguinte.",
   "harmonyTitle": "Guia de acordes",
   "reference": "Acorde de referência",
   "calm": "Calmo",
