@@ -1,5 +1,15 @@
 import { expect, test } from "@playwright/test";
 
+// Keep the same string positions and pointer coordinates, but rasterize a
+// quarter of the pixels when Chromium renders WebGL in software.
+test.use({ viewport: { width: 390, height: 720 }, deviceScaleFactor: 0.5 });
+
+// Rain advances at most 100 ms per rendered frame. At two frames per second
+// the first drop can take 25 seconds to reach the last string. Allow another
+// drop after resuming, keeping the normal timeouts for UI assertions.
+const expectDrop = expect.configure({ timeout: 35_000 });
+test.describe.configure({ timeout: 75_000 });
+
 declare global {
   interface Window {
     rainPeak(): number;
@@ -43,7 +53,6 @@ function useFallbackAudio() {
 }
 
 test("a new string drawn low on the water rings when the drop reaches it", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 720 });
   await page.addInitScript(useFallbackAudio);
   await page.goto("http://127.0.0.1:4188/janhyang/");
   const toggle = page.getByRole("button", { name: "물방울 놀이" });
@@ -60,7 +69,7 @@ test("a new string drawn low on the water rings when the drop reaches it", async
   await page.mouse.move(170, 540, { steps: 6 });
   await page.mouse.up();
   await expect(page.locator("#selection")).toContainText("전체 2개");
-  await expect.poll(() => page.evaluate(() => new Set(window.rainDurations).size)).toBe(2);
+  await expectDrop.poll(() => page.evaluate(() => new Set(window.rainDurations).size)).toBe(2);
   const notes = await page.evaluate(() => window.rainDurations);
   // The upper string repeats as the bead bounces. The longer one below sounds lower.
   expect(notes[1]).toBe(notes[0]);
@@ -70,7 +79,6 @@ test("a new string drawn low on the water rings when the drop reaches it", async
 
 for (const isolated of [true, false]) {
   test(`rain hits real strings and sounds with isolation ${isolated}`, async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 720 });
     await page.addInitScript(meterSound);
     if (!isolated) await page.addInitScript(useFallbackAudio);
     await page.goto(isolated ? "/" : "http://127.0.0.1:4188/janhyang/");
@@ -80,12 +88,12 @@ for (const isolated of [true, false]) {
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
-    await expect.poll(() => page.evaluate(() => window.rainPeak()),
+    await expectDrop.poll(() => page.evaluate(() => window.rainPeak()),
       { intervals: [50, 100] }).toBeGreaterThan(0.001);
     if (!isolated) {
       // A rebound repeats a pitch before the same bead reaches the bottom string.
       // The three distinct pitches have progressively shorter pluck buffers.
-      await expect.poll(() => page.evaluate(() => new Set(window.rainDurations).size)).toBe(3);
+      await expectDrop.poll(() => page.evaluate(() => new Set(window.rainDurations).size)).toBe(3);
       const notes = await page.evaluate(() => window.rainDurations);
       const [low, middle, high] = [...new Set(notes)];
       expect(notes.length).toBeGreaterThan(3);
@@ -102,7 +110,7 @@ for (const isolated of [true, false]) {
       await page.waitForTimeout(1600);
       expect(await page.evaluate(() => window.rainDurations.length)).toBe(paused);
       await page.locator("#playback").click();
-      await expect.poll(() => page.evaluate(() => window.rainDurations.length)).toBeGreaterThan(paused);
+      await expectDrop.poll(() => page.evaluate(() => window.rainDurations.length)).toBeGreaterThan(paused);
     } else {
       await page.locator("#playback").click();
     }
