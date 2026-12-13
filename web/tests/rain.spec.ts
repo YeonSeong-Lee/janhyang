@@ -1,8 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
-// Keep the same string positions and pointer coordinates, but rasterize a
-// quarter of the pixels when Chromium renders WebGL in software.
-test.use({ viewport: { width: 390, height: 720 }, deviceScaleFactor: 0.5 });
+test.use({ viewport: { width: 390, height: 720 } });
 
 // Rain advances at most 100 ms per rendered frame. At two frames per second
 // the first drop can take 25 seconds to reach the last string. Allow another
@@ -52,6 +50,15 @@ function useFallbackAudio() {
   };
 }
 
+// Without isolation, software WebGL shares the main thread with the drop.
+// Once input is complete, a zero-width backing buffer lets Rive skip painting
+// while the CSS layout, collision simulation and Web Audio keep running.
+async function listenForPitches(page: Page, count: number): Promise<number[]> {
+  await page.locator("#stage").evaluate((canvas: HTMLCanvasElement) => { canvas.width = 0; });
+  await expectDrop.poll(() => page.evaluate(() => new Set(window.rainDurations).size)).toBe(count);
+  return page.evaluate(() => window.rainDurations);
+}
+
 test("a new string drawn low on the water rings when the drop reaches it", async ({ page }) => {
   await page.addInitScript(useFallbackAudio);
   await page.goto("http://127.0.0.1:4188/janhyang/");
@@ -69,8 +76,7 @@ test("a new string drawn low on the water rings when the drop reaches it", async
   await page.mouse.move(170, 540, { steps: 6 });
   await page.mouse.up();
   await expect(page.locator("#selection")).toContainText("전체 2개");
-  await expectDrop.poll(() => page.evaluate(() => new Set(window.rainDurations).size)).toBe(2);
-  const notes = await page.evaluate(() => window.rainDurations);
+  const notes = await listenForPitches(page, 2);
   // The upper string repeats as the bead bounces. The longer one below sounds lower.
   expect(notes[1]).toBe(notes[0]);
   expect(notes.at(-1)).toBeGreaterThan(notes[0]);
@@ -93,8 +99,7 @@ for (const isolated of [true, false]) {
     if (!isolated) {
       // A rebound repeats a pitch before the same bead reaches the bottom string.
       // The three distinct pitches have progressively shorter pluck buffers.
-      await expectDrop.poll(() => page.evaluate(() => new Set(window.rainDurations).size)).toBe(3);
-      const notes = await page.evaluate(() => window.rainDurations);
+      const notes = await listenForPitches(page, 3);
       const [low, middle, high] = [...new Set(notes)];
       expect(notes.length).toBeGreaterThan(3);
       expect(low).toBeGreaterThan(middle);
