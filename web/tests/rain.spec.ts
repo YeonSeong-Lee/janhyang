@@ -53,8 +53,11 @@ function useFallbackAudio() {
 // Without isolation, software WebGL shares the main thread with the drop.
 // Once input is complete, a zero-width backing buffer lets Rive skip painting
 // while the CSS layout, collision simulation and Web Audio keep running.
-async function listenForPitches(page: Page, count: number): Promise<number[]> {
+async function stopPainting(page: Page): Promise<void> {
   await page.locator("#stage").evaluate((canvas: HTMLCanvasElement) => { canvas.width = 0; });
+}
+
+async function listenForPitches(page: Page, count: number): Promise<number[]> {
   await expectDrop.poll(() => page.evaluate(() => new Set(window.rainDurations).size)).toBe(count);
   return page.evaluate(() => window.rainDurations);
 }
@@ -76,6 +79,7 @@ test("a new string drawn low on the water rings when the drop reaches it", async
   await page.mouse.move(170, 540, { steps: 6 });
   await page.mouse.up();
   await expect(page.locator("#selection")).toContainText("전체 2개");
+  await stopPainting(page);
   const notes = await listenForPitches(page, 2);
   // The upper string repeats as the bead bounces. The longer one below sounds lower.
   expect(notes[1]).toBe(notes[0]);
@@ -94,6 +98,7 @@ for (const isolated of [true, false]) {
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    if (!isolated) await stopPainting(page);
     await expectDrop.poll(() => page.evaluate(() => window.rainPeak()),
       { intervals: [50, 100] }).toBeGreaterThan(0.001);
     if (!isolated) {

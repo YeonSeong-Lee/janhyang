@@ -61,6 +61,8 @@ test("forced colors draw the focus ring on each capsule instead of the dark wate
   for (const [target, capsule] of [["#playback", "#playback"], ["#tap-mode", "#tap-mode"], [".controls summary", ".controls summary"]]) {
     const control = page.locator(target);
     await tabTo(page, control);
+    // Wait for a stable layout before capturing the narrow strip of focus ring.
+    await control.scrollIntoViewIfNeeded();
     const { x, y, width, height } = (await page.locator(capsule).boundingBox())!;
     // A slice through the middle: a ring around the outside would reach into the rounded corners.
     const clip = { x: x + width / 2 - 3, y, width: 6, height };
