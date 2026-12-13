@@ -15,7 +15,7 @@ struct Show {
     debug: f32,
     // Feature bits for the diagnostic strip: 1 half float, 2 float.
     features: f32,
-    pad0: f32,
+    pondTime: f32,
     pad1: f32,
     pad2: f32,
     // The skin: the water, the light glancing off it, and the ink from cold
@@ -67,6 +67,31 @@ fn inkColor(amount: f32) -> vec3<f32> {
     return mix(warm, hot, (a - 0.66) / 0.34);
 }
 
+// A moon mirrored in rippled water. Work in short-side units so its
+// reflection stays round when the player goes from portrait to landscape.
+fn moonlight(uv: vec2<f32>, slope: vec2<f32>) -> vec3<f32> {
+    let t = show.pondTime;
+    let scale = show.canvas / min(show.canvas.x, show.canvas.y);
+    let center = vec2<f32>(0.784, select(0.255, 0.295, scale.y > 1.25));
+    let p = (uv - center) * scale;
+    let y = p.y;
+    let swell = sin(y * 99.0 + t * 0.63 + p.x * 7.0);
+    let chop = sin(y * 321.0 - t * 0.87 + swell * 1.6);
+    let fine = sin(y * 570.0 + t * 1.15 + 1.7 * chop + p.x * 26.0);
+    let wave = 0.54 * swell + 0.31 * chop + 0.15 * fine;
+    let q = p + clamp(slope * 0.86, vec2(-0.09), vec2(0.09))
+        + vec2(wave * (0.006 + 0.048 * smoothstep(-0.04, 0.14, y)), 0.002 * chop);
+    let r = length(q);
+    let disc = 1.0 - smoothstep(0.062, 0.065, r);
+    let path = exp(-abs(q.x) * 18.0 - abs(y) * 3.9) * smoothstep(0.0, 0.09, y);
+    let glitter = smoothstep(0.42, 0.85, wave + fine * 0.29);
+    let pearl = mix(show.hot.rgb, show.cool.rgb, 0.16);
+    let haze = exp(-r * 5.8);
+    let veil = (1.0 - smoothstep(0.06, 0.77, length(uv - vec2(0.48, 0.39))));
+    return show.glance.rgb * (0.18 * veil + 0.36 * haze + path * (0.19 + 0.11 * wave))
+        + pearl * (disc * (0.69 + 0.09 * wave) + 0.33 * exp(-r * 15.0) + path * glitter * 0.72);
+}
+
 @fragment
 fn fs_main(in: VertexOutput) -> @location(0) vec4<f32> {
     let uv = in.position.xy / show.canvas;
@@ -82,7 +107,16 @@ fn fs_main(in: VertexOutput) -> @location(0) vec4<f32> {
     let glance = pow(max(dot(normal, light), 0.0), 24.0);
 
     var color = show.water.rgb + show.glance.rgb * glance * 0.6;
-    color += inkColor(ink) * ink * ink * 1.4;
+    if (show.pondTime >= 0.0) {
+        color += moonlight(uv, vec2(dx, dy));
+        // Make the smaller sympathetic waves legible even on dark displays.
+        color += show.cool.rgb * min(length(vec2(dx, dy)) * 1.8, 0.26);
+    }
+    // Ease only the brightest overlapping wakes below the white strings.
+    let energy = ink * ink * 1.4;
+    let excess = max(0.0, energy - 0.32);
+    let soft = min(energy, 0.32) + excess / (1.0 + 4.0 * excess);
+    color += inkColor(ink) * select(energy, soft, show.pondTime >= 0.0);
 
     if (show.debug > 0.5) {
         // A white square in the scene's top left corner shows which way up

@@ -198,6 +198,15 @@ export class Rain {
         this.drained.length = 0;
     }
 
+    // A supported bead can no longer use the old collision normal.
+    // Reform it in the same lane without clearing the player's streak.
+    reframe(): void {
+        if (!this.playing) return;
+        this.hit = false;
+        this.pending = 0;
+        this.form(this.laneX);
+    }
+
     stop(): void {
         this.playing = false;
         this.hit = false;

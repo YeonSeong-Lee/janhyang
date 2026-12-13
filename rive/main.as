@@ -1,6 +1,7 @@
 // 물결현: lines drawn across a dark surface become strings. Pulled aside and
 // let go, a string sounds, and its swing spreads through the surface as
 // ripples and ink.
+import { Pond } from "./pond";
 import { Layout, Context } from "rive/host";
 import { Renderer } from "rive/renderer";
 import { PointerEvent } from "rive/events";
@@ -13,7 +14,7 @@ import { Inputs, Note, Pluck } from "./pluck";
 import { Performance } from "./performance";
 import { harmonyId } from "./harmony";
 import { skin, skinOf, SKINS } from "./skin";
-import { Dock, BUTTON_PHRASE, BUTTON_SEED, BUTTON_TAP, BUTTON_SKIN, BUTTON_RAIN, NO_BUTTON } from "./dock";
+import { Dock, BUTTON_SIZE, BUTTON_PHRASE, BUTTON_SEED, BUTTON_TAP, BUTTON_SKIN, BUTTON_RAIN, NO_BUTTON } from "./dock";
 
 // The most time one draw catches the surface up on. A frame can come late,
 // and a headless capture advances many times before its single draw.
@@ -56,6 +57,7 @@ export class Main extends Layout {
     // Off unless built standalone; a test may turn it on to drive the dock
     // without a host.
     standalone: bool = standaloneUi();
+    pond: Pond? = standaloneUi() ? new Pond() : null;
     dock: Dock = new Dock();
     publishedRevision: i32 = -1;
     cursorProperty: PropertyString? = null;
@@ -98,9 +100,13 @@ export class Main extends Layout {
     }
 
     override resize(width: f64, height: f64, scale: f64): void {
-        this.performance.resize(width, height);
+        if (this.standalone) this.performance.resizeRealm(width, height);
+        else this.performance.resize(width, height);
+        let pond = this.pond;
+        if (pond != null) pond.resize(width, height);
         this.medium.resize(width, height, scale);
         if (this.standalone) {
+            this.performance.rememberTake = true;
             this.dock.resize(width, height);
             this.performance.starterTop = this.dock.layout.starterTop;
             this.performance.starterBottom = this.dock.layout.starterBottom;
@@ -109,6 +115,8 @@ export class Main extends Layout {
 
     override advance(seconds: f64): bool {
         this.syncControls();
+        let pond = this.pond;
+        if (pond != null) pond.advance(seconds);
         let note = this.performance.advance(seconds);
         if (note != null) this.soundNote(note);
         let echoes = this.performance.echoes;
@@ -116,6 +124,7 @@ export class Main extends Layout {
         let rain = this.performance.rain;
         if (rain.hit) {
             this.send(rain.frequency, rain.gain);
+            if (pond != null) pond.listen(rain.hitX, rain.hitY, rain.gain, false);
             this.medium.drop(rain.hitX, rain.hitY);
         }
         this.publish();
@@ -246,6 +255,8 @@ export class Main extends Layout {
     }
 
     private soundNote(struck: Struck): void {
+        let pond = this.pond;
+        if (pond != null) pond.listen(struck.x, struck.y, struck.strength, false);
         this.send(struck.frequency, 0.25 + 0.75 * struck.strength);
     }
 
@@ -253,6 +264,8 @@ export class Main extends Layout {
     // that caused it. The page is told of it too, for the sound it makes
     // itself where the file's cannot start.
     private soundEcho(struck: Struck): void {
+        let pond = this.pond;
+        if (pond != null) pond.listen(struck.x, struck.y, struck.strength, true);
         this.send(struck.frequency, struck.strength);
         let frequency = this.echoFrequencyProperty;
         let gain = this.echoGainProperty;
@@ -407,9 +420,16 @@ export class Main extends Layout {
             }
             medium.step(count);
         }
-        medium.show(renderer, this.debug);
+        let pond = this.pond;
+        medium.show(renderer, this.debug, pond != null ? pond.time : -1);
+        if (pond != null) pond.draw(renderer);
         this.performance.draw(renderer);
-        if (this.standalone) this.dock.draw(renderer);
+        if (this.standalone) {
+            this.dock.draw(renderer);
+            let layout = this.dock.layout;
+            if (pond != null) pond.drawTake(renderer, layout.buttonX(BUTTON_PHRASE) + BUTTON_SIZE / 2,
+                layout.top + BUTTON_SIZE / 2, this.performance.takeSize, this.performance.takeIndex);
+        }
     }
 
     // Shows each button's mode, sends the title away once there is a string,
@@ -433,7 +453,7 @@ export class Main extends Layout {
             // Play is the first button a visitor tries. On empty water the
             // phrase has nothing to play, so lay the first chord to play on.
             if (this.performance.count == 0 && !this.performance.demoPlaying) this.performance.cycleStarters();
-            this.performance.playPhrase();
+            this.performance.playTake();
             this.wakeSound();
         } else if (button == BUTTON_SEED) {
             this.performance.cycleStarters();

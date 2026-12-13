@@ -108,9 +108,10 @@ export class Echoes {
             let echo = due[i];
             let line = echo.line;
             if (!strings.keeps(line) || line == strings.held) continue;
-            line.nudge(Math.min(Math.max(echo.along, INSET), 1 - INSET),
-                line.length * PULL_LIMIT * echo.strength);
+            let along = Math.min(Math.max(echo.along, INSET), 1 - INSET);
             let note = new Struck();
+            note.locate(strings, line, along);
+            line.nudge(along, line.length * PULL_LIMIT * echo.strength);
             note.frequency = line.frequency;
             note.strength = echo.strength;
             notes.push(note);

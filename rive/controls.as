@@ -95,10 +95,11 @@ export class Controls {
         let line = this.current(strings);
         if (line == null) return null;
         let amount = Math.min(Math.max(strength, 0.1), 1);
+        let struck = new Struck();
+        struck.locate(strings, line, 0.5);
         line.hold(0.5);
         line.fingerTarget = line.length * PULL_LIMIT * amount;
         line.letGo();
-        let struck = new Struck();
         struck.frequency = line.frequency;
         struck.strength = amount;
         return struck;

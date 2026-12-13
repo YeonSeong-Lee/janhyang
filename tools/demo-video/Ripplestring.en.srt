@@ -1,0 +1,34 @@
+1
+00:00:00,250 --> 00:00:02,650
+Draw a string. Pull and release.
+
+2
+00:00:03,050 --> 00:00:05,350
+A shorter string sings higher.
+
+3
+00:00:05,450 --> 00:00:07,400
+Orange follows your note.
+Blue follows its echo.
+
+4
+00:00:07,850 --> 00:00:11,550
+Tap out a rhythm.
+Each dot remembers a note.
+
+5
+00:00:11,850 --> 00:00:14,900
+Play it back in A minor.
+
+6
+00:00:15,300 --> 00:00:19,900
+Change the chord.
+Same rhythm, now in C major.
+
+7
+00:00:20,950 --> 00:00:24,200
+Let the rain play.
+
+8
+00:00:26,350 --> 00:00:29,250
+Catch the next drop with a new string.

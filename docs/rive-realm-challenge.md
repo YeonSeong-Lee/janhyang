@@ -27,7 +27,11 @@
 
 Human touch 항목에는 이런 설명이 붙어 있어요. "If you use agents or the Rive CLI, don't stop there. Take your project further in the Rive Editor and bring your own art, style, and motion sensibility." 작품 컨트롤에는 터치, 키보드, 게임패드 중 무엇을 지원하는지 표시해요. 이용약관(terms & conditions) 본문은 페이지에 따로 열리지 않았어요.
 
-## 현재 상태와 격차
+## 12월 13일 변경 사항
+
+Realm 단독판에는 제목, 다섯 버튼, 물고기 두 마리, 빗방울, 내 연주 재생과 화음 전환이 들어갔어요. 최신 검증 기록은 [수상작 분석](realm-craft.md), 영상과 제출 문구는 [출품 초안](realm-submission.md)을 확인하세요.
+
+## 12월 7일 당시 상태와 격차
 
 `.riv` 단독 실행은 12월 7일에 headless `rive` 도구(`--screenshot`, `--data-dump`, `--render-audio`)로 확인했어요. 핵심 연주는 캔버스 안에서 모두 동작하지만, 도크 기능은 웹 셸(`web/src`)의 HTML에만 있어요.
 

@@ -60,6 +60,17 @@ export class Performance {
     private clock: f64 = 0;
     private lastPlayed: f64 = -1;
     private played: Array<Played> = [];
+    // Realm keeps a short take separate from the immutable letter history.
+    // A chord change can then retune a take without editing a sent letter.
+    rememberTake: bool = false;
+    private take: Array<Played> = [];
+    private freshTake: bool = false;
+
+    get takeSize(): i32 { return this.take.length; }
+    get takeIndex(): i32 {
+        return this.freshTake && this.phrase.playing ? this.phrase.step - 1 : -1;
+    }
+
     // A received letter's strings and the notes to play them back.
     private letterLines: Array<StringLine> = [];
     private letterStrengths: Array<f64> = [];
@@ -111,6 +122,23 @@ export class Performance {
     }
 
     private reachCursor(): string { return this.tapping ? "pointer" : "grab"; }
+
+    // The web host keeps fixed page coordinates. Only a standalone
+    // instrument refits its strings to the new viewport on rotation.
+    resizeRealm(width: f64, height: f64): void {
+        if (width <= 0 || height <= 0) return;
+        if (this.width > 0 && this.height > 0 && (this.width != width || this.height != height)) {
+            if (this.pointerDown) this.cancel();
+            this.unhover();
+            let lines = this.strings.lines;
+            for (let i = 0; i < lines.length; i++) {
+                lines[i].reframe(width / this.width, height / this.height);
+            }
+            this.rain.reframe();
+            this.revision++;
+        }
+        this.resize(width, height);
+    }
 
     resize(width: f64, height: f64): void {
         this.width = width;
@@ -231,6 +259,7 @@ export class Performance {
         result.x = this.strings.tapX;
         result.y = this.strings.tapY;
         if (this.strings.released == RELEASED_STRING) {
+            this.trimTake();
             this.controls.selected = this.strings.lines[this.strings.lines.length - 1];
         }
         this.strings.hover(x, y);
@@ -301,11 +330,47 @@ export class Performance {
         let top = this.starterTop >= 0 ? this.starterTop : 84;
         let bottom = this.starterBottom >= 0 ? this.starterBottom
             : Math.max(184, Math.min(this.height * 0.48, this.height - 340));
+        let previous = this.starters;
         this.starters = this.controls.lay(this.strings, this.width, this.height, top, Math.max(top, bottom), this.starterChord);
         this.strings.released = RELEASED_STRING;
         this.guide.released(this.strings);
+        for (let i = 0; i < this.take.length; i++) {
+            let note = this.take[i];
+            let degree = previous.indexOf(note.line);
+            if (degree >= 0) note.line = this.starters[degree];
+        }
+        this.trimTake();
         this.revision++;
         return this.starterChord;
+    }
+
+    private trimTake(): void {
+        for (let i = this.take.length - 1; i >= 0; i--) {
+            if (!this.strings.keeps(this.take[i].line)) this.take.splice(i, 1);
+        }
+    }
+
+    // Play always works on first visit. After two notes it becomes a
+    // personal refrain. Playing by hand after listening starts a new take.
+    playTake(): bool {
+        this.trimTake();
+        if (this.demoPlaying || this.take.length < 2) return this.playPhrase();
+        this.rain.stop();
+        this.beginControl();
+        let lines: Array<StringLine> = [];
+        let strengths: Array<f64> = [];
+        let gaps: Array<f64> = [];
+        for (let i = 0; i < this.take.length; i++) {
+            let note = this.take[i];
+            lines.push(note.line);
+            strengths.push(note.strength);
+            // Roll simultaneous taps into a quick arpeggio: Phrase returns
+            // one onset per frame and would otherwise swallow chord tones.
+            gaps.push(Math.max(0.065, note.gap));
+        }
+        this.phrase.play(lines, strengths, gaps);
+        this.freshTake = true;
+        return this.phrase.playing;
     }
 
     playPhrase(): bool {
@@ -372,6 +437,13 @@ export class Performance {
         if (line == null || note == null) return;
         let gap = this.lastPlayed < 0 ? 0 : Math.min(this.clock - this.lastPlayed, LONGEST_GAP);
         this.lastPlayed = this.clock;
+        if (this.rememberTake) {
+            if (this.freshTake) this.take.length = 0;
+            this.freshTake = false;
+            this.trimTake();
+            this.take.push(new Played(line, note.strength, gap));
+            if (this.take.length > 12) this.take.shift();
+        }
         this.played.push(new Played(line, note.strength, gap));
         if (this.played.length > MAX_LETTER_NOTES) this.played.shift();
     }
@@ -405,6 +477,8 @@ export class Performance {
         while (this.strings.lines.length > 0) this.strings.remove(this.strings.lines[0]);
         this.guide.line = null;
         this.played = [];
+        this.take.length = 0;
+        this.freshTake = false;
         this.lastPlayed = -1;
         let top = Math.min(LETTER_TOP, this.height * 0.15);
         let bottom = Math.max(top, this.height - Math.min(LETTER_BOTTOM, this.height * 0.35));

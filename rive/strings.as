@@ -169,6 +169,27 @@ export class StringLine {
         this.keep = Math.exp(-2 * dt * (AIR + this.rate * AIR_PER_SWING));
     }
 
+    // Keep identity, pitch and vibration phase when rotating the Realm
+    // player. Scale both displacement samples to preserve their velocity.
+    reframe(sx: f64, sy: f64): void {
+        this.ax *= sx;
+        this.bx *= sx;
+        this.ay *= sy;
+        this.by *= sy;
+        let dx = this.bx - this.ax;
+        let dy = this.by - this.ay;
+        let length = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+        let ratio = length / this.length;
+        this.length = length;
+        for (let i = 0; i <= this.pieces; i++) {
+            this.now[i] *= ratio;
+            this.before[i] *= ratio;
+        }
+        for (let i = 0; i < SAMPLES; i++) this.sampled[i] *= ratio;
+        this.finger *= ratio;
+        this.fingerTarget *= ratio;
+    }
+
     // Where it stood at SAMPLES points along it when last handed to the
     // surface, a STRING_STEP ago.
     sampled: StaticArray<f64> = new StaticArray<f64>(SAMPLES);
@@ -327,6 +348,15 @@ export class StringLine {
 
 /// What letting go of a string asks the sound for.
 export class Struck {
+    x: f64 = 0;
+    y: f64 = 0;
+
+    locate(strings: Strings, line: StringLine, along: f64): void {
+        let point = strings.pointOn(line, along);
+        this.x = point.x;
+        this.y = point.y;
+    }
+
     frequency: f64 = 0;
     /// 0 to 1.
     strength: f64 = 0;
@@ -501,6 +531,7 @@ export class Strings {
         let across = (x - line.ax) * -dy + (y - line.ay) * dx;
         let side = across < line.swingAt(this.nearAlong) ? -1.0 : 1.0;
         let amount = Math.min(Math.max(strength, 0.1), 1);
+        this.struck.locate(this, line, this.nearAlong);
         line.hold(this.nearAlong);
         line.fingerTarget = side * line.length * PULL_LIMIT * amount;
         line.letGo();
@@ -528,7 +559,9 @@ export class Strings {
         if (line != null) {
             this.pull(x, y);
             this.held = null;
+            let along = line.heldAt;
             line.letGo();
+            this.struck.locate(this, line, along);
             let limit = line.length * PULL_LIMIT;
             let strength = Math.min(Math.abs(this.heldOffset) / limit, 1);
             if (strength < 0.03) {

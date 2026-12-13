@@ -98,12 +98,7 @@
 
 ## 사람 손이 필요한 일 (Human touch 10점)
 
-이 부분은 사용자가 Rive Editor에서 직접 해야 점수가 돼요.
-
-1. `rive push`로 Editor에 올리기(1회 사용). 그 전에 커밋해 두면 pull 결과를 diff로 볼 수 있어요.
-2. Editor에서 `DockButton`의 아이콘 모양, rest/hover/press/on 전환 곡선, `Title`의 등장 애니메이션을 직접 다듬어요.
-3. `rive pull --yes` 후 `git diff`로 확인하고 커밋해요. 다시 push하기 전에는 반드시 pull해요(push가 Editor 작업을 덮어써요).
-4. 출품 메모에 손으로 한 부분(아이콘 드로잉, 상태 전환 타이밍, 제목 등장)을 적어요.
+현재 단독판은 버튼이 다섯 개예요. [Rive Editor 작업 가이드](realm-editor.md)에서 별도 작업 사본을 여는 방법, 빗방울 아이콘과 제목 물결을 다듬는 순서, 편집본을 보존하는 방법을 확인하세요. 출품 메모에는 직접 편집한 부분과 그 이유를 적어요.
 
 ## 제출 준비물
 
