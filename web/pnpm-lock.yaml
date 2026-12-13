@@ -12,8 +12,8 @@ importers:
         specifier: 3.11.0
         version: 3.11.0(typanion@3.14.0)(typescript@7.0.2)
       '@rive-app/webgl2-threads':
-        specifier: 2.50.0
-        version: 2.50.0
+        specifier: 2.51.0
+        version: 2.51.0
     devDependencies:
       '@axe-core/playwright':
         specifier: ^4.14.0
@@ -303,8 +303,8 @@ packages:
   '@protobufjs/utf8@1.1.2':
     resolution: {integrity: sha512-b1UQwcEZ4yCnMCD8DAL1VlbvBJE9/IX4FTIp7BG1xYpf29SLazLSrqUkj4w7Y5y7cCVP6E5tcqqcI0xemPkHug==}
 
-  '@rive-app/webgl2-threads@2.50.0':
-    resolution: {integrity: sha512-KuAmsWK3G63/Ll3DPMZzX67Q0esXczeRX4WKP+7hW7mwXGLO2oI9EQKNmdVMeCclx+zFKJzForhc96G9uUa+OQ==}
+  '@rive-app/webgl2-threads@2.51.0':
+    resolution: {integrity: sha512-R+qMP1/TWntsBVLUF4YE/qaoQOooV4hWy56x5aNKv/66rggLeCDpiOzaHOgddyaH9dSN6c5xW+3TK7aJFczxAQ==}
 
   '@rolldown/binding-android-arm-eabi@1.2.19':
     resolution: {integrity: sha512-e+Ebe0WT+9tbXmNKPIiC8YrWAHYwug3m6i4p3rZGGulfZri1jtI4HslT+OZnFf/OIHowWF71DTlHwXBP2SiA7A==}
@@ -1408,7 +1408,7 @@ snapshots:
 
   '@protobufjs/utf8@1.1.2': {}
 
-  '@rive-app/webgl2-threads@2.50.0': {}
+  '@rive-app/webgl2-threads@2.51.0': {}
 
   '@rolldown/binding-android-arm-eabi@1.2.19':
     optional: true

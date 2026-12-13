@@ -177,12 +177,12 @@ button:not([aria-disabled="true"]):active, .controls summary:active, #tap-mode:a
   font-size: .875rem;
   font-weight: 550;
 }
-.controls summary, #tap-mode, .help-sheet, .message, #report {
+.controls summary, #tap-mode, #rain-mode, .help-sheet, .message, #report {
   background: var(--surface);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
 }
-.controls summary, #tap-mode, .help-sheet, .message, #report {
+.controls summary, #tap-mode, #rain-mode, .help-sheet, .message, #report {
   border: 1px solid var(--line);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%);
 }
@@ -190,7 +190,7 @@ button:not([aria-disabled="true"]):active, .controls summary:active, #tap-mode:a
 .help-sheet, .message, #report {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%), 0 .5rem 2rem rgb(0 0 0 / 32%);
 }
-#playback, #tap-mode, .controls summary {
+#playback, #tap-mode, #rain-mode, .controls summary {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -259,6 +259,30 @@ button:not([aria-disabled="true"]):active, .controls summary:active, #tap-mode:a
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+#rain-mode {
+  position: fixed;
+  z-index: 2;
+  inset-inline: var(--edge);
+  bottom: calc(var(--bottom) + max(44px, 2.75rem) + .625rem);
+  width: max-content;
+  max-width: calc(100% - 2 * var(--edge));
+  margin-inline: auto;
+  gap: .5rem;
+  padding: .55rem 1rem;
+  color: var(--water);
+  font-size: .875rem;
+}
+main:has(#listen:not([hidden])) #rain-mode {
+  bottom: calc(var(--bottom) + 2 * max(44px, 2.75rem) + 1.5rem);
+}
+main:has(.controls details[open]) #rain-mode { visibility: hidden; }
+#rain-mode[aria-pressed="true"] {
+  background: var(--water);
+  color: #14232c;
+  border-color: var(--water);
+}
+#rain-mode:disabled { opacity: .65; cursor: default; }
 
 .controls details { flex: none; }
 .controls summary {
@@ -374,14 +398,14 @@ button:not([aria-disabled="true"]):active, .controls summary:active, #tap-mode:a
 }
 @media (forced-colors: active) {
   /* The canvas stays dark under a light palette, so the ring belongs on the capsule's own background. */
-  #playback:focus-visible, .controls summary:focus-visible, #tap-mode:focus-visible { outline-offset: -4px; }
+  #playback:focus-visible, .controls summary:focus-visible, #tap-mode:focus-visible, #rain-mode:focus-visible { outline-offset: -4px; }
   /* A fill is all that marks the mode as on, and forced colors would drop it. */
-  #tap-mode[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
+  :is(#tap-mode, #rain-mode)[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
 }
 @media (prefers-reduced-motion: reduce) {
   .water-intro { transition: none; }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   :root { --surface: #20242a; --line: #7b8794; --secondary: #e0e5e9; }
-  .controls summary, #tap-mode, .help-sheet, .message, #report { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .controls summary, #tap-mode, #rain-mode, .help-sheet, .message, #report { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }

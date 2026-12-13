@@ -221,6 +221,25 @@ export class StringLine {
         this.heldPoint = -1;
     }
 
+    /// Knocks the string aside by `offset` points at `along`, on top of any
+    /// swing it already has, and no further than it can stretch.
+    nudge(along: f64, offset: f64): void {
+        let n = this.pieces;
+        let p = <i32>Math.min(Math.max(Math.round(along * <f64>n), 1), <f64>(n - 1));
+        let limit = this.length * PULL_LIMIT;
+        if (!this.awake) {
+            for (let i = 0; i < SAMPLES; i++) this.sampled[i] = 0;
+        }
+        for (let i = 1; i < n; i++) {
+            let aside = i <= p
+                ? offset * <f64>i / <f64>p
+                : offset * <f64>(n - i) / <f64>(n - p);
+            this.now[i] = Math.min(Math.max(this.now[i] + aside, -limit), limit);
+            this.before[i] = Math.min(Math.max(this.before[i] + aside, -limit), limit);
+        }
+        this.awake = true;
+    }
+
     /// Moves the string on by one STRING_STEP.
     step(): void {
         if (!this.awake) {

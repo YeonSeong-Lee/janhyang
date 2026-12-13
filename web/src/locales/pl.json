@@ -12,6 +12,8 @@
   "instructions": "Przeciągnij po wolnej tafli wody, aby narysować strunę. Pociągnij ją w bok i puść. Długie struny brzmią niżej, krótkie wyżej. Długość określa wysokość dźwięku bez automatycznego strojenia. Obok dłoni zobaczysz częstotliwość i najbliższą nutę.",
   "tapMode": "Gra dotykiem",
   "tapHint": "Po włączeniu struna zabrzmi w chwili dotknięcia. Linia narysowana na pustej wodzie nadal tworzy nową strunę.",
+  "raindrops": "Krople wody",
+  "rainHint": "Narysuj strunę pod skosem, żeby woda spłynęła na następną.",
   "harmonyTitle": "Przewodnik po akordach",
   "reference": "Akord odniesienia",
   "calm": "Spokojny",

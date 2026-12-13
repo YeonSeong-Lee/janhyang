@@ -12,6 +12,8 @@
   "instructions": "Kéo trên vùng nước trống để vẽ dây đàn, rồi kéo dây sang bên và thả ra. Dây dài cho âm trầm, dây ngắn cho âm cao. Độ dài quyết định cao độ, không có chỉnh dây tự động. Tần số và nốt gần nhất hiện bên tay bạn.",
   "tapMode": "Chạm để chơi",
   "tapHint": "Khi bật, dây sẽ vang ngay lúc bạn chạm vào. Vẽ một đường trên mặt nước trống vẫn tạo dây mới.",
+  "raindrops": "Giọt nước",
+  "rainHint": "Vẽ dây đàn nghiêng để nước chảy xuống dây kế tiếp.",
   "harmonyTitle": "Hướng dẫn hợp âm",
   "reference": "Hợp âm tham khảo",
   "calm": "Êm dịu",

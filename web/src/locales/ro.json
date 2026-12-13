@@ -12,6 +12,8 @@
   "instructions": "Trasează o coardă pe apa liberă, trage de ea într-o parte și dă-i drumul. Coardele lungi sună mai grav, iar cele scurte mai acut. Lungimea determină înălțimea sunetului fără acordare automată. Lângă mână apar frecvența și cea mai apropiată notă.",
   "tapMode": "Prin atingere",
   "tapHint": "Când e activat, o coardă sună imediat ce o atingi. O linie trasă pe apa liberă face în continuare o coardă nouă.",
+  "raindrops": "Picături de apă",
+  "rainHint": "Înclină o coardă ca apa să curgă pe următoarea.",
   "harmonyTitle": "Ghid de acorduri",
   "reference": "Acord de referință",
   "calm": "Liniștit",

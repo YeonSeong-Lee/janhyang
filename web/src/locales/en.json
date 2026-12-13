@@ -12,6 +12,8 @@
   "instructions": "Drag across open water to draw a string, then pull it sideways and release. Longer strings sound lower and shorter ones higher. The length sets the pitch without automatic tuning. The frequency and nearest note appear beside your hand.",
   "tapMode": "Tap to play",
   "tapHint": "When on, a string sounds the moment you press it. Drawing across open water still makes a new string.",
+  "raindrops": "Raindrops",
+  "rainHint": "Draw a sloping string and let the drop bounce onto the one below.",
   "harmonyTitle": "Harmony guide",
   "reference": "Reference chord",
   "calm": "Calm",

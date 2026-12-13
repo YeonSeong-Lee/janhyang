@@ -12,6 +12,8 @@
   "instructions": "Tažením po volné hladině nakreslete strunu. Zatáhněte ji do strany a pusťte. Dlouhé struny znějí níže a krátké výše. Výšku tónu určuje délka bez automatického ladění. U ruky se zobrazí frekvence a nejbližší nota.",
   "tapMode": "Hra dotykem",
   "tapHint": "Když je zapnuto, struna zazní ve chvíli, kdy se jí dotknete. Čára přes volnou hladinu dál vytvoří novou strunu.",
+  "raindrops": "Kapky vody",
+  "rainHint": "Nakreslete šikmou strunu, aby voda stekla na další.",
   "harmonyTitle": "Průvodce akordy",
   "reference": "Referenční akord",
   "calm": "Klidný",

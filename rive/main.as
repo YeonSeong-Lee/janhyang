@@ -13,7 +13,7 @@ import { Inputs, Note, Pluck } from "./pluck";
 import { Performance } from "./performance";
 import { harmonyId } from "./harmony";
 import { skin, skinOf, SKINS } from "./skin";
-import { Dock, BUTTON_PHRASE, BUTTON_SEED, BUTTON_TAP, BUTTON_SKIN, NO_BUTTON } from "./dock";
+import { Dock, BUTTON_PHRASE, BUTTON_SEED, BUTTON_TAP, BUTTON_SKIN, BUTTON_RAIN, NO_BUTTON } from "./dock";
 
 // The most time one draw catches the surface up on. A frame can come late,
 // and a headless capture advances many times before its single draw.
@@ -69,6 +69,9 @@ export class Main extends Layout {
     letterOwnerProperty: PropertyNumber? = null;
     tapModeProperty: PropertyNumber? = null;
     skinProperty: PropertyNumber? = null;
+    echoCountProperty: PropertyNumber? = null;
+    echoFrequencyProperty: PropertyNumber? = null;
+    echoGainProperty: PropertyNumber? = null;
     cancelSerial: f64 = 0;
     // The received letter last handed to the performance.
     letterIn: string = "";
@@ -108,6 +111,13 @@ export class Main extends Layout {
         this.syncControls();
         let note = this.performance.advance(seconds);
         if (note != null) this.soundNote(note);
+        let echoes = this.performance.echoes;
+        for (let i = 0; i < echoes.length; i++) this.soundEcho(echoes[i]);
+        let rain = this.performance.rain;
+        if (rain.hit) {
+            this.send(rain.frequency, rain.gain);
+            this.medium.drop(rain.hitX, rain.hitY);
+        }
         this.publish();
         if (this.standalone) this.advanceDock(seconds);
         this.pending = Math.min(this.pending + seconds, MAX_CATCH_UP);
@@ -130,6 +140,9 @@ export class Main extends Layout {
             this.letterOwnerProperty = model.getNumber("letterOwner");
             this.tapModeProperty = model.getNumber("tapMode");
             this.skinProperty = model.getNumber("skin");
+            this.echoCountProperty = model.getNumber("echoCount");
+            this.echoFrequencyProperty = model.getNumber("echoFrequency");
+            this.echoGainProperty = model.getNumber("echoGain");
         }
         let cancel = this.cancelProperty;
         if (cancel != null && cancel.value != this.cancelSerial) {
@@ -233,8 +246,26 @@ export class Main extends Layout {
     }
 
     private soundNote(struck: Struck): void {
-        this.note.frequency = <f32>struck.frequency;
-        this.note.gain = <f32>(0.25 + 0.75 * struck.strength);
+        this.send(struck.frequency, 0.25 + 0.75 * struck.strength);
+    }
+
+    // An answer has no floor under its loudness, so it stays behind the note
+    // that caused it. The page is told of it too, for the sound it makes
+    // itself where the file's cannot start.
+    private soundEcho(struck: Struck): void {
+        this.send(struck.frequency, struck.strength);
+        let frequency = this.echoFrequencyProperty;
+        let gain = this.echoGainProperty;
+        let count = this.echoCountProperty;
+        if (frequency == null || gain == null || count == null) return;
+        frequency.value = struck.frequency;
+        gain.value = struck.strength;
+        count.value += 1;
+    }
+
+    private send(frequency: f64, gain: f64): void {
+        this.note.frequency = <f32>frequency;
+        this.note.gain = <f32>gain;
         this.inputs.notes.send(this.note);
     }
 
@@ -253,6 +284,12 @@ export class Main extends Layout {
     @input playPhrase(): void {
         this.syncControls();
         if (this.performance.playPhrase()) this.wakeSound();
+        this.publish();
+    }
+
+    @input toggleRain(): void {
+        this.syncControls();
+        if (this.performance.toggleRain(this.starterHarmony)) this.wakeSound();
         this.publish();
     }
 
@@ -305,6 +342,19 @@ export class Main extends Layout {
         if (frequency != null) frequency.value = performance.frequency;
         if (notes != null) notes.value = <f64>performance.notesPlayed;
         if (demo != null) demo.value = performance.demoPlaying ? 1 : 0;
+        let rain = performance.rain;
+        let raining = vm.getNumber("rainPlaying");
+        let caught = vm.getNumber("rainCaught");
+        let streak = vm.getNumber("rainStreak");
+        let rainFrequency = vm.getNumber("rainFrequency");
+        let rainGain = vm.getNumber("rainGain");
+        let rainImpacts = vm.getNumber("rainImpacts");
+        if (raining != null) raining.value = rain.playing ? 1 : 0;
+        if (rainFrequency != null) rainFrequency.value = rain.frequency;
+        if (rainGain != null) rainGain.value = rain.gain;
+        if (rainImpacts != null) rainImpacts.value = <f64>rain.impacts;
+        if (caught != null) caught.value = <f64>rain.caught;
+        if (streak != null) streak.value = <f64>rain.streak;
         let letter = this.letterProperty;
         if (letter != null) {
             let text = performance.letter();
@@ -368,6 +418,7 @@ export class Main extends Layout {
         let dock = this.dock;
         dock.setOn(BUTTON_PHRASE, this.performance.demoPlaying);
         dock.setOn(BUTTON_TAP, this.performance.tapMode);
+        dock.setOn(BUTTON_RAIN, this.performance.rain.playing);
         dock.quiet = this.performance.count > 0;
         dock.advance(seconds);
     }
@@ -396,6 +447,9 @@ export class Main extends Layout {
             let skinValue = this.skinProperty;
             if (skinValue != null) skinValue.value = <f64>next;
             else skin.set(next);
+        } else if (button == BUTTON_RAIN) {
+            this.toggleRain();
+            return;
         }
         this.syncControls();
         this.publish();

@@ -12,6 +12,8 @@
   "instructions": "Trascina sull’acqua libera per disegnare una corda. Tirala di lato e rilasciala. Le corde lunghe producono suoni gravi, quelle corte suoni acuti. La lunghezza determina l’altezza senza accordatura automatica. Accanto alla mano vedrai la frequenza e la nota più vicina.",
   "tapMode": "Tocca e suona",
   "tapHint": "Se attivo, una corda suona appena la tocchi. Tracciando una linea sull’acqua libera crei comunque una nuova corda.",
+  "raindrops": "Gocce d’acqua",
+  "rainHint": "Inclina una corda per far scorrere l’acqua sulla successiva.",
   "harmonyTitle": "Guida agli accordi",
   "reference": "Accordo di riferimento",
   "calm": "Calmo",

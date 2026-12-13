@@ -12,6 +12,8 @@
   "instructions": "Arrastra sobre el agua libre para crear una cuerda. Tira de ella hacia un lado y suéltala. Las cuerdas largas dan notas graves y las cortas, agudas. La longitud determina el tono sin afinación automática. Junto a tu mano verás la frecuencia y la nota más cercana.",
   "tapMode": "Tocar sin tirar",
   "tapHint": "Si lo activas, una cuerda suena en cuanto la tocas. Al trazar una línea en el agua libre sigues creando cuerdas nuevas.",
+  "raindrops": "Gotas de agua",
+  "rainHint": "Inclina una cuerda para que el agua caiga en la siguiente.",
   "harmonyTitle": "Guía de acordes",
   "reference": "Acorde de referencia",
   "calm": "Sereno",

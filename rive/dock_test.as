@@ -1,7 +1,7 @@
 import { Tests } from "rive/test";
 import { PointerEvent } from "rive/events";
 import { Vector } from "rive/vector";
-import { Dock, DockLayout, BUTTON_PHRASE, BUTTON_SEED, BUTTON_TAP, BUTTON_SKIN, NO_BUTTON, BUTTON_SIZE, BUTTON_GAP, BOTTOM_SAFE } from "./dock";
+import { Dock, DockLayout, BUTTON_PHRASE, BUTTON_SEED, BUTTON_TAP, BUTTON_SKIN, BUTTON_RAIN, BUTTONS, NO_BUTTON, BUTTON_SIZE, BUTTON_GAP, BOTTOM_SAFE } from "./dock";
 import { Performance } from "./performance";
 import { Main } from "./main";
 
@@ -24,7 +24,7 @@ export class DockTests extends Tests {
         test("the dock sits centred at the bottom, clear of a phone's home bar", (expect) => {
             let layout = new DockLayout();
             layout.resize(1280, 720);
-            let span = 4 * BUTTON_SIZE + 3 * BUTTON_GAP;
+            let span = BUTTONS * BUTTON_SIZE + (BUTTONS - 1) * BUTTON_GAP;
             expect.that(layout.left).is((1280 - span) / 2);
             expect.that(layout.top).is(720 - BOTTOM_SAFE - BUTTON_SIZE);
             layout.resize(390, 844);
@@ -34,6 +34,9 @@ export class DockTests extends Tests {
             // The title shrinks to fit a phone and keeps clear of its notch.
             expect.that(layout.titleScale).lessThan(1);
             expect.that(layout.titleY).greaterThan(24);
+            layout.resize(320, 568);
+            expect.that(layout.left).greaterThanOrEqual(8);
+            expect.that(layout.buttonX(BUTTON_RAIN) + BUTTON_SIZE).lessThanOrEqual(312);
         });
 
         test("a point hits the button under it, and the gaps and water hit none", (expect) => {
@@ -44,6 +47,7 @@ export class DockTests extends Tests {
             expect.that(layout.hit(centreX(layout, BUTTON_SEED), y)).is(BUTTON_SEED);
             expect.that(layout.hit(centreX(layout, BUTTON_TAP), y)).is(BUTTON_TAP);
             expect.that(layout.hit(centreX(layout, BUTTON_SKIN), y)).is(BUTTON_SKIN);
+            expect.that(layout.hit(centreX(layout, BUTTON_RAIN), y)).is(BUTTON_RAIN);
             expect.that(layout.hit(layout.buttonX(BUTTON_SEED) - BUTTON_GAP / 2, y)).is(NO_BUTTON);
             expect.that(layout.hit(centreX(layout, BUTTON_PHRASE), layout.top - 1)).is(NO_BUTTON);
             expect.that(layout.hit(640, 360)).is(NO_BUTTON);

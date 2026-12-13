@@ -20,6 +20,6 @@
   },
   "dependencies": {
     "@apps-in-toss/web-framework": "3.11.0",
-    "@rive-app/webgl2-threads": "2.50.0"
+    "@rive-app/webgl2-threads": "2.51.0"
   }
 }

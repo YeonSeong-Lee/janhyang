@@ -12,6 +12,8 @@
   "instructions": "Ziehe über eine freie Wasserfläche, um eine Saite zu zeichnen. Ziehe sie seitlich und lass los. Lange Saiten klingen tief, kurze hoch. Die Länge bestimmt die Tonhöhe ohne automatische Stimmung. Neben deiner Hand erscheinen die Frequenz und der nächstliegende Ton.",
   "tapMode": "Antippen",
   "tapHint": "Ist es an, klingt eine Saite, sobald du sie berührst. Ein Strich über freies Wasser macht weiterhin eine neue Saite.",
+  "raindrops": "Wassertropfen",
+  "rainHint": "Zeichne eine schräge Saite, damit das Wasser auf die nächste tropft.",
   "harmonyTitle": "Akkordhilfe",
   "reference": "Referenzakkord",
   "calm": "Ruhig",
