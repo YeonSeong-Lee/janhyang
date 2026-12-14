@@ -167,6 +167,9 @@ export class Guide {
     y1: f64 = 0;
     lineStartIn: f64 = FIRST_WAIT;
     idleLines: i32 = 0;
+    /// Seconds of idle water before a drawing hint is shown again. The
+    /// Realm build, with no page text around it, asks sooner.
+    lineWait: f64 = IDLE_WAIT;
 
     path: Path = new Path();
     arrow: Path = new Path();
@@ -605,7 +608,7 @@ export class Guide {
                 if (this.lineStartIn <= 0) {
                     this.showLineInMiddle();
                 }
-            } else if (this.idle >= IDLE_WAIT && this.idleLines < MOST_IDLE_LINES) {
+            } else if (this.idle >= this.lineWait && this.idleLines < MOST_IDLE_LINES) {
                 this.idleLines++;
                 this.showLineInMiddle();
             }

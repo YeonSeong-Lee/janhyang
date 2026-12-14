@@ -108,9 +108,11 @@ export class Main extends Layout {
         this.medium.resize(width, height, scale);
         if (this.standalone) {
             this.performance.rememberTake = true;
+            this.performance.guide.lineWait = 6;
             this.dock.resize(width, height);
             this.performance.starterTop = this.dock.layout.starterTop;
             this.performance.starterBottom = this.dock.layout.starterBottom;
+            this.performance.rainBottom = this.dock.layout.top - 40;
         }
     }
 
@@ -240,6 +242,9 @@ export class Main extends Layout {
             }
         }
         if (this.performance.move(event.id, event.position.x, event.position.y)) event.hit();
+        // A finger has no hover: once it lifts, or the mouse leaves, the
+        // string under it is no longer lit.
+        if (this.standalone && event.type == "pointerExit") this.performance.unhover();
         this.publish();
     }
 

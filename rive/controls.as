@@ -56,8 +56,10 @@ export class Controls {
 
     // Two opposite slopes feed a level string. The first drop demonstrates
     // the whole route; the outer lanes leave room to draw.
-    seedRain(strings: Strings, width: f64, height: f64, harmony: i32): void {
+    seedRain(strings: Strings, width: f64, height: f64, harmony: i32, bottom: f64 = -1): void {
         let span = Math.min(width * 0.52, height * 0.42);
+        // The lowest string sits 1.72 spans down; keep it above the dock.
+        if (bottom > 0) span = Math.min(span, bottom / 1.72);
         let x = width / 2;
         // Fall height sets the length of the first rebound as well as its height.
         let y = span * 0.64;

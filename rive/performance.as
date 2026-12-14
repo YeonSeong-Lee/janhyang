@@ -84,6 +84,7 @@ export class Performance {
     // own title and dock over the water. Below zero, seed's own band.
     starterTop: f64 = -1;
     starterBottom: f64 = -1;
+    rainBottom: f64 = -1;
 
     get selected(): StringLine? { return this.controls.current(this.strings); }
     get count(): i32 { return this.controls.kept(this.strings).length; }
@@ -390,7 +391,7 @@ export class Performance {
             this.showSelection = false;
             let firstX = 0.5;
             if (this.count == 0) {
-                this.controls.seedRain(this.strings, this.width, this.height, harmony);
+                this.controls.seedRain(this.strings, this.width, this.height, harmony, this.rainBottom);
                 this.strings.released = RELEASED_STRING;
                 this.guide.released(this.strings);
             } else {

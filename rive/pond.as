@@ -246,7 +246,7 @@ export class Pond {
             p.reset();
             p.moveTo(point(px, py));
             p.lineTo(point(px + 0.01, py));
-            this.paint.thickness = i == playing ? 5 : 3;
+            this.paint.thickness = i == playing ? 7 : 4.5;
             this.paint.color = i == playing ? skin.ink(1) : withAlpha(Color.rgb(255, 183, 108), count > 1 ? 235 : 105);
             renderer.drawPath(p, this.paint);
         }
