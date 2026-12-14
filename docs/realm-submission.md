@@ -17,11 +17,11 @@
 
 > Draw a line across the pond. Pull the middle sideways and let go. A long line sings low, a short one sings high, and the reflection of the moon breaks apart.
 >
-> Tap the same string twice and watch the vermilion koi flick its tail from side to side. Pluck harder and it surges forward. When another string rings in reply, the blue koi turns toward the echo.
+> Pluck the same string twice and watch the vermilion koi flick its tail from side to side. Pull harder and it surges forward. When another string rings in reply, the blue koi turns toward the echo.
 >
-> **Try playing the same rhythm in two keys.** Tap the three lines in the dock to lay down a chord. Turn on the fingertip button and tap the top, middle and bottom strings in any rhythm. The little dots around Play are your notes. Press Play, switch chords, then press Play again. The pond remembers up to twelve notes. Your next live note after playback starts a new take.
+> **Try playing the same rhythm in two keys.** Tap the three lines in the dock to lay down a chord. Turn on the middle button (a dot in a ring) and tap the top, middle and bottom strings in any rhythm. Once you have played two notes, the little dots around Play are your take. Press Play, switch chords, then press Play again. The pond remembers up to twelve notes. Your next live note after playback starts a new take.
 >
-> Or start on empty water and press the rain button on the right. Draw a string underneath a falling drop to change what it plays.
+> Or start on empty water and press the rightmost button to start the rain. Draw a string underneath a falling drop to change what it plays.
 >
 > The string sounds are synthesized in real time. AnimaScript drives the instrument and the fish, and a WGSL wave simulation bends the moonlight. The whole pond runs in one Rive file.
 >
@@ -110,7 +110,7 @@ Editor 작업 전후 화면이나 `git diff`가 있으면 Contra 글에 이미�
 | 경험의 깊이 | 10 | 첫 화면에서 할 일이 보이는지(제목, 안내, 도크). 화음 줄과 데모 연주가 Realm 빌드에서 동작하는지 |
 | Human touch | 10 | 3절 메모의 `[직접 작성]`을 모두 채웠는지. Editor에서 편집한 사본의 변경이 최종 게시본에도 들어갔는지 |
 | 인터랙티브 모션 디자인 | 5 | 버튼 상태 전환과 제목 등장이 영상에 잡혔는지. 파문이 손을 뗀 자리에서 시작하는지 |
-| 완성도 | 5 | 1280×720과 390×844에서 도크가 겹치지 않는지. 실제 브라우저에서 소리가 나는지. 워터마크가 없는지 |
+| 완성도 | 5 | 1280×720, 390×844, 844×390에서 도크가 겹치지 않는지. 실제 브라우저에서 소리가 나는지. 워터마크가 없는지 |
 
 ### 마지막 확인
 
