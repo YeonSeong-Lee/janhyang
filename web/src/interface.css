@@ -10,7 +10,11 @@
   --control: #30363e;
   --edge: max(0.75rem, env(safe-area-inset-left), env(safe-area-inset-right));
   --bottom: max(1.25rem, env(safe-area-inset-bottom));
+  /* How far the top of #rain-mode, the highest control, sits above the bottom edge. */
+  --controls-reach: calc(var(--bottom) + 2 * max(44px, 2.75rem) + .625rem);
 }
+/* A received letter stacks #listen under the rain toggle (see #rain-mode). */
+main:has(#listen:not([hidden])) { --controls-reach: calc(var(--bottom) + 3 * max(44px, 2.75rem) + 1.5rem); }
 
 * { box-sizing: border-box; }
 body { margin: 0; }
@@ -41,12 +45,19 @@ main { position: relative; min-height: 100dvh; isolation: isolate; }
 }
 .water-ripples {
   position: absolute;
-  width: min(clamp(40rem, 104vw, 100rem), 168dvh);
+  /* The centre's share of the height: the golden line 1/φ (61.8%) down the screen. */
+  --centre: .618;
+  /* --fit shrinks the ripples so their lower edge stays 12px above the controls:
+     h/2 ≤ (1 − centre)·100dvh − reach − 12px, and w = 4.65h. */
+  --fit: max(0px, calc(9.3 * ((1 - var(--centre)) * 100dvh - var(--controls-reach) - 12px)));
+  width: min(clamp(40rem, 104vw, 100rem), 168dvh, var(--fit));
   aspect-ratio: 4.65;
-  top: 56%;
+  top: calc(var(--centre) * 100%);
   left: 50%;
   transform: translate(-50%, -50%);
 }
+/* The letter's extra row leaves little room under the golden line, so the ripples rise a little. */
+main:has(#listen:not([hidden])) .water-ripples { --centre: .56; }
 .water-ripples > span {
   position: absolute;
   inset: 0;
@@ -390,8 +401,17 @@ main:has(.controls details[open]) #rain-mode { visibility: hidden; }
   #playback, .controls summary, #tap-mode[data-compact] { width: 44px; height: 44px; }
   .water-title { top: 18%; }
 }
+/* On wide screens the title block centres on the golden line 1/φ³ (23.6%) down the screen.
+   Below 32rem a long title could rise past the top edge, so it keeps the 12% top. */
+@media (aspect-ratio > 5/4) and (height > 32rem) {
+  .water-title { top: 23.6%; translate: 0 -50%; }
+}
 @media (max-height: 28rem) {
   :root { --bottom: max(.5rem, env(safe-area-inset-bottom)); }
+  /* Too short for the golden line: the ripples sit just below the middle, between the title and the controls. */
+  .water-ripples { --centre: .53; width: min(clamp(40rem, 104vw, 100rem), 120dvh, var(--fit)); }
+  /* With a letter's extra row there is no band left for them. */
+  main:has(#listen:not([hidden])) .water-ripples { visibility: hidden; }
   .water-title { top: max(.75rem, env(safe-area-inset-top)); }
   .water-title h1 { font-size: 2.75rem; }
   .water-title p { margin-top: .375rem; font-size: .875rem; }
