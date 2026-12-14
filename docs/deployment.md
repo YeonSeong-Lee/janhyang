@@ -64,6 +64,8 @@ rtk proxy cp rive/build/janhyang.riv web/public/janhyang.riv
 
 소스와 `.riv` 파일을 커밋한 뒤 `main`에 푸시하면 배포됩니다.
 
+웹과 토스는 같은 서명 파일을 씁니다. 웹 플레이어만 `pondEnabled`를 1로 설정해 두 잉어와 달빛을 켭니다. 서명 전에 웹의 연못 장면을 확인하려면 `rtk proxy rive rive --data=pondEnabled=1 --viewport=390x844 --advance=100 --screenshot=/tmp/web-pond.png`를 실행하세요. 웹 제목과 조작부는 HTML이므로 이 캡처에는 나오지 않습니다.
+
 Rive 프로젝트는 Rive 계정의 Personal Files에 있는 `janhyang` 파일과 연결되어 있습니다(`rive/rive.yaml`의 `push:`).
 편집기에서도 열어 보려면 `rtk proxy rive push rive --name="<변경 요약>"`으로 새 리비전을 올립니다.
 푸시는 `scene.rml`의 객체에 ID를 붙일 수 있으니 그 변경도 함께 커밋하세요. 배포되는 파일은 여전히 `--publish=local`로 서명한 `.riv`입니다.

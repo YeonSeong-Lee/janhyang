@@ -22,6 +22,42 @@ function tap(p: Performance, degree: i32): void {
 
 export class PondTests extends Tests {
     override run(): void {
+        test("the web pond starts after layout without enabling Realm controls or recording", (expect) => {
+            let main = new Main();
+            main.standalone = false;
+            main.resize(390, 844, 2);
+            main.advance(0.1);
+            expect.that(main.pond == null).is(true);
+            main.pondEnabled = 1;
+            main.advance(0.05);
+            let pond = main.pond!;
+            expect.that(pond.time).greaterThan(0);
+            let time = pond.time;
+            main.resize(844, 390, 2);
+            main.advance(0.05);
+            expect.that(pond.time).greaterThan(time);
+            expect.that(main.performance.rememberTake).is(false);
+            main.pondEnabled = 0;
+            main.advance(0.05);
+            expect.that(main.pond == null).is(true);
+        });
+
+        test("the pond can start before layout and Realm keeps it without a web host", (expect) => {
+            let main = new Main();
+            main.standalone = false;
+            main.pondEnabled = 1;
+            main.advance(0);
+            main.resize(1280, 720, 1);
+            main.advance(0.05);
+            expect.that(main.pond!.time).greaterThan(0);
+            let realm = new Main();
+            realm.standalone = true;
+            realm.resize(1280, 720, 1);
+            realm.advance(0.05);
+            expect.that(realm.pond!.time).greaterThan(0);
+            expect.that(realm.performance.rememberTake).is(true);
+        });
+
         test("a beat travels from shoulder to tail and a repeated note reverses the stroke", (expect) => {
             let stroke = new Stroke();
             stroke.hit(1);

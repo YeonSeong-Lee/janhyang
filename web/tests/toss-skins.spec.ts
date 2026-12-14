@@ -108,6 +108,7 @@ async function open(page: Page, options: { ads: boolean; kept: string | null; ho
 test("only an ad watched to the end gives a skin; closing early or a failed ad gives nothing", async ({ page }) => {
   const log = soundLog(page);
   await open(page, { ads: true, kept: null });
+  await expect(page.locator("#stage")).not.toHaveAttribute("data-pond", "");
   const picker = page.getByRole("group", { name: "수면 색" });
   await expect(picker).toBeVisible();
   await expect(picker.getByRole("button", { name: "밤", exact: true })).toHaveAttribute("aria-pressed", "true");

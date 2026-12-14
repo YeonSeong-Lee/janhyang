@@ -41,7 +41,7 @@ const DROP_STEPS: i32 = 8;
 const STRING_BYTES: i32 = 32 + 8 * SAMPLES;
 const SIM_BYTES: u32 = <u32>(HEADER_BYTES + STRING_BYTES * MAX_STRINGS);
 // show.wgsl's Show: the canvas, the bias, the debug and feature flags and
-// the Realm clock and two spare floats, then the skin's palette.
+// the pond clock and two spare floats, then the skin's palette.
 const SHOW_HEADER_BYTES: i32 = 32;
 const SHOW_BYTES: u32 = <u32>(SHOW_HEADER_BYTES + PALETTE_BYTES);
 

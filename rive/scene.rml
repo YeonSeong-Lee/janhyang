@@ -36,6 +36,9 @@
             <ScriptInputTrigger name="toggleRain" id="0:170">
                 <DataBindContext sourcePathIds="0:40-0:160" propertyKey="870" id="0:171"/>
             </ScriptInputTrigger>
+            <ScriptInputNumber name="pondEnabled" propertyValue="0" id="0:178">
+                <DataBindContext sourcePathIds="0:40-0:176" propertyKey="243" id="0:179"/>
+            </ScriptInputNumber>
             <ScriptInputArtboard artboardId="0:500" name="title" id="0:600"/>
             <ScriptInputArtboard artboardId="0:530" name="dockButton" id="0:601"/>
         </ScriptedLayout>
@@ -80,6 +83,7 @@
     <ViewModelPropertyNumber name="rainFrequency" id="0:164"/>
     <ViewModelPropertyNumber name="rainGain" id="0:172"/>
     <ViewModelPropertyNumber name="rainImpacts" id="0:173"/>
+    <ViewModelPropertyNumber name="pondEnabled" id="0:176"/>
     <ViewModelInstance name="Default" id="0:41" exports="true">
         <ViewModelInstanceNumber viewModelPropertyId="0:42" propertyValue="0.5" id="0:119"/>
         <ViewModelInstanceNumber viewModelPropertyId="0:43" propertyValue="0.5" id="0:120"/>
@@ -115,6 +119,7 @@
         <ViewModelInstanceNumber viewModelPropertyId="0:164" propertyValue="0" id="0:169"/>
         <ViewModelInstanceNumber viewModelPropertyId="0:172" propertyValue="0" id="0:174"/>
         <ViewModelInstanceNumber viewModelPropertyId="0:173" propertyValue="0" id="0:175"/>
+        <ViewModelInstanceNumber viewModelPropertyId="0:176" propertyValue="0" id="0:177"/>
     </ViewModelInstance>
 </ViewModel>
 <!--

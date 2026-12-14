@@ -11,6 +11,7 @@
 | `rive/rain.as` | 방울의 낙하·반동·구름 | 진동하는 현과 방울이 처음 만나는 위치를 구한다. 충돌 속도에 따라 반동과 음량이 정해진다. 웹 대체 오디오는 `rainImpacts`가 바뀔 때마다 `rainFrequency`와 `rainGain`으로 한 음을 낸다. |
 | `rive/skin.as` | 수면 색의 팔레트 | view model의 `skin` 번호로 수면 바탕·빛·물결 잉크 색을 정한다. `show.wgsl`의 uniform과 현·가이드가 쓰는 잉크 색이 같은 팔레트를 읽는다. 현을 그은 사람의 색은 바꾸지 않는다. |
 | `rive/main.as` | Rive 호스트, view model, 오디오, GPU 수면 | 외부 취소를 먼저 적용하고 연주 명령을 전달한다. 반환된 음을 보내고 상태를 view model에 반영한다. |
+| `rive/pond.as`, `rive/brocade.as`, `rive/show.wgsl` | 잉어와 달빛 | 웹은 `pondEnabled`를 켜고 Realm은 기본으로 연못을 그린다. 직접음·물방울과 메아리에 각각 반응하는 두 잉어를 수면과 현 사이에 그린다. 달빛은 수면의 기울기에 따라 굴절된다. |
 | `rive/dock.as` | Realm 빌드의 캔버스 안 제목과 아이콘 도크 | `STANDALONE_UI` 빌드 상수가 켜졌을 때만 쓰인다. `DockLayout`은 화면 크기에서 버튼 위치와 판정을 계산하고(호스트 불필요), `Dock`은 손가락 id마다 버튼과 악기 중 주인을 정해 버튼에서 시작한 제스처가 현에 닿지 않게 한다. 버튼 모양과 상태 전환은 `scene.rml`의 `Title`·`DockButton` 아트보드에 있어 Editor에서 고칠 수 있다. |
 | `web/src/pointer-session.ts` | 네이티브 포인터 소유권과 안내 수명 | 입력 취소는 플레이어에 전달한다. Rive의 관측 상태는 그림에만 사용하며 소유자를 변경하지 않는다. |
 | `web/src/drag-guide.ts` | 손 옆의 음높이·참고 길이 표시 | 포인터 위치와 관측 상태를 받아 그린다. 이벤트 리스너나 별도 입력 소유자를 두지 않는다. |

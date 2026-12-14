@@ -46,6 +46,7 @@ export class Main extends Layout {
     @input debug: f64 = 0;
     @input lengthFraction: f64 = 0.5;
     @input pluckStrength: f64 = 0.5;
+    @input pondEnabled: f64 = 0;
     // The standalone build's title and dock button. Other builds leave them
     // unused.
     @input title: Artboard? = null;
@@ -113,8 +114,18 @@ export class Main extends Layout {
         }
     }
 
+    // The web host can enable the pond after the first layout, without
+    // switching the instrument to the Realm dock or recording a take.
+    private setPond(enabled: bool): void {
+        if (enabled == (this.pond != null)) return;
+        let pond = enabled ? new Pond() : null;
+        if (pond != null) pond.resize(this.medium.width, this.medium.height);
+        this.pond = pond;
+    }
+
     override advance(seconds: f64): bool {
         this.syncControls();
+        this.setPond(this.standalone || this.pondEnabled > 0);
         let pond = this.pond;
         if (pond != null) pond.advance(seconds);
         let note = this.performance.advance(seconds);

@@ -129,6 +129,10 @@ export async function createPlayer(
   // Tapping arrived later still, and skins after it.
   const tapMode = model?.number("tapMode");
   const skin = model?.number("skin");
+  // The same file also runs inside Toss. Older cached exports have no pond.
+  const pond = import.meta.env.MODE === "toss" ? null : model?.number("pondEnabled");
+  if (pond) pond.value = 1;
+  canvas.toggleAttribute("data-pond", !!pond);
   const stateProperties = [count, selected, frequency, notesPlayed, demoPlaying];
   let previousState: InstrumentState | undefined;
   const emitState = () => {
