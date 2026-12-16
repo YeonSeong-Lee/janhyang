@@ -1,12 +1,13 @@
 """Render the Realm instrument and its own sound at 60 fps. No web publish."""
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+import json
 import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "rive/build"
-RIVE = ["rive", "rive", "--define=STANDALONE_UI", "--viewport=1280x720", "--release"]
+RIVE = ["rive", "rive", "--define=STANDALONE_UI", "--release"]
 FFMPEG = ["ffmpeg", "-loglevel", "error", "-y"]
 
 
@@ -28,11 +29,11 @@ def pause(n):
 
 
 def draw():
-    yield from pause(46)
-    yield from drag(248, 220, 720, -20, 40)
+    yield from pause(24)
+    yield from drag(248, 220, 720, -20, 34)
     yield from pause(10)
     yield from drag(608, 210, 0, 78, 24)
-    yield from pause(64)
+    yield from pause(92)
     yield from drag(400, 428, 480, 0, 34)
     yield from pause(14)
     yield from drag(700, 428, 0, -61, 21)
@@ -42,7 +43,8 @@ def draw():
     yield from tap(510, 213)
     yield from pause(26)
     yield from tap(640, 428)
-    yield from pause(65)
+    # Leave the two hand-drawn strings to the koi for seven more seconds.
+    yield from pause(485)
 
 
 def refrain():
@@ -61,7 +63,10 @@ def refrain():
     yield from tap(572)
     yield from pause(32)
     yield from tap(504)
-    yield from pause(249)
+    # Change the last three notes to F major without stopping the take.
+    yield from pause(73)
+    yield from tap(572)
+    yield from pause(171)
 
 
 def rain():
@@ -80,7 +85,25 @@ def rain():
     yield from pause(90)
 
 
+def koi():
+    # A square close-up. Play once on lift, then hear the same rhythm
+    # change harmony partway through playback.
+    yield from pause(18)
+    yield from tap(292)
+    yield from pause(22)
+    for x, y, duration in [(228, 312, 36), (445, 504, 27), (285, 120, 45),
+                           (460, 312, 27), (285, 504, 27), (365, 120, 48)]:
+        yield from tap(x, y)
+        yield from pause(duration - 5)
+    yield from tap(224)
+    yield from pause(77)
+    yield from tap(292)
+    yield from pause(569)
+
+
 def render(folder, scene):
+    width = 720 if scene == koi else 1280
+    rive = [*RIVE, f"--viewport={width}x720"]
     folder.mkdir()
     events = list(scene())
     commands = []
@@ -103,9 +126,18 @@ def render(folder, scene):
     script = folder / "commands.txt"
     script.write_text("\n".join(commands + ["quit", ""]))
     wav = folder / "sound.wav"
-    subprocess.run([*RIVE, *args, f"--render-audio={wav}"], check=True)
+    state = folder / "performance.json"
+    subprocess.run([*rive, "--define=AUDIO_ONLY", *args, f"--render-audio={wav}", f"--data-dump={state}"], check=True)
+    # A missed tap on a vibrating string can look convincing on video.
+    # Check six live notes plus every replay before encoding either cut.
+    if scene in (draw, refrain, koi):
+        props = json.loads(state.read_text())["viewModel"]["properties"]
+        notes = next(p["value"] for p in props if p["name"] == "notesPlayed")
+        expected = {draw: 4, refrain: 18, koi: 12}[scene]
+        if notes != expected:
+            raise RuntimeError(f"{scene.__name__}: expected {expected} notes, got {notes}")
     with (folder / "capture.log").open("w") as log:
-        subprocess.run([*RIVE, f"--commands={script}"], stdout=log, stderr=log, check=True)
+        subprocess.run([*rive, f"--commands={script}"], stdout=log, stderr=log, check=True)
     if len(list(folder.glob("*.png"))) != len(events) or "err " in (folder / "capture.log").read_text():
         raise RuntimeError(f"Capture failed for {scene.__name__}")
     clip = folder / "clip.mov"
@@ -115,6 +147,13 @@ def render(folder, scene):
                     "-af", f"afade=t=out:st={end}:d=0.28", "-c:v", "libx264", "-crf", "16",
                     "-c:a", "pcm_s24le", clip], check=True)
     return clip
+
+
+def square(folder):
+    clip = render(folder / "koi", koi)
+    subprocess.run([*FFMPEG, "-i", clip, "-c:v", "copy", "-af", "volume=10dB",
+                    "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
+                    OUT / "Koi-rhythm.mp4"], check=True)
 
 
 def finish(movie):
@@ -127,7 +166,11 @@ def finish(movie):
                     "-metadata:s:s:1", "language=kor", "-disposition:s:0", "0", "-disposition:s:1", "0",
                     "-metadata", "title=Ripplestring (물결현)", "-movflags", "+faststart",
                     OUT / "Ripplestring.mp4"], check=True)
-    subprocess.run([*RIVE, "--advance=64", "--pointer=click@504,648", "--advance=6",
+    # Two opposing plucks, caught with the title and first echo still visible.
+    subprocess.run([*RIVE, "--viewport=1280x720", "--advance=80", "--pointer=down@320,310", "--pointer=up@905,268",
+                    "--pointer=down@450,408", "--pointer=up@800,430",
+                    "--pointer=down@625,419", "--pointer=up@625,470", "--advance=3",
+                    "--pointer=down@615,289", "--pointer=up@615,195", "--advance=6",
                     f"--screenshot={OUT / 'Ripplestring-cover.png'}"], check=True)
 
 
@@ -137,7 +180,9 @@ if __name__ == "__main__":
         folder = Path(tmp)
         with ThreadPoolExecutor(max_workers=3) as pool:
             jobs = [pool.submit(render, folder / scene.__name__, scene) for scene in (draw, refrain, rain)]
+            teaser = pool.submit(square, folder)
             clips = [job.result() for job in jobs]
+            teaser.result()
         playlist = folder / "clips.txt"
         playlist.write_text("".join(f"file '{path}'\n" for path in clips))
         subprocess.run([*FFMPEG, "-f", "concat", "-safe", "0", "-i", playlist, "-c:v", "copy",

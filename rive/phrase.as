@@ -53,6 +53,15 @@ export class Phrase {
         this.begin();
     }
 
+    // Only the starter voices move. Keep the timing, dynamics and any
+    // hand-drawn notes in their original slots, even across rapid changes.
+    retune(previous: Array<StringLine>, next: Array<StringLine>): void {
+        for (let i = this.step; i < this.notes.length; i++) {
+            let degree = previous.indexOf(this.notes[i]);
+            if (degree >= 0) this.notes[i] = next[degree];
+        }
+    }
+
     stop(): void {
         this.playing = false;
         this.lines = [];

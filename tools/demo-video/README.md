@@ -1,6 +1,8 @@
 # 데모 영상 초안 만들기
 
-현재 Realm 단독판은 저장소 루트에서 `rtk proxy python3 tools/demo-video/realm.py`로 렌더합니다. Rive CLI와 FFmpeg가 필요합니다. 60fps 영상과 같은 입력으로 합성한 소리를 `rive/build/Ripplestring.mp4`에 저장합니다. 기존에 같은 이름이 있으면 덮어씁니다.
+현재 Realm 단독판은 저장소 루트에서 `rtk proxy python3 tools/demo-video/realm.py`로 렌더합니다. Rive CLI와 FFmpeg가 필요합니다. 60fps 영상과 같은 입력으로 합성한 소리를 `rive/build/Ripplestring.mp4`에 저장합니다. 추가로 `rive/build/Koi-rhythm.mp4`에 720×720 짧은 영상을 만들어요. 기본 모드에서 여섯 음을 두드리고 재생 중 화음을 바꾼 뒤 잉어가 현을 건드리는 장면입니다. 기존에 같은 이름이 있으면 덮어씁니다.
+
+오디오만 추출할 때는 `--define=AUDIO_ONLY`로 매 프레임 현의 진동을 계산합니다. 일반 빌드는 그리기 단계에서 같은 계산을 하므로 이 옵션을 빼세요.
 
 시연에 쓰는 음은 악기 자체에서 합성합니다. 영상에서만 10dB 올리고, 세 장면이 끝날 때 각각 0.28초간 화면과 소리를 함께 줄입니다. 장면 간 배경음악은 없습니다. 영어와 한국어 자막은 플레이어에서 선택할 수 있습니다. 자막 트랙을 지원하지 않는 서비스에는 같은 폴더의 SRT 파일을 별도로 올리세요. 표지는 `rive/build/Ripplestring-cover.png`에 저장합니다.
 

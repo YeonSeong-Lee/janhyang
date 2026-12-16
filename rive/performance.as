@@ -38,6 +38,18 @@ export class Performance {
     echoes: Array<Struck> = [];
     private pointerId: f64 = -1;
     private pointerDown: bool = false;
+    // A quick touch in Realm's pull mode plays on lift. Once the finger
+    // travels, returning to the string can still damp it silently.
+    private quickPluck: bool = false;
+    private quickUntil: f64 = -1;
+    private downX: f64 = 0;
+    private downY: f64 = 0;
+
+    private quickTouch(x: f64, y: f64): bool {
+        let dx = x - this.downX;
+        let dy = y - this.downY;
+        return this.clock <= this.quickUntil && dx * dx + dy * dy <= 36;
+    }
     private width: f64 = 0;
     private height: f64 = 0;
     private showSelection: bool = false;
@@ -58,6 +70,13 @@ export class Performance {
     revision: i32 = 0;
     // Scene seconds, for the gaps between notes played by hand.
     private clock: f64 = 0;
+    // A short rest after the last gesture, replay or rain belongs to the
+    // player. Koi notes never reset this clock or enter either recording.
+    private quiet: f64 = 0;
+    get koiTurn(): bool {
+        return this.quiet >= 1.8 && !this.pointerDown && !this.phrase.playing && !this.rain.playing;
+    }
+
     private lastPlayed: f64 = -1;
     private played: Array<Played> = [];
     // Realm keeps a short take separate from the immutable letter history.
@@ -108,7 +127,7 @@ export class Performance {
     setTapMode(on: bool): void {
         if (on == this.tapping) return;
         this.tapping = on;
-        this.strings.restReach = on;
+        this.strings.restReach = on || this.quickPluck;
         if (on && this.strings.held != null) {
             this.strings.cancel();
             this.strings.unhover();
@@ -127,6 +146,10 @@ export class Performance {
     // The web host keeps fixed page coordinates. Only a standalone
     // instrument refits its strings to the new viewport on rotation.
     resizeRealm(width: f64, height: f64): void {
+        // A quick second beat lands where the string was at rest, even
+        // while an echo has displaced it beyond the usual grab radius.
+        this.quickPluck = true;
+        this.strings.restReach = true;
         if (width <= 0 || height <= 0) return;
         if (this.width > 0 && this.height > 0 && (this.width != width || this.height != height)) {
             if (this.pointerDown) this.cancel();
@@ -163,6 +186,8 @@ export class Performance {
             this.rain.advance(seconds, this.width, this.height, this.strings);
             if (this.rain.hit || this.rain.streak != streak) this.revision++;
         } else this.guide.advance(seconds, this.strings);
+        if (this.pointerDown || this.phrase.playing || this.rain.playing) this.quiet = 0;
+        else this.quiet += Math.min(0.12, Math.max(0, seconds));
         let wasPlaying = this.phrase.playing;
         let line = this.phrase.advance(seconds);
         if (wasPlaying && !this.phrase.playing) this.guide.left();
@@ -177,6 +202,7 @@ export class Performance {
     }
 
     press(id: f64, x: f64, y: f64): bool {
+        this.quiet = 0;
         this.tapNote = null;
         if (this.tapping && this.tap(x, y)) {
             if (!this.pointerDown) {
@@ -192,6 +218,9 @@ export class Performance {
         this.pointerDown = true;
         this.pointerId = id;
         this.strings.press(x, y);
+        this.downX = x;
+        this.downY = y;
+        this.quickUntil = this.quickPluck && this.strings.held != null ? this.clock + 0.22 : -1;
         if (this.strings.held != null) this.controls.selected = this.strings.held;
         this.guide.pressed(this.strings);
         this.cursor = this.strings.held != null ? "grabbing" : "crosshair";
@@ -203,6 +232,7 @@ export class Performance {
         if (this.pointerDown && id != this.pointerId) return false;
         if (this.handEmpty) return true;
         if (this.pointerDown) {
+            if (!this.quickTouch(x, y)) this.quickUntil = -1;
             this.strings.drag(x, y);
             return true;
         }
@@ -240,6 +270,7 @@ export class Performance {
         result.note = null;
         result.tapped = false;
         if (!this.pointerDown || id != this.pointerId) return result;
+        this.quiet = 0;
         this.pointerDown = false;
         this.pointerId = -1;
         if (this.handEmpty) {
@@ -251,7 +282,7 @@ export class Performance {
         }
         result.accepted = true;
         let held = this.strings.held;
-        result.note = this.record(this.strings.release(x, y));
+        result.note = this.record(this.strings.release(x, y, this.quickTouch(x, y) ? 0.32 : 0));
         this.keep(held, result.note);
         this.send(held, result.note);
         this.strings.unhover();
@@ -269,8 +300,9 @@ export class Performance {
         return result;
     }
 
-    cancel(): void {
-        this.phrase.stop();
+    cancel(keepPhrase: bool = false): void {
+        if (!keepPhrase) this.phrase.stop();
+        this.quiet = 0;
         this.pointerDown = false;
         this.pointerId = -1;
         this.handEmpty = false;
@@ -296,8 +328,8 @@ export class Performance {
         this.cursor = "crosshair";
     }
 
-    private beginControl(): void {
-        this.cancel();
+    private beginControl(keepPhrase: bool = false): void {
+        this.cancel(keepPhrase);
         this.guide.controlStarted(this.strings);
         this.showSelection = true;
     }
@@ -322,7 +354,8 @@ export class Performance {
     /// round again. Strings drawn by hand stay. Returns the chord laid.
     /// Unlike harmonyStrings, it lays strings even when some are there.
     cycleStarters(): i32 {
-        this.beginControl();
+        // A live chord change keeps the transport, including a partial beat.
+        this.beginControl(true);
         for (let i = 0; i < this.starters.length; i++) {
             let line = this.starters[i];
             if (this.strings.keeps(line)) line.leaving = true;
@@ -339,6 +372,10 @@ export class Performance {
             let note = this.take[i];
             let degree = previous.indexOf(note.line);
             if (degree >= 0) note.line = this.starters[degree];
+        }
+        if (this.phrase.playing) {
+            this.phrase.retune(previous, this.starters);
+            this.guide.controlStarted(this.strings);
         }
         this.trimTake();
         this.revision++;
@@ -383,6 +420,7 @@ export class Performance {
     }
 
     toggleRain(harmony: i32): bool {
+        this.quiet = 0;
         if (this.rain.playing) {
             this.rain.stop();
         } else {

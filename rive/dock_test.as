@@ -39,6 +39,13 @@ export class DockTests extends Tests {
             expect.that(layout.buttonX(BUTTON_RAIN) + BUTTON_SIZE).lessThanOrEqual(312);
         });
 
+        test("short landscape leaves independent touch targets for all three voices", (expect) => {
+            let layout = new DockLayout();
+            layout.resize(568, 320);
+            expect.that(layout.starterBottom - layout.starterTop).greaterThanOrEqual(96);
+            expect.that(layout.starterBottom).lessThan(layout.top - 24);
+        });
+
         test("a point hits the button under it, and the gaps and water hit none", (expect) => {
             let layout = new DockLayout();
             layout.resize(1280, 720);

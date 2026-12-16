@@ -1,4 +1,4 @@
-import { Stroke } from "./pond";
+import { Pond, Stroke } from "./pond";
 import { Tests } from "rive/test";
 import { Performance } from "./performance";
 import { Main } from "./main";
@@ -22,6 +22,94 @@ function tap(p: Performance, degree: i32): void {
 
 export class PondTests extends Tests {
     override run(): void {
+        test("both koi play moving strings from contact without changing the take or letter", (expect) => {
+            let main = new Main();
+            main.standalone = true;
+            main.resize(1280, 720, 1);
+            main.pressButton(BUTTON_SEED);
+            let p = main.performance;
+            p.setTapMode(true);
+            tap(p, 0);
+            tap(p, 1);
+            let letter = p.letter();
+            let selected = p.selected;
+            let last: StaticArray<f64> = [-10, -10, -10];
+            let previous = -10.0;
+            let lead = 0;
+            let reply = 0;
+            for (let i = 0; i < 1200; i++) {
+                main.advance(1.0 / 60);
+                for (let step = 0; step < 4; step++) p.strings.step();
+                let pond = main.pond!;
+                if (!pond.hit) continue;
+                expect.that(pond.time).greaterThan(1.79);
+                expect.that(pond.time - previous).greaterThan(0.47);
+                previous = pond.time;
+                if (pond.blue) reply++;
+                else lead++;
+                let found = false;
+                for (let n = 0; n < 3; n++) {
+                    let line = p.strings.lines[n];
+                    if (line.frequency != pond.frequency) continue;
+                    found = true;
+                    expect.that(pond.hitX).greaterThan(line.ax);
+                    expect.that(pond.hitX).lessThan(line.bx);
+                    expect.that(line.awake).is(true);
+                    expect.that(pond.time - last[n]).greaterThan(2.39);
+                    last[n] = pond.time;
+                }
+                expect.that(found).is(true);
+                expect.that(pond.gain).greaterThan(0.14);
+                expect.that(pond.gain).lessThan(0.5);
+            }
+            expect.that(lead).greaterThan(0);
+            expect.that(reply).greaterThan(0);
+            expect.that(p.takeSize).is(2);
+            expect.that(p.notesPlayed).is(2);
+            expect.that(p.letter()).is(letter);
+            expect.that(p.selected == selected).is(true);
+        });
+
+        test("a hand, replay and rain each claim the pond until the next rest", (expect) => {
+            let p = scene();
+            for (let i = 0; i < 120; i++) p.advance(1.0 / 60);
+            expect.that(p.koiTurn).is(true);
+            p.press(1, 600, 620);
+            for (let i = 0; i < 150; i++) p.advance(1.0 / 60);
+            expect.that(p.koiTurn).is(false);
+            p.release(1, 600, 620);
+            expect.that(p.koiTurn).is(false);
+            p.playTake();
+            for (let i = 0; i < 300; i++) {
+                p.advance(1.0 / 60);
+                expect.that(p.koiTurn).is(false);
+            }
+            p.toggleRain(0);
+            for (let i = 0; i < 240; i++) p.advance(1.0 / 60);
+            expect.that(p.koiTurn).is(false);
+            p.toggleRain(0);
+            expect.that(p.koiTurn).is(false);
+            for (let i = 0; i < 120; i++) p.advance(1.0 / 60);
+            expect.that(p.koiTurn).is(true);
+            tap(p, 0);
+            expect.that(p.koiTurn).is(false);
+        });
+
+        test("held and fading strings cannot be sounded by either fish", (expect) => {
+            let pond = new Pond();
+            pond.resize(390, 844);
+            let p = new Performance();
+            p.resize(390, 844);
+            let line = p.strings.add(30, 310, 360, 310);
+            line.hold(0.5);
+            p.strings.add(30, 590, 360, 590).leaving = true;
+            for (let i = 0; i < 600; i++) {
+                pond.advance(1.0 / 60, p.strings);
+                expect.that(pond.hit).is(false);
+            }
+            expect.that(line.heldPoint).greaterThan(0);
+        });
+
         test("the web pond starts after layout without enabling Realm controls or recording", (expect) => {
             let main = new Main();
             main.standalone = false;
@@ -117,6 +205,95 @@ export class PondTests extends Tests {
             p.advance(1);
             expect.that(p.takeIndex).is(-1);
             expect.that(p.takeSize).is(2);
+        });
+
+        test("a quick Realm touch rings on lift with no mode change or duplicate note", (expect) => {
+            let main = new Main();
+            main.standalone = true;
+            main.resize(390, 844, 1);
+            let p = main.performance;
+            let line = p.strings.add(45, 300, 345, 300);
+            p.press(1, 195, 300);
+            expect.that(p.tapNote == null).is(true);
+            p.advance(0.1);
+            p.strings.step();
+            p.move(1, 197, 302);
+            let note = p.release(1, 197, 300).note!;
+            expect.that(note.frequency).is(line.frequency);
+            expect.that(note.y).is(300);
+            expect.that(Math.abs(line.swingAt(0.5))).greaterThan(10);
+            expect.that(p.takeSize).is(1);
+            expect.that(p.tapMode).is(false);
+            p.setTapMode(true);
+            p.press(1, 195, 300);
+            expect.that(p.tapNote != null).is(true);
+            expect.that(p.release(1, 195, 300).note == null).is(true);
+            expect.that(p.notesPlayed).is(2);
+        });
+
+        test("a second beat reaches a swinging Realm string at rest after switching modes", (expect) => {
+            let p = new Performance();
+            p.resizeRealm(1280, 720);
+            let line = p.strings.add(200, 300, 800, 300);
+            p.setTapMode(true);
+            p.setTapMode(false);
+            p.press(1, 500, 300);
+            p.release(1, 500, 300);
+            expect.that(Math.abs(line.swingAt(0.5))).greaterThan(24);
+            p.press(1, 500, 300);
+            expect.that(p.release(1, 500, 300).note != null).is(true);
+            expect.that(p.notesPlayed).is(2);
+        });
+
+        test("holding, damping a pull and touching the web string stay silent", (expect) => {
+            let p = new Performance();
+            p.resize(1280, 720);
+            p.strings.add(200, 300, 600, 300);
+            p.press(1, 400, 300);
+            expect.that(p.release(1, 400, 300).note == null).is(true);
+            p.resizeRealm(1280, 720);
+            p.press(1, 400, 300);
+            p.advance(0.3);
+            expect.that(p.release(1, 400, 300).note == null).is(true);
+            p.press(1, 400, 300);
+            p.move(1, 400, 355);
+            expect.that(p.release(1, 400, 300).note == null).is(true);
+            p.press(1, 400, 300);
+            expect.that(p.release(1, 400, 350).note!.strength).greaterThan(0.5);
+        });
+
+        test("mid-beat chord changes preserve tempo, live pitch and replay position", (expect) => {
+            let p = scene();
+            let hand = p.strings.add(200, 620, 749, 620);
+            let pitch = hand.frequency;
+            tap(p, 0);
+            p.advance(0.5);
+            tap(p, 2);
+            p.advance(0.25);
+            p.press(1, 300, 620);
+            p.release(1, 300, 620);
+            p.playTake();
+            expect.that(p.advance(0)!.frequency).is(frequencyOf(chordMidi(0, 0)));
+            p.advance(0.25);
+            p.cycleStarters();
+            p.cycleStarters();
+            expect.that(p.takeIndex).is(0);
+            expect.that(p.advance(0.125) == null).is(true);
+            expect.that(p.advance(0.125)!.frequency).is(frequencyOf(chordMidi(2, 2)));
+            expect.that(p.advance(0.25)!.frequency).is(pitch);
+            expect.that(p.takeIndex).is(2);
+            expect.that(p.takeSize).is(3);
+            expect.that(p.playTake()).is(false);
+        });
+
+        test("the opening example can also change chords in time", (expect) => {
+            let p = scene();
+            p.playTake();
+            p.advance(0.2);
+            p.cycleStarters();
+            expect.that(p.advance(0.27) == null).is(true);
+            expect.that(p.advance(0.02)!.frequency).is(frequencyOf(chordMidi(1, 1)));
+            expect.that(p.takeSize).is(0);
         });
 
         test("simultaneous taps roll apart and replay never records itself", (expect) => {

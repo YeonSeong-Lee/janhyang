@@ -76,6 +76,12 @@ export class DockLayout {
         this.top = height - BOTTOM_SAFE - BUTTON_SIZE;
         // A phone narrower than the title's artboard shrinks it to fit.
         this.titleScale = Math.min(1, width / TITLE_WIDTH);
+        // Leave two full 48-point touch lanes between the three strings
+        // on short landscape screens, even while the title is fading.
+        if (height <= width) {
+            let room = this.top - STARTER_MARGIN * 1.5 - 96 - TITLE_TOP_WIDE;
+            this.titleScale = Math.min(this.titleScale, Math.max(0.5, room / TITLE_HEIGHT));
+        }
         this.titleX = (width - TITLE_WIDTH * this.titleScale) / 2;
         this.titleY = height > width ? TITLE_TOP_TALL : TITLE_TOP_WIDE;
     }

@@ -1,5 +1,7 @@
-// The two fish follow different voices. They only listen: reaching a note
-// never triggers another sound or changes the string simulation.
+// Live notes steer the koi. During rests they can brush the strings
+// themselves, without feeding those notes back into their own steering.
+import { Strings, StringLine } from "./strings";
+import { StringContact } from "./contact";
 import { Brocade } from "./brocade";
 import { Color } from "rive/color";
 import { Mat2D } from "rive/mat2d";
@@ -63,17 +65,26 @@ class Koi {
     private targetY: f64 = 0;
     private energy: f64 = 0;
     private attention: f64 = 0;
-    private answer: bool;
+    answer: bool;
+    private pass: f64 = 0;
+    private aimX: f64 = 0;
+    private aimY: f64 = 0;
+    private voice: i32 = 0;
+    touchX: f64 = 0;
+    touchY: f64 = 0;
+    rest: f64 = 0;
     private art: Brocade;
 
     constructor(answer: bool) {
         this.answer = answer;
+        this.voice = answer ? 2 : 0;
         this.angle = answer ? -2.6 : -0.68;
         this.phase = answer ? 2.4 : 0;
         this.art = new Brocade(answer);
     }
 
     resize(w: f64, h: f64, oldW: f64, oldH: f64): void {
+        this.pass = 0;
         if (oldW > 0 && oldH > 0) {
             this.x *= w / oldW;
             this.y *= h / oldH;
@@ -93,9 +104,33 @@ class Koi {
         this.energy = Math.max(this.energy, 0.44 + 0.56 * strength);
     }
 
-    advance(dt: f64, t: f64, w: f64, h: f64): void {
+    // Swim through a point on a string rather than stopping at it. The
+    // turn is still bounded, so a pass can miss or hit another string.
+    private aim(strings: Strings, size: f64): void {
+        let lines = strings.lines;
+        for (let i = 0; i < lines.length; i++) {
+            let line = lines[this.voice % lines.length];
+            this.voice++;
+            if (line.leaving || line.heldPoint >= 0) continue;
+            let u = 0.5 + 0.22 * Math.sin(<f64>this.voice * 2.4);
+            let x = line.ax + (line.bx - line.ax) * u;
+            let y = line.ay + (line.by - line.ay) * u;
+            let dx = x - this.x;
+            let dy = y - this.y;
+            let distance = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+            this.aimX = x + size * 0.24 * dx / distance;
+            this.aimY = y + size * 0.24 * dy / distance;
+            this.pass = Math.min(6, 1.1 + distance / (size * 0.19));
+            return;
+        }
+    }
+
+    advance(dt: f64, t: f64, w: f64, h: f64, strings: Strings?): void {
         let size = Math.min(w, h);
         this.stroke.advance(dt);
+        this.rest -= dt;
+        this.pass -= dt;
+        if (strings == null) this.pass = 0;
         this.attention -= dt;
         this.energy *= Math.exp(-dt * 1.8);
         let side = this.answer ? -1.0 : 1.0;
@@ -105,6 +140,12 @@ class Koi {
         if (this.attention > 0) {
             tx = this.targetX;
             ty = this.targetY;
+        } else if (strings != null && this.rest <= 0) {
+            if (this.pass <= 0) this.aim(strings, size);
+            if (this.pass > 0) {
+                tx = this.aimX;
+                ty = this.aimY;
+            }
         }
         // Limit yaw so a second note on the
         // opposite bank bends the swim into a turn, never a mirror flip.
@@ -118,24 +159,55 @@ class Koi {
         this.angle += Math.max(-turn, Math.min(turn, delta));
         let speed = (0.045 + Math.min(0.11, distance * 0.35) + 0.34 * this.energy + 0.78 * this.stroke.push)
             * (0.67 + 0.33 * Math.cos(delta));
+        if (this.pass > 0) speed *= this.answer ? 1.22 : 1.65;
         this.phase += dt * (3.1 + speed * 9);
         this.x = Math.max(0, Math.min(w, this.x + Math.cos(this.angle) * speed * size * dt));
         this.y = Math.max(0, Math.min(h, this.y + Math.sin(this.angle) * speed * size * dt));
     }
 
+    private bend(): f64 { return 6.4 * Math.sin(this.phase) + 13 * this.stroke.shoulder; }
+    private tail(bend: f64): f64 {
+        return bend + 16 * Math.sin(this.phase - 1.35) + 24 * this.stroke.tail;
+    }
+
+    private scale(unit: f64, time: f64): f64 {
+        return unit * (this.answer ? 0.88 : 0.98) * (1 - 0.055 * this.depth(time));
+    }
+
+    private depth(time: f64): f64 {
+        return 0.5 + 0.5 * Math.sin(time * 0.68 + (this.answer ? 3.1 : 0.2));
+    }
+
+    // Use the same pose as Brocade: the shoulder of the vermilion koi
+    // and a ray of the blue tail at its widest cross-section.
+    contactPoint(unit: f64, time: f64): void {
+        let scale = this.scale(unit, time);
+        let angle = this.angle + 0.32 * this.stroke.shoulder;
+        let x = this.answer ? -60.0 : 7.0;
+        let y = this.answer ? this.tail(this.bend()) + 10 : 0.0;
+        this.touchX = this.x + scale * (x * Math.cos(angle) - y * Math.sin(angle));
+        this.touchY = this.y + scale * (x * Math.sin(angle) + y * Math.cos(angle));
+    }
+
+    deflect(strength: f64): void {
+        this.pass = 0;
+        this.rest = this.answer ? 1.7 : 1.25;
+        this.stroke.hit(strength);
+    }
+
     draw(renderer: Renderer, unit: f64, time: f64): void {
         // A deeper fish loses a little colour. Keep its motion and the
         // notes it follows independent of the decorative paint layer.
-        let depth = 0.5 + 0.5 * Math.sin(time * 0.68 + (this.answer ? 3.1 : 0.2));
-        let scale = unit * (this.answer ? 0.88 : 0.98) * (1 - 0.055 * depth);
+        let depth = this.depth(time);
+        let scale = this.scale(unit, time);
         let heading = this.angle + 0.32 * this.stroke.shoulder;
         let c = <f32>(Math.cos(heading) * scale);
         let s = <f32>(Math.sin(heading) * scale);
         renderer.save();
         renderer.transform(Mat2D(c, s, -s, c, <f32>this.x, <f32>this.y));
         renderer.modulateOpacity(0.95 - depth * 0.18 * (1 - this.energy));
-        let bend = 6.4 * Math.sin(this.phase) + 13 * this.stroke.shoulder;
-        let tail = bend + 16 * Math.sin(this.phase - 1.35) + 24 * this.stroke.tail;
+        let bend = this.bend();
+        let tail = this.tail(bend);
         let tip = tail + 14 * Math.sin(this.phase - 2.15) + 18 * this.stroke.tip;
         this.art.draw(renderer, bend, tail, tip, this.phase, this.stroke.push);
         renderer.restore();
@@ -149,6 +221,7 @@ class Ring {
     age: f64 = 1;
     strength: f64 = 0;
     answer: bool = false;
+    koi: bool = false;
 }
 
 export class Pond {
@@ -160,6 +233,19 @@ export class Pond {
     private reply: Koi = new Koi(true);
     private rings: Array<Ring> = [];
     private next: i32 = 0;
+    private contact: StringContact = new StringContact();
+    private muted: Array<StringLine> = [];
+    private until: Array<f64> = [];
+    private nextBeat: f64 = 0;
+    // At most one contact is handed to the audio thread per advance.
+    hit: bool = false;
+    blue: bool = false;
+    frequency: f64 = 0;
+    gain: f64 = 0;
+    hitX: f64 = 0;
+    hitY: f64 = 0;
+    private replayReady: bool = false;
+    private revealAge: f64 = 1;
     private paint: Paint = new Paint();
     private path: Path = new Path();
 
@@ -183,7 +269,7 @@ export class Pond {
         this.height = h;
     }
 
-    listen(x: f64, y: f64, strength: f64, answer: bool): void {
+    private ripple(x: f64, y: f64, strength: f64, answer: bool, koi: bool): void {
         let ring = this.rings[this.next];
         this.next = (this.next + 1) % this.rings.length;
         ring.x = x;
@@ -191,6 +277,11 @@ export class Pond {
         ring.age = 0;
         ring.answer = answer;
         ring.strength = strength;
+        ring.koi = koi;
+    }
+
+    listen(x: f64, y: f64, strength: f64, answer: bool): void {
+        this.ripple(x, y, strength, answer, false);
         let fish = answer ? this.reply : this.lead;
         fish.listen(x, y, strength);
         // A single string has no echo. Let the second fish mark the beat
@@ -198,15 +289,55 @@ export class Pond {
         if (!answer) this.reply.stroke.hit(0.16 + 0.18 * strength);
     }
 
-    advance(seconds: f64): void {
+    private swim(fish: Koi, dt: f64, strings: Strings?): void {
+        let test = strings != null && !this.hit && fish.rest <= 0 && this.time >= this.nextBeat;
+        if (test) fish.contactPoint(this.unit, this.time - dt);
+        fish.advance(dt, this.time, this.width, this.height, strings);
+        if (!test || strings == null) return;
+        let x = fish.touchX;
+        let y = fish.touchY;
+        fish.contactPoint(this.unit, this.time);
+        let dx = fish.touchX - x;
+        let dy = fish.touchY - y;
+        let contact = this.contact;
+        contact.radius = this.unit * (fish.answer ? 4 : 9);
+        contact.find(strings, this.muted, null, x, y, dx, dy);
+        let line = contact.line;
+        if (line == null || line.heldPoint >= 0 || contact.along < 0.05 || contact.along > 0.95) return;
+        let closing = -(dx * contact.nx + dy * contact.ny);
+        if (closing <= 0) return;
+        let speed = Math.min(1, closing / (dt * Math.min(this.width, this.height) * 0.30));
+        let at = strings.pointOn(line, contact.along);
+        this.hit = true;
+        this.hitX = at.x;
+        this.hitY = at.y;
+        this.blue = fish.answer;
+        this.frequency = line.frequency;
+        this.gain = fish.answer ? 0.15 + 0.18 * speed : 0.23 + 0.26 * speed;
+        let side = contact.ny * (line.bx - line.ax) - contact.nx * (line.by - line.ay);
+        let bend = 4 * contact.along * (1 - contact.along) * Math.min(32, line.length * 0.12);
+        line.nudge(contact.along, (side > 0 ? -1 : 1) * bend * this.gain);
+        this.ripple(at.x, at.y, this.gain, fish.answer, true);
+        fish.deflect(this.gain);
+        this.nextBeat = this.time + 0.48;
+        this.muted.push(line);
+        this.until.push(this.time + 2.4);
+    }
+
+    advance(seconds: f64, strings: Strings? = null): void {
+        this.hit = false;
         if (this.width <= 0 || this.height <= 0 || seconds <= 0) return;
         for (let i = 0; i < this.rings.length; i++) this.rings[i].age += seconds;
         let remaining = Math.min(seconds, 0.12);
         while (remaining > 0) {
             let dt = Math.min(remaining, 1.0 / 60);
             this.time += dt;
-            this.lead.advance(dt, this.time, this.width, this.height);
-            this.reply.advance(dt, this.time, this.width, this.height);
+            while (this.until.length > 0 && this.until[0] <= this.time) {
+                this.muted.shift();
+                this.until.shift();
+            }
+            this.swim(this.lead, dt, strings);
+            this.swim(this.reply, dt, strings);
             remaining -= dt;
         }
     }
@@ -233,21 +364,49 @@ export class Pond {
         }
     }
 
+    private circle(x: f64, y: f64, radius: f64): void {
+        let p = this.path;
+        let k = radius * 0.552285;
+        p.reset();
+        p.moveTo(point(x + radius, y));
+        p.cubicTo(point(x + radius, y + k), point(x + k, y + radius), point(x, y + radius));
+        p.cubicTo(point(x - k, y + radius), point(x - radius, y + k), point(x - radius, y));
+        p.cubicTo(point(x - radius, y - k), point(x - k, y - radius), point(x, y - radius));
+        p.cubicTo(point(x + k, y - radius), point(x + radius, y - k), point(x + radius, y));
+    }
+
+    // One ripple when Play becomes a recording. No repeating idle pulse.
+    advanceTake(seconds: f64, count: i32): void {
+        let ready = count >= 2;
+        if (ready && !this.replayReady) this.revealAge = 0;
+        else this.revealAge += Math.max(0, seconds);
+        this.replayReady = ready;
+    }
+
     // A pearl per hand-played note on the Play button. A second pearl
     // lights the arc, signalling that the example has become a take.
     drawTake(renderer: Renderer, x: f64, y: f64, count: i32, playing: i32): void {
         this.paint.style = PaintStyle.stroke;
         this.paint.cap = StrokeCap.round;
+        let amber = Color.rgb(255, 183, 108);
+        if (count >= 2 && this.revealAge < 0.85) {
+            let left = 1 - this.revealAge / 0.85;
+            this.circle(x, y, 18 + 8 * (1 - left * left));
+            this.paint.thickness = <f32>(1 + 1.5 * left);
+            this.paint.color = withAlpha(amber, <i32>(240 * left * left));
+            renderer.drawPath(this.path, this.paint);
+        }
         for (let i = 0; i < count; i++) {
-            let angle = -0.15 - <f64>i * 0.23;
-            let px = x + 29 * Math.cos(angle);
-            let py = y + 29 * Math.sin(angle);
+            let angle = -0.41 - <f64>i * 0.211;
+            let radius = i == playing ? 32.0 : 29.0;
+            let px = x + radius * Math.cos(angle);
+            let py = y + radius * Math.sin(angle);
             let p = this.path;
             p.reset();
             p.moveTo(point(px, py));
             p.lineTo(point(px + 0.01, py));
             this.paint.thickness = i == playing ? 7 : 4.5;
-            this.paint.color = i == playing ? skin.ink(1) : withAlpha(Color.rgb(255, 183, 108), count > 1 ? 235 : 105);
+            this.paint.color = i == playing ? skin.ink(1) : withAlpha(amber, count > 1 ? 235 : 105);
             renderer.drawPath(p, this.paint);
         }
     }
@@ -264,16 +423,11 @@ export class Pond {
             if (t >= 1) continue;
             let left = 1 - t;
             let tint = ring.answer ? skin.ink(0.33) : Color.rgb(255, 176, 101);
+            if (ring.koi) tint = ring.answer ? Color.rgb(105, 213, 255) : Color.rgb(255, 131, 72);
             let radius = unit * (3 + (38 + 52 * ring.strength) * (1 - left * left));
             let x = ring.x;
             let y = ring.y;
-            let k = radius * 0.552285;
-            p.reset();
-            p.moveTo(point(x + radius, y));
-            p.cubicTo(point(x + radius, y + k), point(x + k, y + radius), point(x, y + radius));
-            p.cubicTo(point(x - k, y + radius), point(x - radius, y + k), point(x - radius, y));
-            p.cubicTo(point(x - radius, y - k), point(x - k, y - radius), point(x, y - radius));
-            p.cubicTo(point(x + k, y - radius), point(x + radius, y - k), point(x + radius, y));
+            this.circle(x, y, radius);
             this.paint.color = withAlpha(tint, <i32>(205 * left * left));
             this.paint.thickness = <f32>(0.6 + left * 1.6);
             renderer.drawPath(p, this.paint);

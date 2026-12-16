@@ -881,13 +881,16 @@
     <Node x="28" y="28" opacity="0" name="Icon Rain" id="0:180">
         <Shape name="Rain on a string" id="0:181">
             <PointsPath isClosed="false" name="Left drop" id="0:182">
-                <StraightVertex x="-4" y="-9" id="0:183"/><StraightVertex x="-4" y="-4" id="0:184"/>
+                <StraightVertex x="-5" y="-7" id="0:183"/><StraightVertex x="-8" y="0" id="0:184"/>
             </PointsPath>
             <PointsPath isClosed="false" name="Right drop" id="0:185">
-                <StraightVertex x="5" y="-5" id="0:186"/><StraightVertex x="5" y="0" id="0:187"/>
+                <StraightVertex x="9" y="-8" id="0:186"/><StraightVertex x="7" y="-3" id="0:187"/>
+            </PointsPath>
+            <PointsPath isClosed="false" name="Centre drop" id="0:165100">
+                <StraightVertex x="3" y="-10" id="0:165101"/><StraightVertex x="-2" y="2" id="0:165102"/>
             </PointsPath>
             <PointsPath isClosed="false" name="String" id="0:188">
-                <StraightVertex x="-10" y="4" id="0:189"/><StraightVertex x="3" y="8" radius="3" id="0:190"/><StraightVertex x="10" y="4" id="0:191"/>
+                <StraightVertex x="-10" y="6" id="0:189"/><StraightVertex x="-4" y="8" radius="2" id="0:190"/><StraightVertex x="10" y="5" id="0:191"/>
             </PointsPath>
             <Stroke thickness="2" cap="round" join="round" name="Stroke" id="0:192"><SolidColor colorValue="EBE8F6FF" name="C" id="0:193"/></Stroke>
         </Shape>
@@ -906,13 +909,13 @@
     <!-- The translucent plate the glyph floats on. -->
     <Shape x="28" y="28" name="Plate" id="0:541">
         <Ellipse width="48" height="48" name="Path" id="0:154028"/>
-        <Fill name="Fill" id="0:154029"><SolidColor colorValue="1A9FD8F5" name="Plate Fill" id="0:542"/></Fill>
+        <Fill name="Fill" id="0:154029"><SolidColor colorValue="D01A2835" name="Plate Fill" id="0:542"/></Fill>
         <Stroke thickness="1.25" name="Stroke" id="0:154030"><SolidColor colorValue="4DCFEFFF" name="Plate Line" id="0:543"/></Stroke>
     </Shape>
 
     <!-- Look: rest, hover and press, all keying the plate's colours and size. -->
     <LinearAnimation duration="1" name="Rest" id="0:545">
-        <KeyedObject objectId="0:542" id="0:154031"><KeyedProperty property="colorValue" id="0:154032"><KeyFrameColor value="1A9FD8F5" frame="0" id="0:154033"/></KeyedProperty></KeyedObject>
+        <KeyedObject objectId="0:542" id="0:154031"><KeyedProperty property="colorValue" id="0:154032"><KeyFrameColor value="D01A2835" frame="0" id="0:154033"/></KeyedProperty></KeyedObject>
         <KeyedObject objectId="0:543" id="0:154034"><KeyedProperty property="colorValue" id="0:154035"><KeyFrameColor value="4DCFEFFF" frame="0" id="0:154036"/></KeyedProperty></KeyedObject>
         <KeyedObject objectId="0:541" id="0:154037">
             <KeyedProperty property="scaleX" id="0:154038"><KeyFrameDouble value="1" frame="0" id="0:154039"/></KeyedProperty>
@@ -920,7 +923,7 @@
         </KeyedObject>
     </LinearAnimation>
     <LinearAnimation duration="1" name="Hover" id="0:546">
-        <KeyedObject objectId="0:542" id="0:154042"><KeyedProperty property="colorValue" id="0:154043"><KeyFrameColor value="2E9FD8F5" frame="0" id="0:154044"/></KeyedProperty></KeyedObject>
+        <KeyedObject objectId="0:542" id="0:154042"><KeyedProperty property="colorValue" id="0:154043"><KeyFrameColor value="DA2D4557" frame="0" id="0:154044"/></KeyedProperty></KeyedObject>
         <KeyedObject objectId="0:543" id="0:154045"><KeyedProperty property="colorValue" id="0:154046"><KeyFrameColor value="99DDF4FF" frame="0" id="0:154047"/></KeyedProperty></KeyedObject>
         <KeyedObject objectId="0:541" id="0:154048">
             <KeyedProperty property="scaleX" id="0:154049"><KeyFrameDouble value="1.06" frame="0" id="0:154050"/></KeyedProperty>
@@ -928,7 +931,7 @@
         </KeyedObject>
     </LinearAnimation>
     <LinearAnimation duration="1" name="Press" id="0:547">
-        <KeyedObject objectId="0:542" id="0:154053"><KeyedProperty property="colorValue" id="0:154054"><KeyFrameColor value="52A8E0FA" frame="0" id="0:154055"/></KeyedProperty></KeyedObject>
+        <KeyedObject objectId="0:542" id="0:154053"><KeyedProperty property="colorValue" id="0:154054"><KeyFrameColor value="E44A697C" frame="0" id="0:154055"/></KeyedProperty></KeyedObject>
         <KeyedObject objectId="0:543" id="0:154056"><KeyedProperty property="colorValue" id="0:154057"><KeyFrameColor value="D9E8F8FF" frame="0" id="0:154058"/></KeyedProperty></KeyedObject>
         <KeyedObject objectId="0:541" id="0:154059">
             <KeyedProperty property="scaleX" id="0:154060"><KeyFrameDouble value="0.93" frame="0" id="0:154061"/></KeyedProperty>

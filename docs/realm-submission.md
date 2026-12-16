@@ -1,6 +1,6 @@
 # Rive Realm Challenge 제출 초안
 
-2026-12-13 갱신. [수상작 분석과 시연 순서](realm-craft.md)를 함께 확인하세요. 요건은 [rive-realm-challenge.md](rive-realm-challenge.md), Realm 빌드 범위는 [realm-plan.md](realm-plan.md)를 따라요.
+2026-12-16 갱신. [수상작 분석과 시연 순서](realm-craft.md)를 함께 확인하세요. 요건은 [rive-realm-challenge.md](rive-realm-challenge.md), Realm 빌드 범위는 [realm-plan.md](realm-plan.md)를 따라요.
 
 - 제출할 글은 영어로 썼어요. Realm과 Contra가 영어 사이트라서요.
 - `[직접 작성: ...]`은 작가가 직접 채울 자리예요. Editor에서 한 일은 사실대로만 적어야 해서 비워 뒀어요.
@@ -11,19 +11,21 @@
 
 **Ripplestring (물결현)**
 
-> Draw strings on a moonlit pond. One koi follows your notes. The other follows their echoes.
+> Draw the strings. Play with the koi. When you stop playing, the pond keeps composing.
 
 ## 2. Contra 설명
 
-> Draw a line across the pond. Pull the middle sideways and let go. A long line sings low, a short one sings high, and the reflection of the moon breaks apart.
+> Draw a string across the pond. Pull it sideways and let go. The vermilion koi turns toward your note. Draw a second string close by and watch the blue koi turn when that string answers.
 >
-> Pluck the same string twice and watch the vermilion koi flick its tail from side to side. Pull harder and it surges forward. When another string rings in reply, the blue koi turns toward the echo.
+> Now lift your hand. The vermilion koi brushes a string with its body. The blue koi catches one with its tail, leaving a softer, longer note. Draw another string across their path and listen to what changes. Start playing again and the koi give you the lead.
 >
-> **Try playing the same rhythm in two keys.** Tap the three lines in the dock to lay down a chord. Turn on the middle button (a dot in a ring) and tap the top, middle and bottom strings in any rhythm. Once you have played two notes, the little dots around Play are your take. Press Play, switch chords, then press Play again. The pond remembers up to twelve notes. Your next live note after playback starts a new take.
+> **Try changing chords halfway through a phrase.** Tap the three lines beside Play to set down three strings. Tap out a rhythm on them. After two notes, a gold ripple around Play tells you the pond remembers. Press Play, then tap the three lines again while you listen. The next notes shift from A minor to C major to F major, one tap at a time. Your rhythm stays intact. Strings you draw by hand keep their pitch.
 >
-> Or start on empty water and press the rightmost button to start the rain. Draw a string underneath a falling drop to change what it plays.
+> Pull farther for a stronger note, or turn on the middle button to play with several fingers at once. The pond keeps your last twelve notes. The koi leave your recording untouched. After playback, your next note starts a new take.
 >
-> The string sounds are synthesized in real time. AnimaScript drives the instrument and the fish, and a WGSL wave simulation bends the moonlight. The whole pond runs in one Rive file.
+> On an empty pond, try the rain button on the right. Draw a string under a falling drop to catch it and change the tune.
+>
+> The entire instrument runs in one Rive file. AnimaScript drives the koi and synthesizes each note as you play. A WGSL wave simulation bends the moonlight at the point of contact.
 >
 > **Credits** [직접 작성: 이름과 실제 역할]. Title lettering based on Lora (SIL OFL 1.1).
 
@@ -43,7 +45,7 @@ Human touch(10점) 심사에 쓰이는 메모예요. 실제로 한 일만 남기
 >
 > **Scripted or AI-assisted**
 >
-> I used Codex and the Rive CLI to implement and test the moon reflection, procedural koi, note markers and chord replay. The demo was rendered from scripted gestures using the instrument’s own audio.
+> I used Codex and the Rive CLI to implement and test the moon reflection, procedural koi, their contact with vibrating strings, rain icon, button states, quick plucks, note markers and live chord changes. The demo was rendered from scripted gestures using the instrument’s own audio.
 >
 > [직접 작성: 기존 현 물리·소리·입력과 다른 도구의 지원 범위를 확인해 추가]
 >
@@ -60,8 +62,11 @@ Editor 작업 전후 화면이나 `git diff`가 있으면 Contra 글에 이미�
 | 구간 | 화면 | 들어볼 것 |
 | --- | --- | --- |
 | 0–7.6초 | 길이가 다른 두 현을 긋고 당겨요. | 음높이 차이와 늦게 따라오는 메아리 |
-| 7.6–20.7초 | 여섯 음을 두드리고 ▶로 재생한 뒤 노을로 바꾸고 다음 화음에서 재생해요. | 같은 리듬이 A단조에서 C장조로 바뀌어요. |
-| 20.7–32초 | 빗방울이 경사진 현을 타고 내려와 새로 그린 현에 닿아요. | 튀는 높이가 줄어들면서 소리도 작아져요. |
+| 7.6–14.6초 | 손을 떼고 잉어에게 연주를 맡겨요. | 주홍빛 몸통과 푸른 꼬리가 현을 스칠 때 울리는 네 음 |
+| 14.6–27.7초 | 여섯 음을 두드리고 ▶로 재생해요. 노을로 바꾸고 C장조로 다시 재생하다가 중간에 ②를 눌러요. | A단조로 들었던 리듬이 두 번째 재생에서는 C장조에서 F장조로 이어져요. |
+| 27.7–39초 | 빗방울이 경사진 현을 타고 내려와 새로 그린 현에 닿아요. | 튀는 높이가 줄어들면서 소리도 작아져요. |
+
+정사각형 보조 영상 `rive/build/Koi-rhythm.mp4`는 기본 모드에서 여섯 음을 치고 재생 도중 화음을 바꾼 뒤 잉어가 이어받는 15초짜리 장면이에요. 긴 영상과 함께 `rive/build/Ripplestring-Realm.zip`에 들어 있어요. ZIP에는 Editor 사본도 있으니 공개 게시물에는 영상과 표지만 골라 올리세요.
 
 ### 녹화 팁
 
@@ -77,13 +82,13 @@ Editor 작업 전후 화면이나 `git diff`가 있으면 Contra 글에 이미�
 
 **영어**
 
-> In Ripplestring (물결현), one koi follows your notes and the other follows their echoes. I built the pond in Rive with real-time string synthesis and GPU water. #RiveRealmChallenge @rive_app
+> Draw strings on a moonlit pond. Pluck them, then lift your hand and let the koi play. I built Ripplestring (물결현) in Rive with real-time sound and GPU water. #RiveRealmChallenge @rive_app
 >
 > [링크: Realm 페이지]
 
 **한국어**
 
-> 달이 비친 연못에 현을 그어 보세요. 주홍빛 잉어는 내가 낸 음을, 푸른 잉어는 그 메아리를 따라가요. 물결현에서 방금 친 리듬을 다른 화음으로 들어보세요. #RiveRealmChallenge @rive_app
+> 달이 비친 연못에 현을 그어 보세요. 직접 튕기다가 손을 떼면 주홍빛 잉어의 몸통과 푸른 잉어의 꼬리가 현을 스치며 연주를 이어가요. 물결현을 Rive로 만들었어요. #RiveRealmChallenge @rive_app
 >
 > [링크: Realm 페이지]
 
@@ -94,7 +99,7 @@ Editor 작업 전후 화면이나 `git diff`가 있으면 Contra 글에 이미�
 ### 필수 요건
 
 - [ ] Realm 페이지 게시: [링크: rive.to 페이지]
-- [ ] Realm에서 Submit, 스태프 검토 요청(늦어도 12/14)
+- [ ] Realm에서 Submit, 스태프 검토 요청
 - [ ] Contra 글: 2절 설명 + 영상 + Rive 링크 + 3절 메모
 - [ ] Rive 링크(invite 또는 embed URL): [링크: Rive 파일]
 - [ ] 시연 영상: [링크: 영상]. 로컬 초안은 `rive/build/Ripplestring.mp4`예요. 최종본은 Editor 작업 뒤 실제 화면에서 녹화해요

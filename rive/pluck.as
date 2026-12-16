@@ -10,6 +10,8 @@ export class Note {
     frequency: f32 = 220;
     /// How hard it was struck, 0 to 1.
     gain: f32 = 0;
+    // The blue koi brushes the string with its tail.
+    tail: i32 = 0;
 }
 
 /// What the scene and the audio thread share.
@@ -95,6 +97,7 @@ export class Pluck extends AudioProcessor<Inputs> {
         this.delays[voice] = delay;
         // High notes die sooner, as on a real string.
         let seconds = SUSTAIN * Mathf.sqrt(DECAY_REFERENCE / frequency) + 0.4;
+        if (note.tail != 0) seconds *= 1.45;
         this.feedbacks[voice] = Mathf.pow(0.001, 1.0 / (frequency * seconds));
         this.lives[voice] = <i32>(this.rate * seconds * 1.2);
         this.lasts[voice] = 0;

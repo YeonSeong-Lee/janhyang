@@ -3,6 +3,21 @@ import { Inputs, Note, Pluck } from "./pluck";
 
 export class PluckTests extends Tests {
     override run(): void {
+        test("a blue tail brush sustains longer at the same pitch", (expect) => {
+            let inputs = new Inputs();
+            let pluck = new Pluck();
+            pluck.init(48000, 128, 1, inputs);
+            let note = new Note();
+            note.gain = 0.25;
+            inputs.notes.send(note);
+            note.tail = 1;
+            inputs.notes.send(note);
+            pluck.process(new StaticArray<f32>(128), 128, 0);
+            expect.that(pluck.delays[1]).is(pluck.delays[0]);
+            expect.that(pluck.lives[1]).greaterThan(pluck.lives[0]);
+            expect.that(pluck.feedbacks[1]).greaterThan(pluck.feedbacks[0]);
+        });
+
         test("audio preserves microtones and frequencies outside the old 55-2000 Hz limits", (expect) => {
             let inputs = new Inputs();
             let pluck = new Pluck();

@@ -129,7 +129,16 @@ export class Main extends Layout {
         this.syncControls();
         this.setPond(this.standalone || this.pondEnabled > 0);
         let pond = this.pond;
-        if (pond != null) pond.advance(seconds);
+        if (pond != null) {
+            // Never start audio for an unattended page or a loaded letter.
+            let duet = this.soundStarts > 0 && this.performance.koiTurn;
+            pond.advance(seconds, duet ? this.performance.strings : null);
+            if (pond.hit) {
+                this.send(pond.frequency, pond.gain, pond.blue);
+                this.automaticNote(pond.frequency, pond.gain);
+                this.medium.drop(pond.hitX, pond.hitY);
+            }
+        }
         let note = this.performance.advance(seconds);
         if (note != null) this.soundNote(note);
         let echoes = this.performance.echoes;
@@ -143,6 +152,12 @@ export class Main extends Layout {
         this.publish();
         if (this.standalone) this.advanceDock(seconds);
         this.pending = Math.min(this.pending + seconds, MAX_CATCH_UP);
+        // --render-audio never calls draw. Run its string steps here so
+        // the fish and rain meet the same moving wires as the video.
+        if (isDefined(AUDIO_ONLY)) {
+            let steps = this.takeSteps();
+            for (let i = 0; i < steps; i++) this.performance.strings.step();
+        }
         return true;
     }
 
@@ -283,16 +298,22 @@ export class Main extends Layout {
         let pond = this.pond;
         if (pond != null) pond.listen(struck.x, struck.y, struck.strength, true);
         this.send(struck.frequency, struck.strength);
+        this.automaticNote(struck.frequency, struck.strength);
+    }
+
+    // The web host already has a fallback channel for automatic notes.
+    private automaticNote(pitch: f64, volume: f64): void {
         let frequency = this.echoFrequencyProperty;
         let gain = this.echoGainProperty;
         let count = this.echoCountProperty;
         if (frequency == null || gain == null || count == null) return;
-        frequency.value = struck.frequency;
-        gain.value = struck.strength;
+        frequency.value = pitch;
+        gain.value = volume;
         count.value += 1;
     }
 
-    private send(frequency: f64, gain: f64): void {
+    private send(frequency: f64, gain: f64, tail: bool = false): void {
+        this.note.tail = tail ? 1 : 0;
         this.note.frequency = <f32>frequency;
         this.note.gain = <f32>gain;
         this.inputs.notes.send(this.note);
@@ -410,14 +431,19 @@ export class Main extends Layout {
         this.publish();
     }
 
+    private takeSteps(): i32 {
+        let steps = <i32>Math.floor(this.pending / STEP);
+        this.pending -= steps * STEP;
+        return steps;
+    }
+
     override draw(renderer: Renderer): void {
         let medium = this.medium;
         if (!medium.ready) {
             return;
         }
         let lines = this.performance.strings.lines;
-        let steps = <i32>Math.floor(this.pending / STEP);
-        this.pending -= steps * STEP;
+        let steps = this.takeSteps();
         for (let i = 0; i < steps; i++) {
             // The strings and the surface move on together, a step at a time,
             // so the water answers each string where it is at that moment.
@@ -451,6 +477,8 @@ export class Main extends Layout {
     // Shows each button's mode, sends the title away once there is a string,
     // and moves the buttons' own machines on.
     private advanceDock(seconds: f64): void {
+        let pond = this.pond;
+        if (pond != null) pond.advanceTake(seconds, this.performance.takeSize);
         let dock = this.dock;
         dock.setOn(BUTTON_PHRASE, this.performance.demoPlaying);
         dock.setOn(BUTTON_TAP, this.performance.tapMode);

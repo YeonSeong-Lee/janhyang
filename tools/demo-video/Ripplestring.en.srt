@@ -12,23 +12,32 @@ Orange follows your note.
 Blue follows its echo.
 
 4
-00:00:07,850 --> 00:00:11,550
+00:00:07,650 --> 00:00:10,650
+Lift your hand. The koi take over.
+
+5
+00:00:10,850 --> 00:00:14,150
+Watch the orange body and the blue tail
+brush the strings.
+
+6
+00:00:14,850 --> 00:00:18,550
 Tap out a rhythm.
 Each dot remembers a note.
 
-5
-00:00:11,850 --> 00:00:14,900
+7
+00:00:18,850 --> 00:00:21,900
 Play it back in A minor.
 
-6
-00:00:15,300 --> 00:00:19,900
-Change the chord.
-Same rhythm, now in C major.
+8
+00:00:22,300 --> 00:00:26,900
+Switch from C to F mid-phrase.
+The rhythm stays the same.
 
-7
-00:00:20,950 --> 00:00:24,200
+9
+00:00:27,950 --> 00:00:31,200
 Let the rain play.
 
-8
-00:00:26,350 --> 00:00:29,250
+10
+00:00:33,350 --> 00:00:36,250
 Catch the next drop with a new string.

@@ -553,16 +553,25 @@ export class Strings {
 
     /// The pointer came up. Returns what to sound when a string was let
     /// go, or null when nothing rang.
-    release(x: f64, y: f64): Struck? {
+    release(x: f64, y: f64, tapStrength: f64 = 0): Struck? {
         this.released = RELEASED_NOTHING;
         let line = this.held;
         if (line != null) {
             this.pull(x, y);
             this.held = null;
             let along = line.heldAt;
-            line.letGo();
-            this.struck.locate(this, line, along);
             let limit = line.length * PULL_LIMIT;
+            let impulse = tapStrength > 0 && Math.abs(this.heldOffset) < tapStrength * limit;
+            if (impulse) {
+                this.struck.locate(this, line, along);
+                // Re-grip the same point for an impulse even if simulation
+                // steps ran during contact. Never hit a neighbouring string.
+                line.hold(along);
+                this.heldOffset = (this.heldOffset < 0 ? -tapStrength : tapStrength) * limit;
+                line.fingerTarget = this.heldOffset;
+            }
+            line.letGo();
+            if (!impulse) this.struck.locate(this, line, along);
             let strength = Math.min(Math.abs(this.heldOffset) / limit, 1);
             if (strength < 0.03) {
                 return null;
