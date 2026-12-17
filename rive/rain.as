@@ -1,11 +1,11 @@
 import { StringContact } from "./contact";
-import { Color } from "rive/color";
-import { Gradient, GradientStop, Paint, PaintStyle, StrokeCap } from "rive/paint";
-import { Mat2D } from "rive/mat2d";
+import { Droplet, compression } from "./droplet";
+import { skin } from "./skin";
+import { Paint, PaintStyle, StrokeCap } from "rive/paint";
 import { Path } from "rive/path";
 import { Renderer } from "rive/renderer";
 import { Vector } from "rive/vector";
-import { Strings, StringLine } from "./strings";
+import { Strings, StringLine, smooth, withAlpha } from "./strings";
 
 // Seconds to form a drop, then to fall an entire screen from rest.
 const FORM: f64 = 0.36;
@@ -30,8 +30,7 @@ export class Rain {
     gain: f64 = 0;
     hitX: f64 = 0;
     hitY: f64 = 0;
-    private flash: f64 = 0;
-    private squash: f64 = 0;
+    private impactAge: f64 = 1;
     private pending: f64 = 0;
     private lane: i32 = 0;
     private laneX: f64 = 0.5;
@@ -57,33 +56,14 @@ export class Rain {
     // Once a bead has rolled or dripped off a wire it can pass beneath it.
     private drained: Array<StringLine> = [];
     private contact: StringContact = new StringContact();
-    private circle: Path = new Path();
+    private drop: Droplet = new Droplet();
     private trace: Path = new Path();
-    private fill: Paint = new Paint();
-    private shine: Paint = new Paint();
     private glint: Paint = new Paint();
 
     constructor() {
-        let ball = this.circle;
-        let k: f32 = 0.552285;
-        ball.moveTo(Vector.xy(1, 0));
-        ball.cubicTo(Vector.xy(1, k), Vector.xy(k, 1), Vector.xy(0, 1));
-        ball.cubicTo(Vector.xy(-k, 1), Vector.xy(-1, k), Vector.xy(-1, 0));
-        ball.cubicTo(Vector.xy(-1, -k), Vector.xy(-k, -1), Vector.xy(0, -1));
-        ball.cubicTo(Vector.xy(k, -1), Vector.xy(1, -k), Vector.xy(1, 0));
-        ball.close();
-        this.fill.gradient = Gradient.radial(Vector.xy(-0.32, -0.42), 1.55, [
-            GradientStop(0, Color.rgb(231, 251, 255)),
-            GradientStop(0.32, Color.rgba(153, 218, 247, 248)),
-            GradientStop(0.70, Color.rgba(54, 123, 178, 232)),
-            GradientStop(0.88, Color.rgb(109, 203, 237)),
-            GradientStop(1, Color.rgb(205, 247, 255)),
-        ]);
-        this.shine.color = Color.rgba(253, 255, 255, 245);
         this.glint.style = PaintStyle.stroke;
         this.glint.cap = StrokeCap.round;
         this.glint.thickness = 2.5;
-        this.glint.color = Color.rgba(184, 236, 255, 205);
     }
 
     start(firstX: f64): void {
@@ -107,8 +87,7 @@ export class Rain {
         this.support = null;
         this.lastBounce = null;
         this.counted = false;
-        this.flash = 0;
-        this.squash = 0;
+        this.impactAge = 1;
         this.drained.length = 0;
     }
 
@@ -151,13 +130,12 @@ export class Rain {
         let closing = Math.max(0, -(this.vx * this.nx + this.vy * this.ny));
         let strength = Math.min(1, closing / (gravity * FALL));
         this.gain = 0.10 + 0.80 * strength;
-        this.squash = 0.08 + 0.28 * strength;
         let at = strings.pointOn(line, this.along);
         this.hitX = at.x;
         this.hitY = at.y;
         this.x = at.x + RADIUS * this.nx;
         this.y = at.y + RADIUS * this.ny;
-        this.flash = 1;
+        this.impactAge = 0;
         this.hit = true;
         this.impacts++;
         this.frequency = line.frequency;
@@ -271,8 +249,7 @@ export class Rain {
                 this.pending = remaining + dt - used;
                 break;
             }
-            this.squash *= Math.exp(-used * 19);
-            this.flash = Math.max(0, this.flash - used / 0.28);
+            this.impactAge += used;
             if (this.y >= height + RADIUS || this.x < -RADIUS || this.x > width + RADIUS) {
                 if (!this.counted) this.streak = 0;
                 this.lane = (this.lane + 1) % LANES.length;
@@ -290,14 +267,21 @@ export class Rain {
         let y = this.forming > 0 ? Math.min(RADIUS, height) * forming : this.y;
         let line = this.support;
         let struck = this.lastBounce;
+        let flash = Math.max(0, 1 - this.impactAge / 0.28);
+        let squash = compression(this.impactAge, this.gain);
+        let nx = this.nx;
+        let ny = this.ny;
         let ringX = this.hitX;
         let ringY = this.hitY;
         if (line != null) {
             // Drawing has just stepped the vibrating string. Seat the bead
             // on that visible shape, even between advances.
             let at = strings.pointOn(line, this.along);
-            x = at.x - this.side * this.ty * radius;
-            y = at.y + this.side * this.tx * radius;
+            nx = -this.side * this.ty;
+            ny = this.side * this.tx;
+            squash += 0.065 * smooth(this.contactAge / 0.14);
+            x = at.x + nx * radius * (1 - squash);
+            y = at.y + ny * radius * (1 - squash);
             // A short wet highlight follows the wire the bead has traversed.
             let trace = Math.min(Math.abs(this.along - this.landedAt), 18 / line.length);
             let start = this.along - (this.speed < 0 ? -trace : trace);
@@ -308,36 +292,37 @@ export class Rain {
             for (let i = 1; i <= 4; i++) {
                 path.lineTo(strings.pointOn(line, start + (this.along - start) * <f64>i / 4));
             }
+            this.glint.color = withAlpha(skin.ink(0.33), 200);
             renderer.drawPath(path, this.glint);
-        } else if (struck != null && this.flash > 0.82) {
+            this.drop.neck(renderer, at.x, at.y, x - at.x, y - at.y, radius);
+        } else if (struck != null && this.impactAge < 0.10) {
             // The wave takes its first steps between impact and drawing.
             // Follow its deflection at contact, then lift away within 50 ms.
             let at = strings.pointOn(struck, this.along);
-            let contact = (this.flash - 0.82) / 0.18;
+            let contact = 1 - smooth(this.impactAge / 0.05);
             let dx = (at.x - this.hitX) * contact;
             let dy = (at.y - this.hitY) * contact;
-            x += dx;
-            y += dy;
+            x += dx - nx * radius * squash * contact;
+            y += dy - ny * radius * squash * contact;
             ringX += dx;
             ringY += dy;
+            this.drop.neck(renderer, at.x, at.y, x - at.x, y - at.y, radius);
         }
-        if (this.flash > 0) {
+        if (flash > 0) {
             let at = Vector.xy(<f32>ringX, <f32>ringY);
-            strings.drawGrip(renderer, at, 5 + (1 - this.flash) * 20, this.flash * (0.5 + this.gain));
+            strings.drawGrip(renderer, at, 5 + (1 - flash) * 20, flash * (0.42 + this.gain * 0.6));
         }
-        // Flatten along the contact normal for an instant. Keep the area
-        // constant and the contact edge on the wire as the glass springs back.
-        let normal = 1 - this.squash;
-        let tangent = 1 / normal;
-        let delta = normal - tangent;
-        let shear = <f32>(radius * delta * this.nx * this.ny);
-        renderer.save();
-        renderer.transform(Mat2D(<f32>(radius * (tangent + delta * this.nx * this.nx)), shear,
-            shear, <f32>(radius * (tangent + delta * this.ny * this.ny)),
-            <f32>(x - this.nx * radius * this.squash), <f32>(y - this.ny * radius * this.squash)));
-        renderer.drawPath(this.circle, this.fill);
-        renderer.transform(Mat2D(0.21, -0.06, 0.04, 0.15, -0.35, -0.45));
-        renderer.drawPath(this.circle, this.shine);
-        renderer.restore();
+        this.drop.spray(renderer, ringX, ringY, this.nx, this.ny,
+            this.impactAge, this.gain, 2 * height / (FALL * FALL));
+        if (line == null && this.impactAge >= 0.3) {
+            // A light axial stretch at speed disappears at the apex.
+            let speed = Math.sqrt(this.vx * this.vx + this.vy * this.vy);
+            if (speed > 0) {
+                nx = this.vx / speed;
+                ny = this.vy / speed;
+                squash = -0.13 * smooth(speed / (height / FALL)) * smooth((this.impactAge - 0.3) / 0.15);
+            }
+        }
+        this.drop.draw(renderer, x, y, radius, nx, ny, squash);
     }
 }

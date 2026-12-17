@@ -2,6 +2,7 @@ import { Tests } from "rive/test";
 import { Performance } from "./performance";
 import { Main } from "./main";
 import { BUTTON_RAIN } from "./dock";
+import { compression } from "./droplet";
 
 function surface(): Performance {
     let scene = new Performance();
@@ -27,6 +28,19 @@ function nextHit(scene: Performance, frequency: f64 = 0): bool {
 
 export class RainTests extends Tests {
     override run(): void {
+        test("a hard landing flattens the drop more and its rebound settles", (expect) => {
+            let landing = compression(0, 0.9);
+            let rebound = compression(0.08, 0.9);
+            let ripple = compression(0.16, 0.9);
+            expect.that(landing).greaterThan(compression(0, 0.15));
+            expect.that(landing).lessThan(1);
+            expect.that(rebound).lessThan(0);
+            expect.that(-rebound).lessThan(landing);
+            expect.that(ripple).greaterThan(0);
+            expect.that(ripple).lessThan(-rebound);
+            expect.that(compression(0.45, 0.9)).is(0);
+        });
+
         test("a falling drop rings a string drawn across the lower part of the water", (expect) => {
             let scene = new Performance();
             scene.resize(390, 720);
