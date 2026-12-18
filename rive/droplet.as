@@ -13,7 +13,11 @@ import { smooth, withAlpha } from "./strings";
 // a smaller second compression, then a quiet return to a sphere.
 export function compression(age: f64, gain: f64): f64 {
     if (age >= 0.45) return 0;
-    return (0.09 + 0.34 * gain) * Math.exp(-11 * age) * Math.cos(40 * age);
+    // Let the wire yield before peak compression. Keep enough squash on
+    // the first frame for a fast rebound to read even at 30 Hz.
+    let contact = 0.54 + 0.46 * smooth(age / 0.018);
+    let rebound = Math.max(0, age - 0.018);
+    return (0.10 + 0.36 * gain) * contact * Math.exp(-10.5 * rebound) * Math.cos(38 * rebound);
 }
 
 export class Droplet {
@@ -51,7 +55,7 @@ export class Droplet {
         path.close();
         this.shine.color = Color.rgba(255, 255, 255, 248);
         this.rim.style = PaintStyle.stroke;
-        this.rim.thickness = 0.115;
+        this.rim.thickness = 0.093;
         this.mist.style = PaintStyle.stroke;
         this.mist.cap = StrokeCap.round;
     }
@@ -96,8 +100,8 @@ export class Droplet {
         age: f64, gain: f64, gravity: f64): void {
         if (gain <= 0.23 || age >= 0.30) return;
         let amount = smooth((gain - 0.23) / 0.21);
-        let speed = Math.sqrt(gravity * 25) * (0.64 + 0.72 * amount);
-        for (let i = 0; i < 5; i++) {
+        let speed = Math.sqrt(gravity * 32) * (0.64 + 0.72 * amount);
+        for (let i = 0; i < 7; i++) {
             let n = <f64>i;
             let side = i % 2 == 0 ? -1.0 : 1.0;
             let life = 0.30 - n * 0.025;
@@ -110,7 +114,7 @@ export class Droplet {
             let px = x + vx * age;
             let py = y + (vy + 0.5 * gravity * age) * age;
             let trail = 0.009 * (1 - t);
-            let r = (1.68 - n * 0.18) * amount * (1 - t * t);
+            let r = (1.64 - n * 0.16) * amount * (1 - t * t);
             if (r < 0.25) continue;
             let trace = this.sprayTrail;
             trace.reset();

@@ -10,6 +10,9 @@ export class Note {
     frequency: f32 = 220;
     /// How hard it was struck, 0 to 1.
     gain: f32 = 0;
+    // Signed stereo balance captured at onset. Resonating voices do not
+    // move when the fish swims away or another string starts to play.
+    pan: f32 = 0;
     // The blue koi brushes the string with its tail.
     tail: i32 = 0;
 }
@@ -39,6 +42,7 @@ export class Pluck extends AudioProcessor<Inputs> {
     // Where each voice writes next, and how far behind that it reads.
     heads: StaticArray<i32> = new StaticArray<i32>(VOICES);
     delays: StaticArray<f32> = new StaticArray<f32>(VOICES);
+    pans: StaticArray<f32> = new StaticArray<f32>(VOICES);
     // Feedback of each voice per sample pass, just under 1.
     feedbacks: StaticArray<f32> = new StaticArray<f32>(VOICES);
     // The last sample each voice read, for its low pass.
@@ -95,6 +99,7 @@ export class Pluck extends AudioProcessor<Inputs> {
             delay = 2;
         }
         this.delays[voice] = delay;
+        this.pans[voice] = note.pan;
         // High notes die sooner, as on a real string.
         let seconds = SUSTAIN * Mathf.sqrt(DECAY_REFERENCE / frequency) + 0.4;
         if (note.tail != 0) seconds *= 1.45;
@@ -139,6 +144,7 @@ export class Pluck extends AudioProcessor<Inputs> {
             let whole = <i32>delay;
             let part = delay - <f32>whole;
             let feedback = this.feedbacks[voice];
+            let pan = this.pans[voice];
             let last = this.lasts[voice];
             for (let i = 0; i < frames; i++) {
                 let near = this.lines[base + ((head - whole) & LINE_MASK)];
@@ -148,8 +154,12 @@ export class Pluck extends AudioProcessor<Inputs> {
                 last = sample;
                 head = (head + 1) & LINE_MASK;
                 let mixed = sample * 0.35;
-                for (let c = 0; c < channels; c++) {
-                    out[i * channels + c] += mixed;
+                if (channels == 2) {
+                    // The mean of left and right is the original mono signal.
+                    out[i * 2] += mixed * (1 - pan);
+                    out[i * 2 + 1] += mixed * (1 + pan);
+                } else {
+                    for (let c = 0; c < channels; c++) out[i * channels + c] += mixed;
                 }
             }
             this.heads[voice] = head;

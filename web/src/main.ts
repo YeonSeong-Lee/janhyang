@@ -88,7 +88,7 @@ const session = createPlaybackSession({
     const { createPlayer } = await import("./player");
     if (signal.aborted) return;
     const player = await createPlayer(canvas, note, updateInstrument, updateGesture,
-      (frequency, gain) => fallbackSound?.play(frequency, gain),
+      (frequency, gain, pan) => fallbackSound?.play(frequency, gain, pan),
       playing => rainMode.setAttribute("aria-pressed", String(playing)));
     rainMode.hidden = !player.toggleRain;
     rainHint.hidden = rainMode.hidden;
@@ -195,10 +195,10 @@ function renderSelection(): void {
   if (selection.textContent !== message) selection.textContent = message;
 }
 
-function updateInstrument(state: InstrumentState): void {
+function updateInstrument(state: InstrumentState, pan: number): void {
   lastPlucked = state.notesPlayed > instrument.notesPlayed;
   // The struck string is the selected one when the count moves.
-  if (lastPlucked) fallbackSound?.play(state.frequency, FALLBACK_GAIN);
+  if (lastPlucked) fallbackSound?.play(state.frequency, FALLBACK_GAIN, pan);
   if (instrument.count === 0 && state.count > 0) waterIntro.toggleAttribute("data-played", true);
   const seeded = instrument.count === 0 && state.count > 0 && document.activeElement === harmonySeed;
   instrument = state;

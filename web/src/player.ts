@@ -51,9 +51,9 @@ export interface Player {
 export async function createPlayer(
   canvas: HTMLCanvasElement,
   note: (message: string) => void,
-  onInstrumentChange: (state: InstrumentState) => void,
+  onInstrumentChange: (state: InstrumentState, pan: number) => void,
   onGestureChange: (state: GestureState) => void = () => {},
-  onAutomaticNote: (frequency: number, gain: number) => void = () => {},
+  onAutomaticNote: (frequency: number, gain: number, pan: number) => void = () => {},
   onRainChange: (playing: boolean) => void = () => {},
 ): Promise<Player> {
   // Bundle the installed binaries, including the compatibility fallback.
@@ -133,6 +133,11 @@ export async function createPlayer(
   const pond = import.meta.env.MODE === "toss" ? null : model?.number("pondEnabled");
   if (pond) pond.value = 1;
   canvas.toggleAttribute("data-pond", !!pond);
+  // A manual note, an echo and a drop can all arrive in one advance.
+  // A cached file without their positions keeps the sound centred.
+  const notePan = model?.number("notePan");
+  const echoPan = model?.number("echoPan");
+  const rainPan = model?.number("rainPan");
   const stateProperties = [count, selected, frequency, notesPlayed, demoPlaying];
   let previousState: InstrumentState | undefined;
   const emitState = () => {
@@ -143,7 +148,7 @@ export async function createPlayer(
     if (previousState && Object.keys(state).every((key) =>
       state[key as keyof InstrumentState] === previousState![key as keyof InstrumentState])) return;
     previousState = state;
-    onInstrumentChange(state);
+    onInstrumentChange(state, notePan?.value ?? 0);
   };
   for (const property of stateProperties) property.on(emitState);
   emitState();
@@ -153,7 +158,7 @@ export async function createPlayer(
   const echoFrequency = model?.number("echoFrequency");
   const echoGain = model?.number("echoGain");
   const emitEcho = () => {
-    if (echoFrequency && echoGain) onAutomaticNote(echoFrequency.value, echoGain.value);
+    if (echoFrequency && echoGain) onAutomaticNote(echoFrequency.value, echoGain.value, echoPan?.value ?? 0);
   };
   echoCount?.on(emitEcho);
 
@@ -167,7 +172,7 @@ export async function createPlayer(
   const emitRainNote = () => {
     const impacts = rainImpacts?.value ?? 0;
     if (rainPlaying?.value && rainFrequency && impacts > previousImpacts) {
-      onAutomaticNote(rainFrequency.value, rainGain?.value ?? 0.625);
+      onAutomaticNote(rainFrequency.value, rainGain?.value ?? 0.625, rainPan?.value ?? 0);
     }
     previousImpacts = impacts;
   };

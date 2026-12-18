@@ -82,14 +82,23 @@ fn moonlight(uv: vec2<f32>, slope: vec2<f32>) -> vec3<f32> {
     let q = p + clamp(slope * 0.86, vec2(-0.09), vec2(0.09))
         + vec2(wave * (0.006 + 0.048 * smoothstep(-0.04, 0.14, y)), 0.002 * chop);
     let r = length(q);
-    let disc = 1.0 - smoothstep(0.062, 0.065, r);
+    let disc = 1.0 - smoothstep(0.053, 0.057, r);
+    let corona = 0.24 * exp(-abs(r - 0.067) * 750.0) + 0.07 * exp(-abs(r - 0.073) * 450.0);
+    let gold = mix(show.hot.rgb, vec3(1.0, 0.82, 0.55), 0.74);
+    // Broad moving bands of reflected light, in the same coordinates as
+    // the moon. Keep the middle dark enough to see a string in every skin.
+    let a = p.x + 0.21 * y + 0.16 * sin(y * 4.0 + t * 0.31) + 0.42 * slope.x;
+    let b = y + 0.26 * cos(a * 3.78 - t * 0.22) + 0.42 * slope.y;
+    let rays = sin(9.0 * a + b + t * 0.42) + sin(11.0 * b + 2.4 * a + t * 0.31);
+    let caustic = (0.016 + 0.048 / (1.0 + 45.0 * rays * rays)) * (0.63 + 0.37 * cos(6.0 * b + t * 0.41));
     let path = exp(-abs(q.x) * 18.0 - abs(y) * 3.9) * smoothstep(0.0, 0.09, y);
     let glitter = smoothstep(0.42, 0.85, wave + fine * 0.29);
     let pearl = mix(show.hot.rgb, show.cool.rgb, 0.16);
     let haze = exp(-r * 5.8);
     let veil = (1.0 - smoothstep(0.06, 0.77, length(uv - vec2(0.48, 0.39))));
-    return show.glance.rgb * (0.18 * veil + 0.36 * haze + path * (0.19 + 0.11 * wave))
-        + pearl * (disc * (0.69 + 0.09 * wave) + 0.33 * exp(-r * 15.0) + path * glitter * 0.72);
+    return show.glance.rgb * (0.18 * veil + 0.36 * haze + caustic + path * (0.19 + 0.11 * wave))
+        + gold * (corona + disc * (0.64 + 0.07 * wave + 0.045 * swell) + 0.25 * exp(-r * 14.0)
+            + path * glitter * 0.69) + pearl * disc * 0.15;
 }
 
 @fragment

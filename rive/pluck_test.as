@@ -3,6 +3,34 @@ import { Inputs, Note, Pluck } from "./pluck";
 
 export class PluckTests extends Tests {
     override run(): void {
+        test("the same pluck mirrors in stereo and downmixes to the mono voice", (expect) => {
+            let left = new StaticArray<f32>(512);
+            let right = new StaticArray<f32>(512);
+            let mono = new StaticArray<f32>(256);
+            for (let i = 0; i < 3; i++) {
+                let inputs = new Inputs();
+                let pluck = new Pluck();
+                pluck.init(48000, 256, i == 2 ? 1 : 2, inputs);
+                let note = new Note();
+                note.pan = i == 0 ? -0.3 : 0.3;
+                note.gain = 0.5;
+                inputs.notes.send(note);
+                pluck.process(i == 0 ? left : i == 1 ? right : mono, 256, 0);
+            }
+            let near = 0.0;
+            let far = 0.0;
+            for (let i = 0; i < 256; i++) {
+                let l = left[i * 2];
+                let r = left[i * 2 + 1];
+                near += Mathf.abs(l);
+                far += Mathf.abs(r);
+                expect.that(l).is(right[i * 2 + 1]);
+                expect.that(r).is(right[i * 2]);
+                expect.that(Math.abs(0.5 * (l + r) - mono[i])).lessThan(0.000001);
+            }
+            expect.that(near).greaterThan(far);
+        });
+
         test("a blue tail brush sustains longer at the same pitch", (expect) => {
             let inputs = new Inputs();
             let pluck = new Pluck();

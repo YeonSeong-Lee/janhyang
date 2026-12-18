@@ -258,7 +258,7 @@ export class Rain {
         }
     }
 
-    draw(renderer: Renderer, width: f64, height: f64, strings: Strings): void {
+    draw(renderer: Renderer, width: f64, height: f64, strings: Strings, pond: bool): void {
         if (!this.playing || width <= 0 || height <= 0) return;
         let forming = <f32>(1 - this.forming / FORM);
         if (forming <= 0) return;
@@ -308,11 +308,13 @@ export class Rain {
             ringY += dy;
             this.drop.neck(renderer, at.x, at.y, x - at.x, y - at.y, radius);
         }
-        if (flash > 0) {
+        // The pond already draws a single expanding ring at this strike.
+        if (!pond && flash > 0) {
             let at = Vector.xy(<f32>ringX, <f32>ringY);
             strings.drawGrip(renderer, at, 5 + (1 - flash) * 20, flash * (0.42 + this.gain * 0.6));
         }
-        this.drop.spray(renderer, ringX, ringY, this.nx, this.ny,
+        // Once airborne the spray no longer follows the vibrating string.
+        this.drop.spray(renderer, this.hitX, this.hitY, this.nx, this.ny,
             this.impactAge, this.gain, 2 * height / (FALL * FALL));
         if (line == null && this.impactAge >= 0.3) {
             // A light axial stretch at speed disappears at the apex.

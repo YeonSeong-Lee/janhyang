@@ -84,6 +84,9 @@
     <ViewModelPropertyNumber name="rainGain" id="0:172"/>
     <ViewModelPropertyNumber name="rainImpacts" id="0:173"/>
     <ViewModelPropertyNumber name="pondEnabled" id="0:176"/>
+    <ViewModelPropertyNumber name="notePan" id="0:300"/>
+    <ViewModelPropertyNumber name="echoPan" id="0:301"/>
+    <ViewModelPropertyNumber name="rainPan" id="0:302"/>
     <ViewModelInstance name="Default" id="0:41" exports="true">
         <ViewModelInstanceNumber viewModelPropertyId="0:42" propertyValue="0.5" id="0:119"/>
         <ViewModelInstanceNumber viewModelPropertyId="0:43" propertyValue="0.5" id="0:120"/>
@@ -120,6 +123,9 @@
         <ViewModelInstanceNumber viewModelPropertyId="0:172" propertyValue="0" id="0:174"/>
         <ViewModelInstanceNumber viewModelPropertyId="0:173" propertyValue="0" id="0:175"/>
         <ViewModelInstanceNumber viewModelPropertyId="0:176" propertyValue="0" id="0:177"/>
+        <ViewModelInstanceNumber viewModelPropertyId="0:300" propertyValue="0" id="0:303"/>
+        <ViewModelInstanceNumber viewModelPropertyId="0:301" propertyValue="0" id="0:304"/>
+        <ViewModelInstanceNumber viewModelPropertyId="0:302" propertyValue="0" id="0:305"/>
     </ViewModelInstance>
 </ViewModel>
 <!--

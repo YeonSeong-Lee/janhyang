@@ -16,7 +16,7 @@ export interface FallbackSound {
   /** Starts or resumes audio. Call it inside a user gesture. */
   unlock(): void;
   /** Plays one pluck. Silent until `unlock` has run once. */
-  play(frequency: number, gain: number): void;
+  play(frequency: number, gain: number, pan?: number): void;
   /** Holds every sound, playing or to come, until released. */
   hold(held: boolean): void;
 }
@@ -89,12 +89,22 @@ export function createFallbackSound(note: (message: string) => void): FallbackSo
         note(`fallback sound error: ${String(error)}`);
       }
     },
-    play(frequency, gain) {
+    play(frequency, gain, pan = 0) {
       if (held || !context || context.state === "closed" || !(frequency > 0)) return;
       try {
         const samples = renderPluck(context.sampleRate, frequency, gain);
-        const buffer = context.createBuffer(1, samples.length, context.sampleRate);
-        buffer.getChannelData(0).set(samples);
+        const buffer = context.createBuffer(pan ? 2 : 1, samples.length, context.sampleRate);
+        const left = buffer.getChannelData(0);
+        if (pan) {
+          // Mirror the per-voice balance in rive/pluck.as.
+          const right = buffer.getChannelData(1);
+          for (let i = 0; i < samples.length; i++) {
+            left[i] = samples[i] * (1 - pan);
+            right[i] = samples[i] * (1 + pan);
+          }
+        } else {
+          left.set(samples);
+        }
         const source = context.createBufferSource();
         source.buffer = buffer;
         source.connect(context.destination);

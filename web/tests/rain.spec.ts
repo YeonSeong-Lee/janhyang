@@ -12,6 +12,7 @@ declare global {
   interface Window {
     rainPeak(): number;
     rainDurations: number[];
+    rainBalances: number[];
   }
 }
 
@@ -43,9 +44,19 @@ function meterSound() {
 function useFallbackAudio() {
   navigator.serviceWorker.register = () => Promise.reject(new Error("registration blocked"));
   window.rainDurations = [];
+  window.rainBalances = [];
   const start = AudioBufferSourceNode.prototype.start;
   AudioBufferSourceNode.prototype.start = function (...args: Parameters<typeof start>) {
-    if (this.buffer && this.buffer.length > 1) window.rainDurations.push(this.buffer.duration);
+    if (this.buffer && this.buffer.length > 1) {
+      window.rainDurations.push(this.buffer.duration);
+      const left = this.buffer.getChannelData(0);
+      const right = this.buffer.numberOfChannels === 2 ? this.buffer.getChannelData(1) : left;
+      let balance = 0;
+      for (let i = 0; i < Math.min(1024, left.length); i++) {
+        balance += Math.abs(right[i]) - Math.abs(left[i]);
+      }
+      window.rainBalances.push(balance);
+    }
     return start.apply(this, args);
   };
 }
@@ -84,6 +95,8 @@ test("a new string drawn low on the water rings when the drop reaches it", async
   // The upper string repeats as the bead bounces. The longer one below sounds lower.
   expect(notes[1]).toBe(notes[0]);
   expect(notes.at(-1)).toBeGreaterThan(notes[0]);
+  // Both drawn strings are entirely left of centre.
+  expect(await page.evaluate(() => window.rainBalances.every(value => value < 0))).toBe(true);
   await expect(page.locator("#share")).toBeHidden();
 });
 

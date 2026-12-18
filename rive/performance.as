@@ -571,9 +571,9 @@ export class Performance {
         return this.phrase.playing;
     }
 
-    draw(renderer: Renderer): void {
+    draw(renderer: Renderer, pond: bool): void {
         this.strings.draw(renderer);
-        if (this.rain.playing) this.rain.draw(renderer, this.width, this.height, this.strings);
+        if (this.rain.playing) this.rain.draw(renderer, this.width, this.height, this.strings, pond);
         else this.guide.draw(renderer, this.strings);
         let selected = this.selected;
         if (this.showSelection && selected != null) {

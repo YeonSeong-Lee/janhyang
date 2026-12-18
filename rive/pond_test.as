@@ -1,4 +1,5 @@
 import { Pond, Stroke } from "./pond";
+import { Wake } from "./wake";
 import { Tests } from "rive/test";
 import { Performance } from "./performance";
 import { Main } from "./main";
@@ -22,6 +23,22 @@ function tap(p: Performance, degree: i32): void {
 
 export class PondTests extends Tests {
     override run(): void {
+        test("wake history uses elapsed time, stays bounded and resets on resize", (expect) => {
+            let slow = new Wake(false);
+            let fast = new Wake(true);
+            for (let i = 0; i < 30; i++) {
+                slow.advance(1.0 / 60, i, 120, 0, 0);
+                fast.advance(1.0 / 120, i, 120, 0, 0);
+                fast.advance(1.0 / 120, i + 0.5, 120, 0, 0);
+            }
+            expect.that(slow.count).is(15);
+            expect.that(fast.count).is(slow.count);
+            for (let i = 0; i < 120; i++) fast.advance(1.0 / 60, 0, i, 1, 0);
+            expect.that(fast.count).is(24);
+            fast.reset();
+            expect.that(fast.count).is(0);
+        });
+
         test("both koi play moving strings from contact without changing the take or letter", (expect) => {
             let main = new Main();
             main.standalone = true;

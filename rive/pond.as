@@ -1,6 +1,7 @@
 // Live notes steer the koi. During rests they can brush the strings
 // themselves, without feeding those notes back into their own steering.
-import { Strings, StringLine } from "./strings";
+import { Strings, StringLine, withAlpha } from "./strings";
+import { Wake } from "./wake";
 import { StringContact } from "./contact";
 import { Brocade } from "./brocade";
 import { Color } from "rive/color";
@@ -10,7 +11,6 @@ import { Path } from "rive/path";
 import { Renderer } from "rive/renderer";
 import { Vector } from "rive/vector";
 import { skin } from "./skin";
-import { withAlpha } from "./strings";
 
 function point(x: f64, y: f64): Vector {
     return Vector.xy(<f32>x, <f32>y);
@@ -74,6 +74,7 @@ class Koi {
     touchY: f64 = 0;
     rest: f64 = 0;
     private art: Brocade;
+    wake: Wake;
 
     constructor(answer: bool) {
         this.answer = answer;
@@ -81,10 +82,12 @@ class Koi {
         this.angle = answer ? -2.6 : -0.68;
         this.phase = answer ? 2.4 : 0;
         this.art = new Brocade(answer);
+        this.wake = new Wake(answer);
     }
 
     resize(w: f64, h: f64, oldW: f64, oldH: f64): void {
         this.pass = 0;
+        this.wake.reset();
         if (oldW > 0 && oldH > 0) {
             this.x *= w / oldW;
             this.y *= h / oldH;
@@ -163,6 +166,7 @@ class Koi {
         this.phase += dt * (3.1 + speed * 9);
         this.x = Math.max(0, Math.min(w, this.x + Math.cos(this.angle) * speed * size * dt));
         this.y = Math.max(0, Math.min(h, this.y + Math.sin(this.angle) * speed * size * dt));
+        this.wake.advance(dt, this.x, this.y, this.angle, this.phase);
     }
 
     private bend(): f64 { return 6.4 * Math.sin(this.phase) + 13 * this.stroke.shoulder; }
@@ -358,6 +362,13 @@ export class Pond {
             p.reset();
             p.moveTo(point(x, y));
             p.lineTo(point(x + 0.1, y));
+            if (i % 4 == 0) {
+                this.paint.thickness = <f32>(unit * (3 + 6 * light));
+                this.paint.feather = this.paint.thickness;
+                this.paint.color = withAlpha(tint, <i32>(42 * light));
+                renderer.drawPath(p, this.paint);
+                this.paint.feather = 0;
+            }
             this.paint.thickness = <f32>(unit * (0.8 + light * 1.2));
             this.paint.color = withAlpha(tint, <i32>(26 + 119 * light * light));
             renderer.drawPath(p, this.paint);
@@ -414,6 +425,8 @@ export class Pond {
     draw(renderer: Renderer): void {
         let unit = this.unit;
         this.lights(renderer, unit);
+        this.reply.wake.draw(renderer, unit);
+        this.lead.wake.draw(renderer, unit);
         this.reply.draw(renderer, unit, this.time);
         this.lead.draw(renderer, unit, this.time);
         let p = this.path;
@@ -428,8 +441,22 @@ export class Pond {
             let x = ring.x;
             let y = ring.y;
             this.circle(x, y, radius);
-            this.paint.color = withAlpha(tint, <i32>(205 * left * left));
-            this.paint.thickness = <f32>(0.6 + left * 1.6);
+            this.paint.color = withAlpha(tint, <i32>(185 * left * left));
+            this.paint.thickness = <f32>(0.5 + left);
+            renderer.drawPath(p, this.paint);
+            if (!ring.koi) continue;
+            // Only a fish touching the wire sets off coloured sparks.
+            p.reset();
+            for (let j = 0; j < 15; j++) {
+                let angle = j * 2.39996 + 0.38 * t;
+                let r = radius * (0.48 + 0.18 * (j % 5));
+                let dx = Math.cos(angle);
+                let dy = Math.sin(angle);
+                p.moveTo(point(x + r * dx, y + r * dy));
+                p.lineTo(point(x + (r + unit * left) * dx, y + (r + unit * left) * dy));
+            }
+            this.paint.thickness = <f32>(unit * (0.55 + 0.95 * left));
+            this.paint.color = withAlpha(tint, <i32>(220 * left * left * Math.min(1, t * 14)));
             renderer.drawPath(p, this.paint);
         }
     }

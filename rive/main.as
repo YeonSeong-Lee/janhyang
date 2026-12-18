@@ -75,6 +75,9 @@ export class Main extends Layout {
     echoCountProperty: PropertyNumber? = null;
     echoFrequencyProperty: PropertyNumber? = null;
     echoGainProperty: PropertyNumber? = null;
+    echoPanProperty: PropertyNumber? = null;
+    notePanProperty: PropertyNumber? = null;
+    rainPanProperty: PropertyNumber? = null;
     cancelSerial: f64 = 0;
     // The received letter last handed to the performance.
     letterIn: string = "";
@@ -134,7 +137,7 @@ export class Main extends Layout {
             let duet = this.soundStarts > 0 && this.performance.koiTurn;
             pond.advance(seconds, duet ? this.performance.strings : null);
             if (pond.hit) {
-                this.send(pond.frequency, pond.gain, pond.blue);
+                this.send(pond.frequency, pond.gain, pond.hitX, this.echoPanProperty, pond.blue);
                 this.automaticNote(pond.frequency, pond.gain);
                 this.medium.drop(pond.hitX, pond.hitY);
             }
@@ -145,7 +148,7 @@ export class Main extends Layout {
         for (let i = 0; i < echoes.length; i++) this.soundEcho(echoes[i]);
         let rain = this.performance.rain;
         if (rain.hit) {
-            this.send(rain.frequency, rain.gain);
+            this.send(rain.frequency, rain.gain, rain.hitX, this.rainPanProperty);
             if (pond != null) pond.listen(rain.hitX, rain.hitY, rain.gain, false);
             this.medium.drop(rain.hitX, rain.hitY);
         }
@@ -180,6 +183,9 @@ export class Main extends Layout {
             this.echoCountProperty = model.getNumber("echoCount");
             this.echoFrequencyProperty = model.getNumber("echoFrequency");
             this.echoGainProperty = model.getNumber("echoGain");
+            this.echoPanProperty = model.getNumber("echoPan");
+            this.notePanProperty = model.getNumber("notePan");
+            this.rainPanProperty = model.getNumber("rainPan");
         }
         let cancel = this.cancelProperty;
         if (cancel != null && cancel.value != this.cancelSerial) {
@@ -288,7 +294,7 @@ export class Main extends Layout {
     private soundNote(struck: Struck): void {
         let pond = this.pond;
         if (pond != null) pond.listen(struck.x, struck.y, struck.strength, false);
-        this.send(struck.frequency, 0.25 + 0.75 * struck.strength);
+        this.send(struck.frequency, 0.25 + 0.75 * struck.strength, struck.x, this.notePanProperty);
     }
 
     // An answer has no floor under its loudness, so it stays behind the note
@@ -297,7 +303,7 @@ export class Main extends Layout {
     private soundEcho(struck: Struck): void {
         let pond = this.pond;
         if (pond != null) pond.listen(struck.x, struck.y, struck.strength, true);
-        this.send(struck.frequency, struck.strength);
+        this.send(struck.frequency, struck.strength, struck.x, this.echoPanProperty);
         this.automaticNote(struck.frequency, struck.strength);
     }
 
@@ -312,7 +318,11 @@ export class Main extends Layout {
         count.value += 1;
     }
 
-    private send(frequency: f64, gain: f64, tail: bool = false): void {
+    private send(frequency: f64, gain: f64, x: f64, balance: PropertyNumber?, tail: bool = false): void {
+        let width = this.medium.width;
+        let pan = width > 0 ? 0.32 * Math.max(-1, Math.min(1, 2 * x / width - 1)) : 0;
+        this.note.pan = <f32>pan;
+        if (balance != null) balance.value = pan;
         this.note.tail = tail ? 1 : 0;
         this.note.frequency = <f32>frequency;
         this.note.gain = <f32>gain;
@@ -465,7 +475,7 @@ export class Main extends Layout {
         let pond = this.pond;
         medium.show(renderer, this.debug, pond != null ? pond.time : -1);
         if (pond != null) pond.draw(renderer);
-        this.performance.draw(renderer);
+        this.performance.draw(renderer, pond != null);
         if (this.standalone) {
             this.dock.draw(renderer);
             let layout = this.dock.layout;
