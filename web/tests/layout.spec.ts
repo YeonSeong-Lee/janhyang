@@ -5,24 +5,31 @@ test("intro ripples travel during playback and rest after the first touch or wit
   await page.goto("/");
   const playback = page.locator("#playback");
   const ripples = page.locator(".water-ripples");
+  const wave = page.locator(".title-wave");
   const crest = ripples.locator(":scope > :first-child");
   const position = () => crest.evaluate(el => getComputedStyle(el).transform);
   const resting = () => ripples.evaluate(el => el.getAnimations({ subtree: true }).every(a => a.playState === "paused"));
 
   await expect(playback).toHaveAttribute("data-phase", "playing");
+  await expect(wave).toHaveCSS("animation-play-state", "running");
+  await expect(wave.locator("polyline")).toHaveAttribute("stroke-width", "1.5");
   const start = await position();
   await expect.poll(position).not.toBe(start);
   await playback.click();
   await expect.poll(resting).toBe(true);
+  await expect(wave).toHaveCSS("animation-play-state", "paused");
   await playback.click();
   await expect.poll(resting).toBe(false);
   await page.locator("#stage").click({ position: { x: 60, y: 100 } });
   await expect(page.locator(".water-intro")).toHaveCSS("opacity", "0");
+  await expect(wave).toHaveCSS("animation-play-state", "paused");
   await expect.poll(resting).toBe(true);
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
   await expect(playback).toHaveAttribute("data-phase", "idle");
+  await expect(wave).toHaveCSS("animation-name", "none");
+  await expect(wave).toHaveCSS("clip-path", "none");
   const still = await position();
   await playback.click();
   await expect(playback).toHaveAttribute("data-phase", "playing");

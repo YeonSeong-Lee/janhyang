@@ -44,7 +44,7 @@
         </ScriptedLayout>
     </LayoutComponent>
     <StateMachine name="State Machine 1" id="0:7">
-        <StateMachineLayer name="Layer 1" id="0:8"><AnyState id="0:116"/><ExitState id="0:117"/><EntryState id="0:118"/></StateMachineLayer>
+        <StateMachineLayer name="Layer 1" id="0:8"><AnyState y="120" id="0:116"/><ExitState x="260" id="0:117"/><EntryState id="0:118"/></StateMachineLayer>
     </StateMachine>
 </Artboard>
 <ScriptAsset file="main.as" name="main" id="0:80" codeFileId="0:141"/>
@@ -141,7 +141,8 @@
 <!-- Title: the name, shown once at the start and then gone for good. -->
 <Artboard isComponent="true" defaultStateMachineId="0:515" viewModelId="0:520"
           viewModelInstanceId="0:522" width="420" height="88" x="1400" y="0"
-          name="Title" id="0:500">
+          name="Title" id="0:500" styleId="0:170000">
+    <LayoutComponentStyle name="Title Style" id="0:170000"/>
     <Node x="210" y="40" opacity="0" name="Lockup" id="0:501">
         <!-- "Ripplestring" set in Lora Regular 40pt, kerned, with 1.5pt letter
              spacing, and turned into outlines so no font ships in the .riv:
@@ -678,38 +679,38 @@
                 <StraightVertex x="-45" y="-0.43" id="0:155113"/>
                 <StraightVertex x="-42" y="-0.48" id="0:155114"/>
                 <StraightVertex x="-39" y="-0.10" id="0:155115"/>
-                <StraightVertex x="-36" y="0.55" id="0:155116"/>
-                <StraightVertex x="-33" y="1.01" id="0:155117"/>
-                <StraightVertex x="-30" y="0.78" id="0:155118"/>
-                <StraightVertex x="-27" y="-0.20" id="0:155119"/>
-                <StraightVertex x="-24" y="-1.33" id="0:155120"/>
-                <StraightVertex x="-21" y="-1.70" id="0:155121"/>
-                <StraightVertex x="-18" y="-0.82" id="0:155122"/>
-                <StraightVertex x="-15" y="0.89" id="0:155123"/>
-                <StraightVertex x="-12" y="2.20" id="0:155124"/>
-                <StraightVertex x="-9" y="2.04" id="0:155125"/>
-                <StraightVertex x="-6" y="0.36" id="0:155126"/>
-                <StraightVertex x="-3" y="-1.69" id="0:155127"/>
-                <StraightVertex x="0" y="-2.60" id="0:155128"/>
-                <StraightVertex x="3" y="-1.69" id="0:155129"/>
-                <StraightVertex x="6" y="0.36" id="0:155130"/>
-                <StraightVertex x="9" y="2.04" id="0:155131"/>
-                <StraightVertex x="12" y="2.20" id="0:155132"/>
-                <StraightVertex x="15" y="0.89" id="0:155133"/>
-                <StraightVertex x="18" y="-0.82" id="0:155134"/>
-                <StraightVertex x="21" y="-1.70" id="0:155135"/>
-                <StraightVertex x="24" y="-1.33" id="0:155136"/>
-                <StraightVertex x="27" y="-0.20" id="0:155137"/>
-                <StraightVertex x="30" y="0.78" id="0:155138"/>
-                <StraightVertex x="33" y="1.01" id="0:155139"/>
-                <StraightVertex x="36" y="0.55" id="0:155140"/>
-                <StraightVertex x="39" y="-0.10" id="0:155141"/>
-                <StraightVertex x="42" y="-0.48" id="0:155142"/>
-                <StraightVertex x="45" y="-0.43" id="0:155143"/>
-                <StraightVertex x="48" y="-0.15" id="0:155144"/>
-                <StraightVertex x="51" y="0.11" id="0:155145"/>
-                <StraightVertex x="54" y="0.20" id="0:155146"/>
-                <StraightVertex x="57" y="0.13" id="0:155147"/>
+                <StraightVertex x="-36" y="0.35" id="0:155116"/>
+                <StraightVertex x="-33" y="0.65" id="0:155117"/>
+                <StraightVertex x="-30" y="0.55" id="0:155118"/>
+                <StraightVertex x="-27" y="0.05" id="0:155119"/>
+                <StraightVertex x="-24" y="-0.7" id="0:155120"/>
+                <StraightVertex x="-21" y="-1.25" id="0:155121"/>
+                <StraightVertex x="-18" y="-0.85" id="0:155122"/>
+                <StraightVertex x="-15" y="0.52" id="0:155123"/>
+                <StraightVertex x="-12" y="2.12" id="0:155124"/>
+                <StraightVertex x="-9" y="2.48" id="0:155125"/>
+                <StraightVertex x="-6" y="0.9" id="0:155126"/>
+                <StraightVertex x="-3" y="-2.05" id="0:155127"/>
+                <StraightVertex y="-3.95" id="0:155128"/>
+                <StraightVertex x="3" y="-3.2" id="0:155129"/>
+                <StraightVertex x="6" y="-0.38" id="0:155130"/>
+                <StraightVertex x="9" y="2.41" id="0:155131"/>
+                <StraightVertex x="12" y="3.18" id="0:155132"/>
+                <StraightVertex x="15" y="1.65" id="0:155133"/>
+                <StraightVertex x="18" y="-0.88" id="0:155134"/>
+                <StraightVertex x="21" y="-2.34" id="0:155135"/>
+                <StraightVertex x="24" y="-1.76" id="0:155136"/>
+                <StraightVertex x="27" y="0.18" id="0:155137"/>
+                <StraightVertex x="30" y="1.65" id="0:155138"/>
+                <StraightVertex x="33" y="1.42" id="0:155139"/>
+                <StraightVertex x="36" y="-0.18" id="0:155140"/>
+                <StraightVertex x="39" y="-1.19" id="0:155141"/>
+                <StraightVertex x="42" y="-0.76" id="0:155142"/>
+                <StraightVertex x="45" y="0.4" id="0:155143"/>
+                <StraightVertex x="48" y="0.82" id="0:155144"/>
+                <StraightVertex x="51" y="0.08" id="0:155145"/>
+                <StraightVertex x="54" y="-0.45" id="0:155146"/>
+                <StraightVertex x="57" y="-0.26" id="0:155147"/>
                 <StraightVertex x="60" y="0.02" id="0:155148"/>
                 <StraightVertex x="63" y="-0.05" id="0:155149"/>
                 <StraightVertex x="66" y="-0.06" id="0:155150"/>
@@ -720,7 +721,7 @@
                 <StraightVertex x="81" y="0.00" id="0:155155"/>
                 <StraightVertex x="84" y="-0.00" id="0:155156"/>
             </PointsPath>
-            <Stroke thickness="1.25" cap="round" join="round" name="Stroke" id="0:153943">
+            <Stroke thickness="1.5" cap="round" join="round" name="Stroke" id="0:153943">
                 <LinearGradient startX="-84" startY="0" endX="84" endY="0" name="C" id="0:153944">
                     <GradientStop colorValue="008FD8F0" position="0" id="0:155002"/>
                     <GradientStop colorValue="B38FD8F0" position="0.5" id="0:155003"/>
@@ -795,11 +796,11 @@
     </LinearAnimation>
     <StateMachine name="Title Machine" id="0:515">
         <StateMachineLayer name="Presence" id="0:516">
-            <AnyState id="0:153966"/><ExitState id="0:153967"/>
+            <AnyState y="140" id="0:153966"/><ExitState x="540" y="140" id="0:153967"/>
             <EntryState id="0:153968"><StateTransition stateToId="0:517" id="0:153969"/></EntryState>
-            <AnimationState animationId="0:510" id="0:517">
+            <AnimationState animationId="0:510" x="240" id="0:517">
                 <StateTransition stateToId="0:519" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100" id="0:153970"/>
-                <StateTransition stateToId="0:519" duration="700" id="0:153976">
+                <StateTransition stateToId="0:519" duration="500" id="0:153976">
                     <TransitionViewModelCondition id="0:155249">
                         <TransitionPropertyViewModelComparator id="0:155250"><BindablePropertyBoolean id="0:155251">
                             <DataBindContext sourcePathIds="0:520-0:521" propertyKey="634" id="0:155252"/>
@@ -808,7 +809,7 @@
                     </TransitionViewModelCondition>
                 </StateTransition>
             </AnimationState>
-            <AnimationState animationId="0:511" id="0:519"/>
+            <AnimationState animationId="0:511" x="540" id="0:519"/>
         </StateMachineLayer>
     </StateMachine>
 </Artboard>
@@ -831,7 +832,8 @@
 -->
 <Artboard isComponent="true" defaultStateMachineId="0:555" viewModelId="0:570"
           viewModelInstanceId="0:575" width="56" height="56" x="1400" y="160"
-          name="DockButton" id="0:530">
+          name="DockButton" id="0:530" styleId="0:171000">
+    <LayoutComponentStyle name="Dock Style" id="0:171000"/>
     <!-- A play triangle with softened corners, nudged right to sit optically centred. -->
     <Node x="28" y="28" name="Icon Phrase" id="0:531">
         <Shape x="1.5" y="0" name="Play" id="0:532">
@@ -893,10 +895,10 @@
                 <StraightVertex x="9" y="-8" id="0:186"/><StraightVertex x="7" y="-3" id="0:187"/>
             </PointsPath>
             <PointsPath isClosed="false" name="Centre drop" id="0:165100">
-                <StraightVertex x="3" y="-10" id="0:165101"/><StraightVertex x="-2" y="2" id="0:165102"/>
+                <StraightVertex x="0.5" y="-2" id="0:165101"/><StraightVertex x="-2" y="4" id="0:165102"/>
             </PointsPath>
-            <PointsPath isClosed="false" name="String" id="0:188">
-                <StraightVertex x="-10" y="6" id="0:189"/><StraightVertex x="-4" y="8" radius="2" id="0:190"/><StraightVertex x="10" y="5" id="0:191"/>
+            <PointsPath isClockwise="false" name="String" id="0:188">
+                <StraightVertex x="-10" y="6" id="0:189"/><CubicDetachedVertex inRotation="3.141593" inDistance="3.7" outDistance="2.4" x="-2" y="8.5" id="0:190"/><StraightVertex x="10" y="5" id="0:191"/>
             </PointsPath>
             <Stroke thickness="2" cap="round" join="round" name="Stroke" id="0:192"><SolidColor colorValue="EBE8F6FF" name="C" id="0:193"/></Stroke>
         </Shape>
@@ -998,9 +1000,9 @@
     </LinearAnimation>
     <StateMachine name="Button Machine" id="0:555">
         <StateMachineLayer name="Look" id="0:556">
-            <AnyState id="0:154126"/><ExitState id="0:154127"/>
+            <AnyState y="120" id="0:154126"/><ExitState y="240" id="0:154127"/>
             <EntryState id="0:154128"><StateTransition stateToId="0:557" id="0:154129"/></EntryState>
-            <AnimationState animationId="0:545" id="0:557">
+            <AnimationState animationId="0:545" x="240" id="0:557">
                 <StateTransition stateToId="0:559" duration="60" id="0:154130">
                     <TransitionViewModelCondition id="0:154131">
                         <TransitionPropertyViewModelComparator id="0:154132"><BindablePropertyBoolean id="0:154133">
@@ -1018,7 +1020,7 @@
                     </TransitionViewModelCondition>
                 </StateTransition>
             </AnimationState>
-            <AnimationState animationId="0:546" id="0:558">
+            <AnimationState animationId="0:546" x="560" id="0:558">
                 <StateTransition stateToId="0:559" duration="60" id="0:154142">
                     <TransitionViewModelCondition id="0:154143">
                         <TransitionPropertyViewModelComparator id="0:154144"><BindablePropertyBoolean id="0:154145">
@@ -1036,7 +1038,7 @@
                     </TransitionViewModelCondition>
                 </StateTransition>
             </AnimationState>
-            <AnimationState animationId="0:547" id="0:559">
+            <AnimationState animationId="0:547" x="400" y="180" id="0:559">
                 <StateTransition stateToId="0:558" duration="140" id="0:154154">
                     <TransitionViewModelCondition id="0:154155">
                         <TransitionPropertyViewModelComparator id="0:154156"><BindablePropertyBoolean id="0:154157">
@@ -1051,7 +1053,7 @@
                         <TransitionValueBooleanComparator value="true" id="0:154164"/>
                     </TransitionViewModelCondition>
                 </StateTransition>
-                <StateTransition stateToId="0:557" duration="220" id="0:154165">
+                <StateTransition stateToId="0:557" duration="160" id="0:154165">
                     <TransitionViewModelCondition id="0:154166">
                         <TransitionPropertyViewModelComparator id="0:154167"><BindablePropertyBoolean id="0:154168">
                             <DataBindContext sourcePathIds="0:570-0:573" propertyKey="634" id="0:154169"/>
@@ -1068,9 +1070,9 @@
             </AnimationState>
         </StateMachineLayer>
         <StateMachineLayer name="Lit" id="0:560">
-            <AnyState id="0:154176"/><ExitState id="0:154177"/>
+            <AnyState y="140" id="0:154176"/><ExitState x="540" y="140" id="0:154177"/>
             <EntryState id="0:154178"><StateTransition stateToId="0:561" id="0:154179"/></EntryState>
-            <AnimationState animationId="0:548" id="0:561">
+            <AnimationState animationId="0:548" x="240" id="0:561">
                 <StateTransition stateToId="0:562" duration="240" id="0:154180">
                     <TransitionViewModelCondition id="0:154181">
                         <TransitionPropertyViewModelComparator id="0:154182"><BindablePropertyBoolean id="0:154183">
@@ -1080,8 +1082,8 @@
                     </TransitionViewModelCondition>
                 </StateTransition>
             </AnimationState>
-            <AnimationState animationId="0:549" id="0:562">
-                <StateTransition stateToId="0:561" duration="360" id="0:154186">
+            <AnimationState animationId="0:549" x="540" id="0:562">
+                <StateTransition stateToId="0:561" duration="240" id="0:154186">
                     <TransitionViewModelCondition id="0:154187">
                         <TransitionPropertyViewModelComparator id="0:154188"><BindablePropertyBoolean id="0:154189">
                             <DataBindContext sourcePathIds="0:570-0:574" propertyKey="634" id="0:154190"/>
@@ -1092,7 +1094,7 @@
             </AnimationState>
         </StateMachineLayer>
         <StateMachineLayer name="Icon" id="0:563">
-            <AnyState id="0:154192">
+            <AnyState x="100" y="200" id="0:154192">
                 <StateTransition stateToId="0:228" id="0:229">
                     <TransitionViewModelCondition id="0:230">
                         <TransitionPropertyViewModelComparator id="0:231"><BindablePropertyNumber id="0:232">
@@ -1134,13 +1136,13 @@
                     </TransitionViewModelCondition>
                 </StateTransition>
             </AnyState>
-            <ExitState id="0:154217"/>
-            <EntryState id="0:154218"><StateTransition stateToId="0:564" id="0:154219"/></EntryState>
-            <AnimationState animationId="0:550" id="0:564"/>
-            <AnimationState animationId="0:551" id="0:565"/>
-            <AnimationState animationId="0:552" id="0:566"/>
-            <AnimationState animationId="0:553" id="0:567"/>
-            <AnimationState animationId="0:212" id="0:228"/>
+            <ExitState x="100" y="400" id="0:154217"/>
+            <EntryState x="100" id="0:154218"><StateTransition stateToId="0:564" id="0:154219"/></EntryState>
+            <AnimationState animationId="0:550" x="480" id="0:564"/>
+            <AnimationState animationId="0:551" x="480" y="100" id="0:565"/>
+            <AnimationState animationId="0:552" x="480" y="200" id="0:566"/>
+            <AnimationState animationId="0:553" x="480" y="300" id="0:567"/>
+            <AnimationState animationId="0:212" x="480" y="400" id="0:228"/>
         </StateMachineLayer>
     </StateMachine>
 </Artboard>

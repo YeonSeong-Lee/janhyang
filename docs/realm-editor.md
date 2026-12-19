@@ -2,7 +2,7 @@
 
 **한 가지만 고친다면 [제목 아래 물결](#2-제목-아래에-직접-연주한-음의-잔향-그리기)을 추천합니다.** 직접 연주한 한 음이 어떤 모양으로 잦아드는지 관찰하고, 그 특징을 제목에 남겨 보세요.
 
-12월 15일에 코드로 빗줄기를 세 획으로 바꾸고 원판의 불투명도를 높였습니다. 아래 버튼 이미지는 12월 14일의 변경 전 모습입니다. `rive/build/Realm-390x844.png`에서 새 모양을 볼 수 있습니다. 제출 글에는 Editor에서 직접 바꾼 부분만 손작업으로 적으세요.
+12월 19일에 AI 도움을 받아 제목 물결, 빗방울 아이콘, 버튼 전환을 다듬고 상태 머신의 노드를 정리했습니다. 아래 이미지는 변경 전 모습입니다. 출품할 때는 직접 편집한 부분과 AI가 도운 부분을 구분해 적으세요.
 
 ## 작업 사본 열기
 
@@ -18,23 +18,23 @@
 | --- | --- | --- | --- |
 | ![물방울 윤곽](assets/realm-editor/skin-2x.png) | ![두 빗줄기와 현](assets/realm-editor/rain-2x.png) | ![눌려서 작아진 원판](assets/realm-editor/rain-press-2x.png) | ![켜진 빛 테두리](assets/realm-editor/rain-on-2x.png) |
 
-**선택 경로** `DockButton → Icon Rain → Rain on a string` · [현재 경로와 선 굵기](../rive/scene.rml#L876)
+**선택 경로** `DockButton → Icon Rain → Rain on a string` · [현재 경로와 선 굵기](../rive/scene.rml#L889)
 
 1. Animate에서 `Show Rain`과 `Show Skin`을 번갈아 보세요. 기본 화면에는 재생 삼각형만 보일 수 있습니다. Design으로 돌아와 Hierarchy에서 `String` 경로를 선택하고 `Enter`로 [점 편집](https://rive.app/docs/editor/fundamentals/edit-vertices)을 엽니다.
-2. `String`의 양 끝은 유지하고, 가운데 꺾인 점을 가운데 빗줄기 끝 바로 아래로 옮겨 보세요. 지금은 직선으로 이어진 점입니다. Inspector에서 이 점만 `Asymmetric`으로 바꾸고 왼쪽 손잡이를 오른쪽보다 길게 당겨 보세요. 현이 방울 아래에서 살짝 휘는 정도가 좋습니다.
-3. `Centre drop`을 현에 거의 닿은 짧은 점으로 바꿔 보고, `Left drop`과 `Right drop`은 기울기를 유지해 보세요. 기존 굵기 2와 둥근 끝을 출발점으로 삼으세요. 네 번째 버튼의 물방울 윤곽은 유지합니다.
+2. `String`의 가운데 점은 짧은 빗줄기 바로 아래에 있습니다. 왼쪽 손잡이 길이는 3.7, 오른쪽은 2.4입니다. 양 끝을 고정한 채 손잡이로 현의 휘어짐을 조정하세요.
+3. `Centre drop` 끝과 현 사이의 틈을 확인하세요. 세 획은 굵기 2에 끝이 둥글고, 양옆 빗줄기는 가운데보다 높은 곳에서 끝납니다.
 
 **확인** 실제 크기인 56×56에서 두 아이콘을 나란히 봅니다. 다섯 번째 버튼에서 방울과 현 사이의 틈이 남고, 켰을 때도 빛 테두리 안에서 세 획이 구분되면 충분합니다.
 
 ## 2. 제목 아래에 직접 연주한 음의 잔향 그리기
 
-![현재 Intro 120프레임의 제목과 물결](assets/realm-editor/title.png)
+![편집 전 Intro 120프레임의 제목과 물결](assets/realm-editor/title.png)
 
-**선택 경로** `Title → Lockup → Ripple → Wave` · [현재 물결](../rive/scene.rml#L652) · [Intro 키](../rive/scene.rml#L727)
+**선택 경로** `Title → Lockup → Ripple → Wave` · [현재 물결](../rive/scene.rml#L664) · [Intro 키](../rive/scene.rml#L739)
 
 1. 먼저 `main`에서 현 한 줄을 당겼다가 놓으세요. 처음 크게 흔들리는 부분과 마지막에 가늘게 남는 떨림을 관찰합니다.
 2. `Title`에서 Animate의 `Intro`를 **120프레임**에 맞추면 선 전체를 볼 수 있어요. 0프레임에는 제목이 투명하고 선의 시작점과 끝점이 겹칩니다.
-3. Design에서 `Wave`를 선택하고 `Enter`를 누르세요. 57개 점 중 가운데 봉우리와 양옆의 굴곡부터 다듬습니다. 지금은 좌우가 대칭입니다. 한쪽은 빨리 잦아들고 반대쪽은 작은 떨림이 한 번 더 남게 그려 보세요. 양 끝의 투명한 그라데이션과 `Word` 글자 외곽선은 유지합니다.
+3. Design에서 `Wave`를 선택하고 `Enter`를 누르세요. 57개 점으로 그린 물결은 왼쪽에서 먼저 잦아들고 오른쪽에 작은 떨림이 남습니다. 선 굵기는 1.5입니다. 양 끝의 투명한 그라데이션과 `Word` 글자 외곽선은 유지합니다.
 4. Animate로 돌아와 `Ripple → Stroke → Draw`의 [Trim 시작·끝 값](https://rive.app/docs/editor/manipulating-shapes/trim-path)을 확인하세요. 선 모양을 바꾸면 길이의 중간점도 움직입니다. 선이 글자 한가운데에서 퍼져 보이는지 36~120프레임을 천천히 재생해 보세요.
 
 **확인** 제목이 작아지는 세로 화면에서 물결이 글자의 아래쪽과 닿지 않고, 첫 현을 그을 때 시선이 자연스럽게 연주 위치로 옮겨 가는지 봅니다.
@@ -43,13 +43,13 @@
 
 ## 3. 연주하면서 걸리는 전환만 조정하기
 
-아래는 현재 파일의 값과 비교용 제안입니다. 한 번에 한 항목씩 바꾸고, 실제 연주에서 차이가 분명한 것만 남기세요.
+아래는 단독판에 적용한 값입니다. 웹과 토스의 제목과 조작부는 HTML로 표시하므로 모양을 바꾸면 [SVG](../web/index.html)와 [전환 시간](../web/src/interface.css)도 함께 확인하세요.
 
-| 느껴지는 문제 | Animate에서 찾을 곳 | 먼저 시험할 변경 |
+| 확인할 동작 | Animate에서 찾을 곳 | 적용값 |
 | --- | --- | --- |
-| 첫 음을 냈는데 제목에 계속 시선이 간다 | [`Title Machine → Presence → Intro → Gone`](../rive/scene.rml#L785) | `quiet = true`인 전환만 700ms에서 500ms로 줄여 봅니다. 손대지 않았을 때 `Intro`가 330프레임까지 재생되는 경로는 유지합니다. |
-| 버튼 밖에서 손을 뗐는데 눌린 모양이 오래 남는다 | [`Button Machine → Look`](../rive/scene.rml#L985) | `Press → Rest`를 220ms에서 160ms로 줄여 보세요. 포인터가 버튼 위에 남을 때의 `Press → Hover`는 140ms입니다. 두 경우를 따로 확인합니다. |
-| 빗방울을 껐는데 켜져 있는 것처럼 보인다 | [`Button Machine → Lit`](../rive/scene.rml#L1056) | `On → Off`를 360ms에서 240ms로 줄여 보세요. `Off → On`은 이미 240ms입니다. 재생·누르기 연주 버튼도 같은 전환을 씁니다. |
+| 첫 연주 | [`Title Machine → Presence → Intro → Gone`](../rive/scene.rml#L797) | `quiet = true`일 때 500ms에 걸쳐 제목이 사라집니다. 그대로 두면 `Intro`가 330프레임까지 재생됩니다. |
+| 버튼에서 손 떼기 | [`Button Machine → Look`](../rive/scene.rml#L1002) | `Press → Rest`는 160ms, 포인터가 버튼 위에 남는 `Press → Hover`는 140ms입니다. |
+| 빗방울 켜기와 끄기 | [`Button Machine → Lit`](../rive/scene.rml#L1072) | `On → Off`와 `Off → On` 모두 240ms입니다. 재생·누르기 연주 버튼도 같은 전환을 씁니다. |
 
 ### 연결을 유지할 곳
 

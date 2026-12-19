@@ -52,6 +52,23 @@
         </div>
         <div class="water-title">
           <h1 data-i18n="brand">물결현</h1>
+          <!-- Title / Lockup / Ripple from scene.rml, below the localized heading. -->
+          <svg class="title-wave" viewBox="-84 -6 168 12" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="title-wave-ink">
+                <stop stop-color="#8fd8f0" stop-opacity="0" />
+                <stop offset=".5" stop-color="#8fd8f0" stop-opacity=".7" />
+                <stop offset="1" stop-color="#8fd8f0" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <polyline fill="none" stroke="url(#title-wave-ink)" stroke-width="1.5" stroke-linejoin="round"
+              points="-84,0 -81,0 -78,0.01 -75,0.02 -72,0 -69,-0.03 -66,-0.06 -63,-0.05 -60,0.02 -57,0.13
+                      -54,0.2 -51,0.11 -48,-0.15 -45,-0.43 -42,-0.48 -39,-0.1 -36,0.35 -33,0.65 -30,0.55 -27,0.05
+                      -24,-0.7 -21,-1.25 -18,-0.85 -15,0.52 -12,2.12 -9,2.48 -6,0.9 -3,-2.05 0,-3.95 3,-3.2
+                      6,-0.38 9,2.41 12,3.18 15,1.65 18,-0.88 21,-2.34 24,-1.76 27,0.18 30,1.65 33,1.42
+                      36,-0.18 39,-1.19 42,-0.76 45,0.4 48,0.82 51,0.08 54,-0.45 57,-0.26 60,0.02 63,-0.05
+                      66,-0.06 69,-0.03 72,0 75,0.02 78,0.01 81,0 84,0" />
+          </svg>
           <p aria-hidden="true" data-i18n="description">선을 그으면 현이 되고,<br />당겼다 놓으면 소리와 파문이 번져요.</p>
         </div>
       </div>
@@ -102,7 +119,9 @@
         <button data-i18n="retry" id="retry" type="button" hidden>다시 불러오기</button>
       </div>
       <button id="rain-mode" type="button" aria-pressed="false" aria-controls="stage" aria-describedby="rain-hint" hidden>
-        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v5m9-1v5M2 16l12 4 8-4"/></svg>
+        <svg class="dock-icon" viewBox="-12 -12 24 24" aria-hidden="true">
+          <path d="M-5 -7 L-8 0 M9 -8 L7 -3 M.5 -2 L-2 4 M-10 6 C-10 6 -5.7 8.5 -2 8.5 C.4 8.5 10 5 10 5"/>
+        </svg>
         <span data-i18n="raindrops">물방울 놀이</span>
       </button>
       <div class="controls">
