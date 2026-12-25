@@ -6,6 +6,7 @@
 `main` 대상 PR에서는 의존성 설치, 타입 검사, Vite 빌드, Chromium 회귀 테스트를 수행합니다.
 `main`에 푸시하면 같은 검사를 통과한 빌드 결과를 Cloudflare Worker에 배포합니다.
 배포 작업은 검사 작업이 만든 아티팩트를 사용하며, 아티팩트는 하루 동안 보관합니다.
+`web/`이나 워크플로 파일이 바뀌지 않은 PR과 푸시에서는 검사와 배포를 모두 건너뜁니다.
 
 ## 프로젝트 설정
 
@@ -42,6 +43,8 @@ rtk proxy pnpm test
 이미 사용 중인 포트의 서버를 재사용하거나 종료하지 않습니다.
 헤더 없는 호스트는 GitHub Pages의 프로젝트 경로와 서비스 워커 재로딩을 검증하기 위한 것입니다.
 실패 시 `web/test-results/`에 진단 정보와 Playwright trace가 남습니다.
+GitHub Actions에서 실패하면 실행 페이지의 `failure-traces` 아티팩트로 7일 동안 받을 수 있고,
+압축을 푼 뒤 `pnpm exec playwright show-trace <trace.zip>`으로 엽니다.
 
 Rive WASM은 설치된 패키지에서 Vite가 해시 파일명으로 빌드에 포함합니다.
 일반·스레드·호환성 대체 바이너리를 모두 배포하며, 브라우저는 런타임이 선택한 바이너리만 요청합니다.
@@ -89,6 +92,8 @@ Realm 빌드는 같은 소스에 `STANDALONE_UI` 빌드 상수를 켜서, 캔버
 
 GitHub 저장소의 **Actions → CI/CD → Run workflow**에서 `main`을 선택합니다.
 실패한 실행은 **Re-run failed jobs**로 재시도할 수 있습니다.
+검사나 배포에 실패한 뒤 `rive/`나 문서처럼 `web/` 밖만 고쳐 푸시하면 다시 배포되지 않으므로,
+이때도 직접 실행하세요.
 `main` 이외의 브랜치에서 수동 실행하면 검사만 수행합니다.
 
 ## 검색 및 공유 메타데이터
