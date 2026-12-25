@@ -5,7 +5,7 @@ import { harmonies, midiOf, noteName, centsFromNote, pitchLabel } from "./harmon
 import { createDragGuide } from "./drag-guide";
 import { createPointerSession } from "./pointer-session";
 import { createPlaybackSession, type PlaybackState } from "./playback-session";
-import { canPlayFallback, createFallbackSound } from "./fallback-sound";
+import { canPlayFallback, createFallbackSound, type FallbackSound } from "./fallback-sound";
 import { connectLetters, webChannel, type LetterHost } from "./letters";
 import { connectSkins, type SkinHost } from "./skins";
 import type { SkinAds, SkinStore } from "./skin-session";
@@ -70,19 +70,25 @@ const pointerSession = createPointerSession(canvas, {
 });
 
 const isolation = prepareIsolation(new URL(`${import.meta.env.BASE_URL}coi.js`, document.baseURI), note);
-// Without isolation the file's own sound cannot start, as Toss on Android
-// showed. Web Audio then plays each note instead.
-const fallbackSound = !window.crossOriginIsolated && canPlayFallback() ? createFallbackSound(note) : undefined;
+// Web Audio plays each note where the file cannot sound by itself.
+let fallbackSound: FallbackSound | undefined;
+// Isolation alone does not promise the file's sound; the loaded player tells.
+let fileSounds = false;
 // How hard a note sounds when the page cannot tell, the middle of the range.
 const FALLBACK_GAIN = 0.6;
-if (fallbackSound) {
+function startFallbackSound(): void {
+  if (fallbackSound || !canPlayFallback()) return;
+  const sound = fallbackSound = createFallbackSound(note);
   for (const type of ["pointerdown", "pointerup", "click", "keydown"] as const) {
-    document.addEventListener(type, () => fallbackSound.unlock(), { capture: true, passive: true, signal: events.signal });
+    document.addEventListener(type, () => sound.unlock(), { capture: true, passive: true, signal: events.signal });
   }
 }
+// Without isolation the file's own sound cannot start, as Toss on Android
+// showed, so there is no need to wait for the player's answer.
+if (!window.crossOriginIsolated) startFallbackSound();
 const session = createPlaybackSession({
   reducedMotion: motion.matches,
-  audioUnavailable: !window.crossOriginIsolated && !fallbackSound,
+  audioUnavailable: () => !fileSounds && !fallbackSound,
   load: async (signal) => {
     if (await isolation === "reloading" || signal.aborted) return;
     const { createPlayer } = await import("./player");
@@ -90,6 +96,8 @@ const session = createPlaybackSession({
     const player = await createPlayer(canvas, note, updateInstrument, updateGesture,
       (frequency, gain, pan) => fallbackSound?.play(frequency, gain, pan),
       playing => rainMode.setAttribute("aria-pressed", String(playing)));
+    fileSounds = player.soundRefusal === null;
+    if (!fileSounds) startFallbackSound();
     rainMode.hidden = !player.toggleRain;
     rainHint.hidden = rainMode.hidden;
     player.setHarmony(harmonyIndex);

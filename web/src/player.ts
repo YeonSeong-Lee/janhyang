@@ -45,6 +45,8 @@ export interface Player {
   setSkin(id: number): void;
   /** Silences the file's own sound while something else, such as an ad, has the screen. */
   setMuted(muted: boolean): void;
+  /** Why the loaded runtime cannot make the file's sound, or null when nothing rules it out. */
+  readonly soundRefusal: string | null;
   cleanup(): void;
 }
 
@@ -95,6 +97,13 @@ export async function createPlayer(
       reject(error);
     }
   });
+
+  // The runtime falls back to a build without threads, and so without sound,
+  // whenever the threaded one fails to load. It answers for the build that
+  // loaded, but its types leave this out.
+  const runtime = await RuntimeLoader.awaitInstance() as unknown as
+    { riveScripting?: { audioRefusal?(): string | null } };
+  const soundRefusal = runtime.riveScripting?.audioRefusal?.() ?? null;
 
   const model = rive.viewModelInstance;
   const count = model?.number("stringCount");
@@ -223,8 +232,10 @@ export async function createPlayer(
   note(`loaded: artboard "${rive.activeArtboard}"`);
   note(`canvas: ${canvas.width}x${canvas.height} @${devicePixelRatio}x`);
   note(`isolated: ${window.crossOriginIsolated}`);
+  if (soundRefusal) note(`file sound off: ${soundRefusal}`);
 
   return {
+    soundRefusal,
     play() {
       playing = true;
       rive.volume = muted ? 0 : 1;

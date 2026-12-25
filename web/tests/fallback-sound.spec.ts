@@ -1,8 +1,22 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 // A host that can never be cross origin isolated, like the Android WebView
 // inside Toss: no headers, and the isolation worker cannot register.
 const unisolatedURL = "http://127.0.0.1:4188/janhyang/?debug";
+
+/** Lists the length of each note Web Audio plays, in `window.played`. */
+async function recordNotes(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const played: number[] = [];
+    (window as unknown as { played: number[] }).played = played;
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args: Parameters<typeof start>) {
+      // The one-sample sound that wakes the context is not a note.
+      if (this.buffer && this.buffer.length > 1) played.push(this.buffer.duration);
+      return start.apply(this, args);
+    };
+  });
+}
 
 test("without isolation, Web Audio plays each plucked note", async ({ page }) => {
   // Without isolation the file runs without threads, and on a machine without
@@ -13,15 +27,8 @@ test("without isolation, Web Audio plays each plucked note", async ({ page }) =>
   const press = (selector: string) => page.locator(selector).dispatchEvent("click");
   await page.addInitScript(() => {
     navigator.serviceWorker.register = () => Promise.reject(new Error("Registration blocked"));
-    const played: number[] = [];
-    (window as unknown as { played: number[] }).played = played;
-    const start = AudioBufferSourceNode.prototype.start;
-    AudioBufferSourceNode.prototype.start = function (...args: Parameters<typeof start>) {
-      // The one-sample sound that wakes the context is not a note.
-      if (this.buffer && this.buffer.length > 1) played.push(this.buffer.duration);
-      return start.apply(this, args);
-    };
   });
+  await recordNotes(page);
   await page.goto(unisolatedURL);
   expect(await page.evaluate(() => crossOriginIsolated)).toBe(false);
   await expect(page.getByRole("button", { name: "일시정지", exact: true })).toBeEnabled();
@@ -71,4 +78,32 @@ test("an isolated page leaves the sound to the file", async ({ page }) => {
   await page.locator("summary").click();
   await expect(page.locator("#selection")).toContainText("튕겼");
   expect(await page.evaluate(() => (window as unknown as { played: number }).played)).toBe(0);
+});
+
+// The runtime's threaded build, the only one with a sound of its own, can fail
+// to load on an isolated page too: a dropped download, or a browser it refuses.
+test("an isolated page without the threaded runtime plays each plucked note through Web Audio", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.route("**/rive_threads-*.wasm", route => route.abort());
+  await recordNotes(page);
+  await page.goto("/?debug");
+  expect(await page.evaluate(() => crossOriginIsolated)).toBe(true);
+  await expect(page.getByRole("button", { name: "일시정지", exact: true })).toBeEnabled();
+  await expect(page.locator("#notice")).not.toContainText("소리를 재생할 수 없어");
+  await page.locator("#create-string").dispatchEvent("click");
+  await expect(page.locator("#selection")).toContainText("전체 1개 중 1번째");
+  await page.locator("#pluck-string").dispatchEvent("click");
+  await expect.poll(() => page.evaluate(() => (window as unknown as { played: number[] }).played.length)).toBe(1);
+});
+
+test("an isolated page that has neither sound says so", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.route("**/rive_threads-*.wasm", route => route.abort());
+  await page.addInitScript(() => {
+    for (const name of ["AudioContext", "webkitAudioContext"]) Reflect.deleteProperty(window, name);
+  });
+  await page.goto("/");
+  expect(await page.evaluate(() => crossOriginIsolated)).toBe(true);
+  await expect(page.getByRole("button", { name: "일시정지", exact: true })).toBeEnabled();
+  await expect(page.locator("#notice")).toContainText("소리를 재생할 수 없어");
 });

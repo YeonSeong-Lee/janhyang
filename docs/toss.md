@@ -28,7 +28,7 @@ VITE_TOSS_REWARDED_AD=<보상형 광고 그룹 ID> pnpm build:toss
 | `web/src/skin-session.ts` | 수면 색 선택·미리보기·획득·복원, 광고의 복귀·보상 대기·재시도·정리를 소유하는 module. 웹과 토스가 함께 씁니다. |
 | `web/vite.config.ts` | `--mode toss`에서 출력 폴더를 `dist-toss`로 바꾸고, 핀치 확대를 막고, 화면을 라이트 모드로 바꾸고, 한국어 문구에 `toss-ko.json`을 덮어씁니다. |
 | `web/toss-ko.json` | 토스 빌드에서만 쓰는 해요체 문장. `ko.json`에 없는 키가 들어 있으면 빌드가 멈춥니다. |
-| `web/src/fallback-sound.ts` | 교차 출처 격리가 없을 때 Web Audio로 내는 대체 소리. 웹과 토스 빌드 모두에 들어갑니다. |
+| `web/src/fallback-sound.ts` | 교차 출처 격리가 없거나 Rive의 스레드 런타임을 불러오지 못했을 때 Web Audio로 내는 대체 소리. 웹과 토스 빌드 모두에 들어갑니다. |
 
 `ait init`은 쓰지 않았습니다. 이 명령은 `build` 스크립트와 Vite 설정을 고쳐서 Cloudflare 배포에 영향을 줍니다.
 
