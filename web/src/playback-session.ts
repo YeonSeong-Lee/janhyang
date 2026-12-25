@@ -12,7 +12,8 @@ export interface PlaybackState {
 export function createPlaybackSession(options: {
   load(signal: AbortSignal): Promise<Player | undefined>;
   reducedMotion: boolean;
-  audioUnavailable: boolean;
+  /** Asked once the player is ready, as only the loaded runtime knows. */
+  audioUnavailable(): boolean;
   changed(state: Readonly<PlaybackState>): void;
   failed(error: unknown): void;
 }) {
@@ -53,10 +54,10 @@ export function createPlaybackSession(options: {
       clearTimers();
       if (paused) player.pause();
       else player.play();
+      const silent = options.audioUnavailable();
       update({ phase: paused ? "paused" : "playing", curtain: reducedMotion ? "hidden" : "leaving", slow: false,
-        announcement: paused ? "paused"
-          : options.audioUnavailable ? "silent" : "ready",
-        visibleAnnouncement: paused || options.audioUnavailable });
+        announcement: paused ? "paused" : silent ? "silent" : "ready",
+        visibleAnnouncement: paused || silent });
       // Readiness is already published; the remaining timer is visual only.
       if (state.curtain === "leaving") exitTimer = window.setTimeout(() => update({ curtain: "hidden" }), 400);
     } catch (error) {
@@ -85,8 +86,8 @@ export function createPlaybackSession(options: {
       if (!player) { void load(); return; }
       if (paused) player.pause();
       else player.play();
-      update({ phase: paused ? "paused" : "playing", announcement: !paused && options.audioUnavailable ? "silent" : "",
-        visibleAnnouncement: !paused && options.audioUnavailable });
+      const silent = !paused && options.audioUnavailable();
+      update({ phase: paused ? "paused" : "playing", announcement: silent ? "silent" : "", visibleAnnouncement: silent });
     },
     setReducedMotion(reduce: boolean): void {
       reducedMotion = reduce;

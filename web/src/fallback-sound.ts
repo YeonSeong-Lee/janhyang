@@ -1,8 +1,9 @@
 // The file makes its own sound on an audio thread, which a browser allows
 // only on a cross origin isolated page. Some hosts never become isolated;
 // Toss on Android reported `isolated: false` with the isolation worker in
-// place. There the same plucked string model as rive/pluck.as renders each
-// note ahead of time and Web Audio plays it, which needs no isolation.
+// place. On an isolated page the runtime's threaded build can still fail to
+// load. In both cases the same plucked string model as rive/pluck.as renders
+// each note ahead of time and Web Audio plays it, which needs no isolation.
 
 type AudioContextClass = typeof AudioContext;
 
