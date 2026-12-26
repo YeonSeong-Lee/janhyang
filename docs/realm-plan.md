@@ -59,7 +59,7 @@
 
 - define이 없는 빌드는 UI instance를 만들지도, 그리지도, 판정하지도 않아요.
 - `scene.rml`에 새 artboard input이 생겨도 `player.ts`가 쓰는 view model 속성은 바뀌지 않아요. 새 view model 속성을 main view model에 추가하지 않아요.
-- 그래도 `web/public/janhyang.riv`를 새로 서명해 복사하고 `pnpm test`(118개)를 통과시켜야 끝이에요.
+- 그래도 `web/src/janhyang.riv`를 새로 서명해 복사하고 `pnpm test`(118개)를 통과시켜야 끝이에요.
 - 서명 빌드는 허용량을 써요. 웹용 `--publish=local`은 마지막에 한 번만 해요.
 
 ## 허용량 규칙 (Free: 한 달 push+publish 50회)

@@ -156,7 +156,7 @@ test("drawing, failures and a subsequent language choice use the active catalog"
   await expect(page.locator("#drag-note")).toHaveText(/Cerca de .+ · \d+,\d Hz/);
   await expect(page.locator("#gesture-hint")).toContainText("Referencia");
   await page.mouse.up();
-  await page.route("**/janhyang.riv", route => route.abort());
+  await page.route("**/janhyang-*.riv", route => route.abort());
   await page.reload();
   await expect(page.locator("#status")).toHaveText(catalogs.get("es")!.loadError);
   await page.locator(".controls summary").click();

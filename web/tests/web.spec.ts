@@ -97,13 +97,13 @@ test("resizes the drawing surface on a high-density narrow viewport", async ({ b
 });
 
 test("a failed Rive file exposes an accessible retry action", async ({ page }) => {
-  await page.route("**/janhyang.riv", (route) => route.abort());
+  await page.route("**/janhyang-*.riv", (route) => route.abort());
   await page.goto("/");
   await expect(page.getByRole("status")).toContainText("불러오지 못했습니다");
   await expect(page.locator("#loading-screen")).toBeHidden();
   const retry = page.getByRole("button", { name: "다시 불러오기" });
   await expect(retry).toBeVisible();
-  await page.unroute("**/janhyang.riv");
+  await page.unroute("**/janhyang-*.riv");
   await retry.click();
   await expect(page.getByRole("button", { name: "일시정지" })).toBeEnabled();
 });

@@ -25,7 +25,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 320, height: 568 
   test(`the loading introduction fits and remains accessible at ${viewport.width} × ${viewport.height}`, async ({ page }, testInfo) => {
     let finishLoading!: () => void;
     const gate = new Promise<void>((resolve) => { finishLoading = resolve; });
-    await page.route("**/janhyang.riv", async (route) => {
+    await page.route("**/janhyang-*.riv", async (route) => {
       await gate;
       await route.continue();
     });
@@ -65,7 +65,7 @@ test("reduced motion keeps the loading illustration still and preserves keyboard
   await page.emulateMedia({ reducedMotion: "reduce" });
   let finishLoading!: () => void;
   const gate = new Promise<void>((resolve) => { finishLoading = resolve; });
-  await page.route("**/janhyang.riv", async (route) => {
+  await page.route("**/janhyang-*.riv", async (route) => {
     await gate;
     await route.continue();
   });

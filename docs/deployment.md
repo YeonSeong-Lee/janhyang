@@ -47,14 +47,18 @@ GitHub Actions에서 실패하면 실행 페이지의 `failure-traces` 아티팩
 압축을 푼 뒤 `pnpm exec playwright show-trace <trace.zip>`으로 엽니다.
 
 Rive WASM은 설치된 패키지에서 Vite가 해시 파일명으로 빌드에 포함합니다.
-일반·스레드·호환성 대체 바이너리를 모두 배포하며, 브라우저는 런타임이 선택한 바이너리만 요청합니다.
+스레드와 일반 바이너리를 배포하며, 브라우저는 런타임이 선택한 바이너리만 요청합니다.
+호환성 대체 바이너리는 WebAssembly SIMD가 없는 브라우저용인데, `.riv`의 스크립트가 SIMD를 요구해 배포하지 않습니다.
+`.riv`를 SIMD 없이 굽게 되면 다시 넣어야 합니다.
+`/assets/` 파일에 긴 캐시를 걸지 않습니다. `_headers` 규칙은 404 응답에도 적용되어,
+배포가 바뀌는 순간 없는 파일을 받은 브라우저가 그 실패를 계속 기억할 수 있습니다.
 외부 CDN이 차단되어도 같은 출처에서 런타임을 불러올 수 있습니다.
 변경 근거와 남은 검증은 [웹 표준 점검 기록](web-standards.md)에 정리했습니다.
 모듈의 책임과 회귀 검사의 경계는 [아키텍처 문서](architecture.md)에 정리했습니다.
 
 ## Rive를 수정했을 때
 
-Cloudflare는 커밋된 `web/public/janhyang.riv`를 배포합니다. Rive 소스를 수정했다면
+Cloudflare는 커밋된 `web/src/janhyang.riv`를 해시 파일명으로 배포합니다. Rive 소스를 수정했다면
 로그인된 로컬 Rive CLI에서 서명 빌드를 만들고, 결과 파일도 함께 커밋하세요.
 Cloudflare에서 Rive 소스를 다시 빌드하거나 서명하지는 않습니다.
 
@@ -62,7 +66,7 @@ Cloudflare에서 Rive 소스를 다시 빌드하거나 서명하지는 않습니
 rive rive --verify
 rive rive --test
 rive rive --publish=local
-cp rive/build/janhyang.riv web/public/janhyang.riv
+cp rive/build/janhyang.riv web/src/janhyang.riv
 ```
 
 CLI로 화면을 캡처하면 `rive/build/janhyang.riv`가 서명 없는 디버그 빌드로 바뀔 수 있습니다.
