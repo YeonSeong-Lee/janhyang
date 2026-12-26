@@ -33,9 +33,9 @@ Node 버전은 `web/.node-version`, pnpm 버전은 `web/package.json`에도 명�
 `web` 디렉터리에서 실행합니다. 브라우저 설치는 처음 한 번 필요합니다.
 
 ```sh
-rtk proxy pnpm install --frozen-lockfile
-rtk proxy pnpm exec playwright install chromium
-rtk proxy pnpm test
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium
+pnpm test
 ```
 
 테스트는 `127.0.0.1:4187`의 격리 헤더가 있는 Vite preview와
@@ -59,28 +59,31 @@ Cloudflare는 커밋된 `web/public/janhyang.riv`를 배포합니다. Rive 소�
 Cloudflare에서 Rive 소스를 다시 빌드하거나 서명하지는 않습니다.
 
 ```sh
-rtk proxy rive rive --verify
-rtk proxy rive rive --test
-rtk proxy rive rive --publish=local
-rtk proxy cp rive/build/janhyang.riv web/public/janhyang.riv
+rive rive --verify
+rive rive --test
+rive rive --publish=local
+cp rive/build/janhyang.riv web/public/janhyang.riv
 ```
+
+CLI로 화면을 캡처하면 `rive/build/janhyang.riv`가 서명 없는 디버그 빌드로 바뀔 수 있습니다.
+캡처한 뒤에는 이 파일을 복사하지 말고 서명 빌드부터 다시 만드세요.
 
 소스와 `.riv` 파일을 커밋한 뒤 `main`에 푸시하면 배포됩니다.
 
-웹과 토스는 같은 서명 파일을 씁니다. 웹 플레이어만 `pondEnabled`를 1로 설정해 두 잉어와 달빛을 켭니다. 서명 전에 웹의 연못 장면을 확인하려면 `rtk proxy rive rive --data=pondEnabled=1 --viewport=390x844 --advance=100 --screenshot=/tmp/web-pond.png`를 실행하세요. 웹 제목과 조작부는 HTML이므로 이 캡처에는 나오지 않습니다.
+웹과 토스는 같은 서명 파일을 씁니다. 웹 플레이어만 `pondEnabled`를 1로 설정해 두 잉어와 달빛을 켭니다. 서명 전에 웹의 연못 장면을 확인하려면 `rive rive --data=pondEnabled=1 --viewport=390x844 --advance=100 --screenshot=/tmp/web-pond.png`를 실행하세요. 웹 제목과 조작부는 HTML이므로 이 캡처에는 나오지 않습니다.
 
 Rive 프로젝트는 Rive 계정의 Personal Files에 있는 `janhyang` 파일과 연결되어 있습니다(`rive/rive.yaml`의 `push:`).
-편집기에서도 열어 보려면 `rtk proxy rive push rive --name="<변경 요약>"`으로 새 리비전을 올립니다.
+편집기에서도 열어 보려면 `rive push rive --name="<변경 요약>"`으로 새 리비전을 올립니다.
 푸시는 `scene.rml`의 객체에 ID를 붙일 수 있으니 그 변경도 함께 커밋하세요. 배포되는 파일은 여전히 `--publish=local`로 서명한 `.riv`입니다.
 
 ## Rive Realm 출품 빌드
 
 Realm 빌드는 같은 소스에 `STANDALONE_UI` 빌드 상수를 켜서, 캔버스 안에 제목과 아이콘 도크를 그려요. 상수가 없는 웹과 토스 빌드는 그 UI를 만들지도 그리지도 않아요. 계획과 이유는 [realm-plan.md](realm-plan.md)에 있어요.
 
-- 2026-12-15부터 Homebrew cask의 Rive CLI 1.14.1을 써요. 1.12.0부터 스크립트의 `Path.fillRule`이 없어졌고, 경로는 시계 방향(y 아래) 윤곽만 채워요. 그래서 `rive/brocade.as`의 채움 윤곽은 `Shape`가 시계 방향으로 바꿔 써요. 같은 소스가 1.9.2와 1.14.1에서 모두 빌드되고 `--test` 90개를 통과해요. 두 버전으로 그린 화면은 픽셀 단위로 같았어요(1280×720, Realm과 웹 연못 각 4프레임).
+- 2026-12-15부터 Homebrew cask의 Rive CLI 1.14.1을 써요. 1.12.0부터 스크립트의 `Path.fillRule`이 없어졌고, 경로는 시계 방향(y 아래) 윤곽만 채워요. 그래서 `rive/brocade.as`의 채움 윤곽은 `Shape`가 시계 방향으로 바꿔 써요. 같은 소스가 1.9.2와 1.14.1에서 모두 빌드되고 `--test`를 통과해요. 두 버전으로 그린 화면은 픽셀 단위로 같았어요(1280×720, Realm과 웹 연못 각 4프레임).
 - 게시 확인은 2026-12-08에 Rive CLI 1.12.0으로 했어요(https://releases.rive.app/cli/latest/manifest.json 에서 받은 바이너리). 1.14.1로는 아직 게시해 보지 않았어요.
-- 모양 확인은 허용량을 쓰지 않아요: `rtk proxy rive rive --define=STANDALONE_UI --viewport=390x844 --screenshot=/tmp/realm.png`
-- 페이지 게시(허용량 1회): `rtk proxy rive rive --publish=web --name=ripplestring --define=STANDALONE_UI --drawer=hidden`
+- 모양 확인은 허용량을 쓰지 않아요: `rive rive --define=STANDALONE_UI --viewport=390x844 --screenshot=/tmp/realm.png`
+- 페이지 게시(허용량 1회): `rive rive --publish=web --name=ripplestring --define=STANDALONE_UI --drawer=hidden`
   - `--drawer=hidden`은 매번 붙여요. 빼면 페이지 아래 컨트롤 바가 펼쳐진 채 시작해 도크를 가려요.
   - 무료 플랜 페이지는 첫 게시 후 며칠 만에 만료돼요(시험 페이지는 12/8 게시, 12/11 만료). 재게시해도 날짜는 그대로이고, 만료되면 같은 이름으로 새 URL이 생겨요. 그래서 출품 페이지는 제출 당일에 처음 게시해요.
   - 첫 게시가 `rive/rive.yaml`에 `pages:` 연결을 기록해요. 그 변경도 커밋하세요.

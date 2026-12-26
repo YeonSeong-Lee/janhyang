@@ -74,14 +74,14 @@
 이미 최신 단독판이 Editor에 있으면 그 파일을 복제해 작업하면 됩니다. 로컬 `.rev`만 있다면 저장소 루트에서 아래 두 명령으로 **새 작업 폴더**를 만들고 검증합니다. 같은 이름의 폴더가 이미 있으면 새 이름을 고르세요.
 
 ```sh
-rtk proxy rive create ../Ripplestring-Editor --from-rev=rive/build/Ripplestring.rev
-rtk proxy rive ../Ripplestring-Editor --verify
+rive create ../Ripplestring-Editor --from-rev=rive/build/Ripplestring.rev
+rive ../Ripplestring-Editor --verify
 ```
 
-이 두 단계는 로컬에서 끝납니다. Rive 계정에 사본을 올릴 때만 로그인 후 `rtk proxy rive push ../Ripplestring-Editor`를 실행해 작업할 프로젝트를 선택합니다. 첫 업로드 전에 새 폴더의 `rive.yaml`에 기존 `push.fileId` 연결이 없는지 확인하세요. [첫 push는 새 파일을 만들고 이후에는 같은 파일을 갱신합니다](https://rive.app/docs/cli/getting-started). [월간 사용량](https://rive.app/pricing)에 포함됩니다.
+이 두 단계는 로컬에서 끝납니다. Rive 계정에 사본을 올릴 때만 로그인 후 `rive push ../Ripplestring-Editor`를 실행해 작업할 프로젝트를 선택합니다. 첫 업로드 전에 새 폴더의 `rive.yaml`에 기존 `push.fileId` 연결이 없는지 확인하세요. [첫 push는 새 파일을 만들고 이후에는 같은 파일을 갱신합니다](https://rive.app/docs/cli/getting-started). [월간 사용량](https://rive.app/pricing)에 포함됩니다.
 
 ### 편집본 보존
 
-Editor에서 수정한 내용은 원본 저장소에 자동으로 반영되지 않습니다. `rtk proxy rive create ../Ripplestring-Edited --from-remote-file`을 실행하고 방금 편집한 파일을 선택하면 새 폴더에 사본을 받을 수 있습니다.
+Editor에서 수정한 내용은 원본 저장소에 자동으로 반영되지 않습니다. `rive create ../Ripplestring-Edited --from-remote-file`을 실행하고 방금 편집한 파일을 선택하면 새 폴더에 사본을 받을 수 있습니다.
 
 [작업 사본의 `main.as`](../tools/demo-video/editor.py#L32)는 단독판이 항상 켜져 있습니다. 공용 소스에 반영할 때는 편집한 컴포넌트와 전환만 비교해 옮기세요. 제출할 파일과 영상 양쪽에 수정한 아이콘과 물결이 보이는지 확인하면 끝입니다.
