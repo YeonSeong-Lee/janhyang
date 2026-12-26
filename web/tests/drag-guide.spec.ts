@@ -13,7 +13,8 @@ for (const viewport of [{ width: 1280, height: 800, note: "D4 부근 · 294.4 Hz
     const guide = page.locator("#drag-guide");
     await expect(guide).toHaveCSS("opacity", "0");
     await expect(page.locator("#harmony-panel")).toBeHidden();
-    // Allow only the signed Rive splash to finish for the review images.
+    // The signed export opens with a Rive splash. Input sent during it, on a
+    // busy machine, can leave an unwanted string, so wait it out.
     await page.waitForTimeout(3000);
     await page.screenshot({ path: testInfo.outputPath("idle.png") });
     await page.mouse.click(30, 30);
@@ -58,7 +59,7 @@ test("touch guidance stays above the finger and survives a second finger releasi
   const touch = await page.context().newCDPSession(page);
   await touch.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 2 });
   await ready(page);
-  // The signed splash also appears in the touch review image.
+  // Wait out the splash, as above.
   await page.waitForTimeout(3000);
   await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 70, y: 300, id: 1 }] });
   await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 270, y: 300, id: 1 }] });

@@ -17,7 +17,7 @@ export interface FallbackSound {
   /** Starts or resumes audio. Call it inside a user gesture. */
   unlock(): void;
   /** Plays one pluck. Silent until `unlock` has run once. */
-  play(frequency: number, gain: number, pan?: number): void;
+  play(frequency: number, gain: number, pan: number): void;
   /** Holds every sound, playing or to come, until released. */
   hold(held: boolean): void;
 }
@@ -32,7 +32,7 @@ export function canPlayFallback(): boolean {
 }
 
 /** One pluck, the way rive/pluck.as strikes and runs a voice. */
-export function renderPluck(rate: number, frequency: number, gain: number, random = Math.random): Float32Array {
+function renderPluck(rate: number, frequency: number, gain: number): Float32Array {
   // Comparisons, not min and max, so NaN falls to a bound.
   if (!(frequency >= rate / (LINE - 1.5))) frequency = rate / (LINE - 1.5);
   if (frequency > rate / 2.5) frequency = rate / 2.5;
@@ -49,7 +49,7 @@ export function renderPluck(rate: number, frequency: number, gain: number, rando
   const soften = 0.85 - 0.6 * gain;
   let previous = 0;
   for (let i = 0; i < count; i++) {
-    previous = previous * soften + (random() * 2 - 1) * gain * (1 - soften);
+    previous = previous * soften + (Math.random() * 2 - 1) * gain * (1 - soften);
     line[(i - count) & LINE_MASK] = previous;
   }
   let head = 0;
@@ -90,7 +90,7 @@ export function createFallbackSound(note: (message: string) => void): FallbackSo
         note(`fallback sound error: ${String(error)}`);
       }
     },
-    play(frequency, gain, pan = 0) {
+    play(frequency, gain, pan) {
       if (held || !context || context.state === "closed" || !(frequency > 0)) return;
       try {
         const samples = renderPluck(context.sampleRate, frequency, gain);

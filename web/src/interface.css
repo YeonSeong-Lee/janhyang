@@ -200,7 +200,7 @@ button:not([aria-disabled="true"]):active, .controls summary:active, #tap-mode:a
   font-size: .875rem;
   font-weight: 550;
 }
-.controls summary, #tap-mode, #rain-mode, .help-sheet, .message, #report {
+.controls summary, #tap-mode, #rain-mode, .message, #report {
   background: var(--surface);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
@@ -475,5 +475,5 @@ main:has(#stage[data-pond]) .water-title p { line-height: 1.4; }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   :root { --surface: #20242a; --line: #7b8794; --secondary: #e0e5e9; }
-  .controls summary, #tap-mode, #rain-mode, .help-sheet, .message, #report { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .controls summary, #tap-mode, #rain-mode, .message, #report { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }

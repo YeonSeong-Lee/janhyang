@@ -1,6 +1,6 @@
 // Owns choosing and earning water colours, including an ad whose reward
 // arrives after the visitor can play again. DOM and Toss are adapters.
-export const SKINS = 4;
+const SKINS = 4;
 const LINGER = 60_000;
 const UNSEEN = 5_000;
 
