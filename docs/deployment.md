@@ -45,6 +45,7 @@ pnpm test
 실패 시 `web/test-results/`에 진단 정보와 Playwright trace가 남습니다.
 GitHub Actions에서 실패하면 실행 페이지의 `failure-traces` 아티팩트로 7일 동안 받을 수 있고,
 압축을 푼 뒤 `pnpm exec playwright show-trace <trace.zip>`으로 엽니다.
+화음 화면의 검토용 이미지(`harmony.png`)는 `REVIEW_SHOTS=1 pnpm test`로 실행할 때만 남깁니다.
 
 Rive WASM은 설치된 패키지에서 Vite가 해시 파일명으로 빌드에 포함합니다.
 스레드와 일반 바이너리를 배포하며, 브라우저는 런타임이 선택한 바이너리만 요청합니다.

@@ -91,7 +91,7 @@ export function connectLetters(options: {
   button.id = "share";
   button.type = "button";
   button.hidden = stored("played") === null;
-  button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M6 12v6a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-6" /></svg>';
+  button.innerHTML = '<svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M6 12v6a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-6" /></svg>';
   button.addEventListener("animationend", () => button.removeAttribute("data-new"), { signal });
   document.querySelector(".controls details")!.after(button);
   // Sound needs a touch first, so a received tune waits for this button.

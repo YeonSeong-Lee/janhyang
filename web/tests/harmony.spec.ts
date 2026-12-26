@@ -175,8 +175,10 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 320, height: 568 
     await page.mouse.move(20, 50);
     // The signed export has a short Rive splash. This delay is only for the
     // review image; all interaction assertions above wait on actual state.
-    await page.waitForTimeout(3000);
-    await page.screenshot({ path: testInfo.outputPath("harmony.png") });
+    if (process.env.REVIEW_SHOTS) {
+      await page.waitForTimeout(3000);
+      await page.screenshot({ path: testInfo.outputPath("harmony.png") });
+    }
     await page.locator("summary").click();
     await expect(page.locator("#harmony-panel")).toBeVisible();
   });

@@ -15,17 +15,9 @@
   backdrop-filter: blur(20px);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%);
 }
-#share svg {
-  width: 1.125rem;
-  height: 1.125rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
+/* At very large text the icon gives way rather than leave the capsule. */
+#share .dock-icon { flex-shrink: 1; }
 #share:active { background: var(--control); }
-#share:focus-visible { outline: 2px solid var(--water); outline-offset: 2px; }
 @media (max-width: 36rem) { #share { width: 44px; height: 44px; } }
 
 #listen {
@@ -45,7 +37,6 @@
   line-height: 1.35;
 }
 #listen[aria-pressed="true"] { color: var(--water); background: var(--surface); }
-#listen:focus-visible { outline: 2px solid var(--water); outline-offset: 2px; }
 
 /* The capsule appears with the first note worth sending; two ripples say it is new. */
 @media (prefers-reduced-motion: no-preference) {

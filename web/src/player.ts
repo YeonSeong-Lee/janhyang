@@ -50,9 +50,9 @@ export async function createPlayer(
   canvas: HTMLCanvasElement,
   note: (message: string) => void,
   onInstrumentChange: (state: InstrumentState, pan: number) => void,
-  onGestureChange: (state: GestureState) => void = () => {},
-  onAutomaticNote: (frequency: number, gain: number, pan: number) => void = () => {},
-  onRainChange: (playing: boolean) => void = () => {},
+  onGestureChange: (state: GestureState) => void,
+  onAutomaticNote: (frequency: number, gain: number, pan: number) => void,
+  onRainChange: (playing: boolean) => void,
 ): Promise<Player> {
   // Bundle the installed binaries. There is no compatibility fallback: it is for
   // browsers without WebAssembly SIMD, which the instrument's own scripts need.

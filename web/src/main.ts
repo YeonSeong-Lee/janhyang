@@ -190,7 +190,6 @@ function updateInstrumentControls(): void {
     : !ready ? messages.pressPlay : messages.keyboard;
   if (!ready) pointerSession.cancel();
   updateHarmony();
-  skins?.playback();
 }
 
 function renderSelection(): void {
@@ -238,6 +237,7 @@ function renderPlayback(state: Readonly<PlaybackState>): void {
   rainMode.disabled = state.phase !== "playing";
   syncSound();
   updateInstrumentControls();
+  skins?.playback();
 }
 
 function updateGesture(state: GestureState): void {
@@ -380,6 +380,10 @@ languagePicker.addEventListener("change", async () => {
 }, { signal: events.signal });
 
 async function start(): Promise<void> {
+  // The player and the language file do not depend on each other. Reduced
+  // motion downloads nothing until play, and a page about to reload for
+  // isolation loads nothing twice. A failure is reported where it is awaited.
+  if (window.crossOriginIsolated && !motion.matches) void import("./player").catch(() => {});
   await setLanguage(document.documentElement.lang).catch(error => note(`language load error: ${error}`));
   if (events.signal.aborted) return;
   const letters = {
