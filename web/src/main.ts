@@ -402,7 +402,7 @@ async function start(): Promise<void> {
   let kept: SkinStore | undefined;
   if (toss) {
     try {
-      const connected = (await import("./toss")).connectToss(letters);
+      const connected = (await import("./toss/toss")).connectToss(letters);
       host = connected?.letters;
       ads = connected?.ads;
       kept = connected?.kept;

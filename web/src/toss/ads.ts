@@ -1,6 +1,6 @@
 // Toss SDK adapter. The skin session owns retries, return timing and rewards.
 import { loadFullScreenAd, showFullScreenAd, Storage } from "@apps-in-toss/web-framework";
-import type { SkinAds, SkinStore } from "./skin-session";
+import type { SkinAds, SkinStore } from "../skin-session";
 
 export const REWARDED_AD: string = import.meta.env.VITE_TOSS_REWARDED_AD || "ait-ad-test-rewarded-id";
 const KEPT = "janhyang:skins";

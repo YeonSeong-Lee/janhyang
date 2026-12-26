@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import { localeHtml } from "./locale-html.ts";
-import tossKorean from "./toss-ko.json" with { type: "json" };
+import tossKorean from "./src/toss/ko.json" with { type: "json" };
 
 // The file makes its own sound on an audio thread, and a browser shares
 // memory with threads only on a page served with these two headers.
@@ -41,7 +41,7 @@ function tossCopy(): Plugin {
   const source = "src/locales/ko.json";
   const korean = JSON.parse(readFileSync(new URL(`./${source}`, import.meta.url), "utf8")) as Record<string, unknown>;
   const stale = Object.keys(tossKorean).filter(key => typeof korean[key] !== "string");
-  if (stale.length) throw new Error(`toss-ko.json has keys ko.json no longer has: ${stale.join(", ")}`);
+  if (stale.length) throw new Error(`src/toss/ko.json has keys ${source} no longer has: ${stale.join(", ")}`);
   return {
     name: "janhyang-toss-copy",
     generateBundle(_, bundle) {

@@ -22,12 +22,12 @@ VITE_TOSS_REWARDED_AD=<보상형 광고 그룹 ID> pnpm build:toss
 | 파일 | 역할 |
 |---|---|
 | `web/apps-in-toss.config.ts` | 앱 이름, 투명 내비게이션 바(뒤로가기 버튼 표시, 밝은 테마), 웹뷰 스크롤·스와이프 설정 |
-| `web/src/toss-app.ts` | 앱 이름 상수. 콘솔에 등록한 이름과 같아야 하며 등록 뒤에는 바꿀 수 없습니다. |
-| `web/src/toss.ts`, `toss.css` | 토스 안에서만 동작하는 기능. 토스 빌드만 불러옵니다. |
-| `web/src/toss-ads.ts` | 보상형 광고 SDK 요청·알림과 토스 앱 저장소(`Storage`)를 연결하는 adapter. `toss.ts`만 불러옵니다. |
+| `web/src/toss/app.ts` | 앱 이름 상수. 콘솔에 등록한 이름과 같아야 하며 등록 뒤에는 바꿀 수 없습니다. |
+| `web/src/toss/toss.ts`, `toss.css` | 토스 안에서만 동작하는 기능. 토스 빌드만 불러옵니다. |
+| `web/src/toss/ads.ts` | 보상형 광고 SDK 요청·알림과 토스 앱 저장소(`Storage`)를 연결하는 adapter. `toss.ts`만 불러옵니다. |
 | `web/src/skin-session.ts` | 수면 색 선택·미리보기·획득·복원, 광고의 복귀·보상 대기·재시도·정리를 소유하는 module. 웹과 토스가 함께 씁니다. |
-| `web/vite.config.ts` | `--mode toss`에서 출력 폴더를 `dist-toss`로 바꾸고, 핀치 확대를 막고, 화면을 라이트 모드로 바꾸고, 한국어 문구에 `toss-ko.json`을 덮어씁니다. |
-| `web/toss-ko.json` | 토스 빌드에서만 쓰는 해요체 문장. `ko.json`에 없는 키가 들어 있으면 빌드가 멈춥니다. |
+| `web/vite.config.ts` | `--mode toss`에서 출력 폴더를 `dist-toss`로 바꾸고, 핀치 확대를 막고, 화면을 라이트 모드로 바꾸고, 한국어 문구에 `src/toss/ko.json`을 덮어씁니다. |
+| `web/src/toss/ko.json` | 토스 빌드에서만 쓰는 해요체 문장. `src/locales/ko.json`에 없는 키가 들어 있으면 빌드가 멈춥니다. |
 | `web/src/fallback-sound.ts` | 교차 출처 격리가 없거나 Rive의 스레드 런타임을 불러오지 못했을 때 Web Audio로 내는 대체 소리. 웹과 토스 빌드 모두에 들어갑니다. |
 
 `ait init`은 쓰지 않았습니다. 이 명령은 `build` 스크립트와 Vite 설정을 고쳐서 Cloudflare 배포에 영향을 줍니다.
@@ -82,7 +82,7 @@ VITE_TOSS_REWARDED_AD=<보상형 광고 그룹 ID> pnpm build:toss
 
 토스 빌드는 수면 색 ‘밤’으로 시작합니다. 노을·숲·달빛은 하나마다 보상형 광고를 끝까지 보면 받습니다.
 웹 빌드에는 광고가 없고 네 색을 모두 고를 수 있습니다. 흐름은 `web/src/skin-session.ts`가 맡고,
-`web/src/skins.ts`는 화면과 번역을 연결합니다. 광고 SDK는 `web/src/toss-ads.ts`만 다룹니다.
+`web/src/skins.ts`는 화면과 번역을 연결합니다. 광고 SDK는 `web/src/toss/ads.ts`만 다룹니다.
 
 1. **고르기.** ☰ 메뉴의 설정에 네 색이 있고, 받지 않은 색에는 자물쇠가 붙습니다. 잠긴 색을 누르면 시트가 열려 있는 동안
    수면이 그 색으로 바뀌고 ‘광고를 끝까지 보면 ‘노을’ 색을 받아요.’와 ‘광고 보고 받기’ 버튼이 나옵니다. 시트를 닫으면 원래 색으로 돌아옵니다.
@@ -143,8 +143,9 @@ VITE_TOSS_REWARDED_AD=<보상형 광고 그룹 ID> pnpm build:toss
    토스 빌드는 `html`에 `filter: invert(1) hue-rotate(180deg)`를 걸어 밝은 수면에 어두운 현으로 보여 주고,
    내비게이션 바 테마를 `light`로 둡니다. 루트 요소의 필터는 고정 위치 버튼을 화면에 고정된 채로 둡니다.
    웹 빌드는 어두운 화면 그대로입니다.
-3. **문체.** 가이드는 모든 문구를 ‘해요체’로 쓰라고 합니다. 토스 빌드는 `ko.json`의 ‘합니다체’ 문장을
-   `toss-ko.json`으로 바꿔 내보냅니다. `ko.json`에 문장을 더하면 `toss-ko.json`에도 해요체 문장을 더합니다.
+3. **문체.** 가이드는 모든 문구를 ‘해요체’로 쓰라고 합니다. 토스 빌드는 `src/locales/ko.json`의 ‘합니다체’ 문장을
+   `src/toss/ko.json`으로 바꿔 내보냅니다. `src/locales/ko.json`에 문장을 더하면
+   `src/toss/ko.json`에도 해요체 문장을 더합니다.
 4. **안전 영역.** 상단 알림은 `SafeArea.get().top`에 3.5rem을 더한 자리에 둡니다. 토스의 ⋯·X 버튼과 겹치지 않는지 확인합니다.
 5. **진입 쿼리.** 공유 링크로 열었을 때 화음이 따라오는지 확인합니다. `intoss://` 링크는 정식 출시 뒤에만 열리므로,
    그 전에는 `intoss-private://janhyang?_deploymentId=<id>&queryParams=<URL 인코딩한 {"from":"share","mood":"2"}>`로 엽니다.

@@ -1,5 +1,5 @@
 import { defineConfig } from "@apps-in-toss/web-framework/config";
-import { TOSS_APP_NAME } from "./src/toss-app";
+import { TOSS_APP_NAME } from "./src/toss/app";
 
 export default defineConfig({
   appName: TOSS_APP_NAME,

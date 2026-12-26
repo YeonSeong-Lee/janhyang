@@ -5,7 +5,7 @@ import { build, preview } from "vite";
 // Stand in for the native share sheet. The SDK, Toss web build and signed
 // instrument all run normally, including the link returned to Share.sendMessage.
 function installShareBridge() {
-  const host = window as Window & {
+  const host = window as unknown as Window & {
     nativeEmitterMap: Record<string, { emit(event: string, value: unknown): void }>;
   };
   Object.assign(host, {

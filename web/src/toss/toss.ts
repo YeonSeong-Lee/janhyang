@@ -2,12 +2,12 @@
 // rewarded ads for skins, analytics, haptics and the review request. Only the
 // Toss build imports this module.
 import { Analytics, Device, Environment, Review, SafeArea, Share } from "@apps-in-toss/web-framework";
-import { locale } from "./i18n";
-import { connectLetters, shareable, type LetterHost } from "./letters";
-import type { Player } from "./player";
-import type { SkinAds, SkinStore } from "./skin-session";
-import { keptSkins, rewardedAds } from "./toss-ads";
-import { TOSS_APP_NAME } from "./toss-app";
+import { locale } from "../i18n";
+import { connectLetters, shareable, type LetterHost } from "../letters";
+import type { Player } from "../player";
+import type { SkinAds, SkinStore } from "../skin-session";
+import { keptSkins, rewardedAds } from "./ads";
+import { TOSS_APP_NAME } from "./app";
 import "./toss.css";
 
 // A link preview is fetched from outside Toss, so the image has a public address.

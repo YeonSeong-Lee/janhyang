@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { moduleSource } from "./module-source";
 import type { createPlaybackSession, PlaybackState } from "../src/playback-session";
+import type { Player } from "../src/player";
 
 declare global {
   interface Window {
@@ -35,8 +36,7 @@ async function setup(page: Page, reducedMotion = false): Promise<void> {
         return new Promise((resolve, reject) => {
           h.finish = (reloading) => resolve(reloading ? undefined : {
             play: () => { h.plays++; }, pause: () => { h.pauses++; }, cleanup: () => { h.cleanups++; },
-            stopGesture() {}, setHarmony() {}, harmonyStrings() {}, playPhrase() {}, createString() {}, selectString() {}, pluckString() {},
-          });
+          } as Player);
           h.reject = () => reject(new Error("test load failure"));
         });
       },
