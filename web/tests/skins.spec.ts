@@ -14,7 +14,6 @@ test("the open web offers every skin, paints the water with it and keeps it for 
   await page.goto("/");
   await expect(page.getByRole("button", { name: "일시정지", exact: true })).toBeEnabled();
   await page.locator("summary").click();
-  // The picker appears only for a Rive file that has skins.
   const picker = page.getByRole("group", { name: "수면 색" });
   await expect(picker).toBeVisible();
   const choices = picker.locator("button[data-skin]");
@@ -38,22 +37,6 @@ test("the open web offers every skin, paints the water with it and keeps it for 
   await expect.poll(() => water.at(-1)).toBe("1");
   await page.locator("summary").click();
   await expect(picker.getByRole("button", { name: "노을", exact: true })).toHaveAttribute("aria-pressed", "true");
-});
-
-test("a Rive file without skins hides the picker", async ({ page }) => {
-  // Stands in for a cached file from before skins, which has no such property.
-  await page.route("**/assets/player-*.js", async route => {
-    const response = await route.fetch();
-    const source = await response.text();
-    const body = source.replace(/\.number\(\s*([`"'])skin\1\s*\)/, '.number("noSuchSkin")');
-    expect(body).not.toBe(source);
-    await route.fulfill({ response, body });
-  });
-  await page.goto("/");
-  await expect(page.getByRole("button", { name: "일시정지", exact: true })).toBeEnabled();
-  await page.locator("summary").click();
-  await expect(page.locator("#language")).toBeVisible();
-  await expect(page.locator("#skins")).toBeHidden();
 });
 
 test("while the water is paused the skins wait, as the harmony controls do", async ({ page }) => {

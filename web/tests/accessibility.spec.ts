@@ -25,7 +25,7 @@ test("forced colors keep the playback icon in every state", async ({ page }) => 
   await page.emulateMedia({ reducedMotion: "reduce", forcedColors: "active" });
   let finishLoading!: () => void;
   const gate = new Promise<void>((resolve) => { finishLoading = resolve; });
-  await page.route("**/janhyang.riv", async (route) => {
+  await page.route("**/janhyang-*.riv", async (route) => {
     await gate;
     await route.continue();
   });
@@ -90,7 +90,7 @@ test("forced colors still show whether tapping is on", async ({ page, browserNam
 test("a slow instrument announces loading and completion through the existing live region", async ({ page }) => {
   let finishLoading!: () => void;
   const gate = new Promise<void>((resolve) => { finishLoading = resolve; });
-  await page.route("**/janhyang.riv", async (route) => {
+  await page.route("**/janhyang-*.riv", async (route) => {
     await gate;
     await route.continue();
   });

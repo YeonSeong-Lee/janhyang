@@ -93,9 +93,9 @@ export function connectSkins(options: {
     ready(next) {
       player = next;
       shown = -1;
-      session.setAvailability(player.canSkin, options.canPlay());
+      session.setAvailability(true, options.canPlay());
     },
     language() { render(session.state); },
-    playback() { session.setAvailability(Boolean(player?.canSkin), options.canPlay()); },
+    playback() { session.setAvailability(Boolean(player), options.canPlay()); },
   };
 }

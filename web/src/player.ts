@@ -1,7 +1,7 @@
 import { Fit, Layout, Rive, RuntimeLoader } from "@rive-app/webgl2-threads";
 import wasmURL from "@rive-app/webgl2-threads/rive.wasm?url";
-import fallbackURL from "@rive-app/webgl2-threads/rive_fallback.wasm?url";
 import threadsURL from "@rive-app/webgl2-threads/rive_threads.wasm?url";
+import riveURL from "./janhyang.riv?url";
 
 export interface InstrumentState {
   count: number;
@@ -24,8 +24,8 @@ export interface Player {
   setHarmony(id: number): void;
   harmonyStrings(): void;
   playPhrase(): void;
-  /** Available on files that can sound strings with falling drops. */
-  toggleRain?: () => void;
+  /** Starts or stops the falling drops that sound the strings. */
+  toggleRain(): void;
   createString(length: number): void;
   selectString(direction: -1 | 1): void;
   pluckString(strength: number): void;
@@ -35,12 +35,8 @@ export interface Player {
   loadLetter(text: string, knownOwner?: number): void;
   /** Plays a received letter's notes, or stops them. */
   playLetter(): void;
-  /** False for a Rive file older than tapping, which only pulls. */
-  readonly canTap: boolean;
   /** Pressing a string rings it at once instead of taking hold of it. */
   setTapMode(on: boolean): void;
-  /** False for a Rive file older than skins, which has one water. */
-  readonly canSkin: boolean;
   /** Paints the water and its ink in skin `id`; see rive/skin.as. */
   setSkin(id: number): void;
   /** Silences the file's own sound while something else, such as an ad, has the screen. */
@@ -58,9 +54,11 @@ export async function createPlayer(
   onAutomaticNote: (frequency: number, gain: number, pan: number) => void = () => {},
   onRainChange: (playing: boolean) => void = () => {},
 ): Promise<Player> {
-  // Bundle the installed binaries, including the compatibility fallback.
+  // Bundle the installed binaries. There is no compatibility fallback: it is for
+  // browsers without WebAssembly SIMD, which the instrument's own scripts need.
+  // Null is explicit, as the runtime's default fetches one from a CDN.
   RuntimeLoader.setWasmUrl(wasmURL);
-  RuntimeLoader.setWasmFallbackUrl(fallbackURL);
+  RuntimeLoader.setWasmFallbackUrl(null);
   RuntimeLoader.setWasmThreadsUrl(threadsURL);
 
   const rive = await new Promise<Rive>((resolve, reject) => {
@@ -71,7 +69,7 @@ export async function createPlayer(
     }, 30000);
     try {
       instance = new Rive({
-        src: `${import.meta.env.BASE_URL}janhyang.riv`,
+        src: riveURL,
         canvas,
         autoplay: false,
         stateMachines: "State Machine 1",
@@ -106,47 +104,48 @@ export async function createPlayer(
   const soundRefusal = runtime.riveScripting?.audioRefusal?.() ?? null;
 
   const model = rive.viewModelInstance;
-  const count = model?.number("stringCount");
-  const selected = model?.number("selectedString");
-  const frequency = model?.number("frequency");
-  const notesPlayed = model?.number("notesPlayed");
-  const lengthFraction = model?.number("lengthFraction");
-  const pluckStrength = model?.number("pluckStrength");
-  const create = model?.trigger("createString");
-  const previous = model?.trigger("previousString");
-  const next = model?.trigger("nextString");
-  const pluck = model?.trigger("pluckString");
-  const cursor = model?.string("cursor");
-  const cancelGesture = model?.number("cancelGesture");
-  const harmony = model?.number("harmony");
-  const previewFrequency = model?.number("previewFrequency");
-  const drawing = model?.number("drawing");
-  const demoPlaying = model?.number("demoPlaying");
-  const seed = model?.trigger("harmonyStrings");
-  const phrase = model?.trigger("playPhrase");
-  if (!count || !selected || !frequency || !notesPlayed || !lengthFraction || !pluckStrength ||
-      !create || !previous || !next || !pluck || !cursor || !cancelGesture || !harmony ||
-      !previewFrequency || !drawing || !demoPlaying || !seed || !phrase) {
+  // The file is built into the same bundle as this code, so anything missing
+  // is a broken file rather than an older one.
+  const found = <T>(value: T | null | undefined, name: string): T => {
+    if (value) return value;
     rive.cleanup();
-    throw new Error("The instrument's controls are missing from the Rive file");
-  }
-  // Letters arrived with a later Rive file. A cached older file still plays.
-  const letter = model?.string("letter");
-  const letterIn = model?.string("letterIn");
-  const letterOwner = model?.number("letterOwner");
-  const playLetter = model?.trigger("playLetter");
-  // Tapping arrived later still, and skins after it.
-  const tapMode = model?.number("tapMode");
-  const skin = model?.number("skin");
-  // The same file also runs inside Toss. Older cached exports have no pond.
-  const pond = import.meta.env.MODE === "toss" ? null : model?.number("pondEnabled");
+    throw new Error(`The Rive file has no "${name}"`);
+  };
+  const number = (name: string) => found(model?.number(name), name);
+  const string = (name: string) => found(model?.string(name), name);
+  const trigger = (name: string) => found(model?.trigger(name), name);
+  const count = number("stringCount");
+  const selected = number("selectedString");
+  const frequency = number("frequency");
+  const notesPlayed = number("notesPlayed");
+  const lengthFraction = number("lengthFraction");
+  const pluckStrength = number("pluckStrength");
+  const create = trigger("createString");
+  const previous = trigger("previousString");
+  const next = trigger("nextString");
+  const pluck = trigger("pluckString");
+  const cursor = string("cursor");
+  const cancelGesture = number("cancelGesture");
+  const harmony = number("harmony");
+  const previewFrequency = number("previewFrequency");
+  const drawing = number("drawing");
+  const demoPlaying = number("demoPlaying");
+  const seed = trigger("harmonyStrings");
+  const phrase = trigger("playPhrase");
+  const letter = string("letter");
+  const letterIn = string("letterIn");
+  const letterOwner = number("letterOwner");
+  const playLetter = trigger("playLetter");
+  const tapMode = number("tapMode");
+  const skin = number("skin");
+  // The same file also runs inside Toss, which keeps the water without a pond.
+  const pond = import.meta.env.MODE === "toss" ? null : number("pondEnabled");
   if (pond) pond.value = 1;
   canvas.toggleAttribute("data-pond", !!pond);
   // A manual note, an echo and a drop can all arrive in one advance.
-  // A cached file without their positions keeps the sound centred.
-  const notePan = model?.number("notePan");
-  const echoPan = model?.number("echoPan");
-  const rainPan = model?.number("rainPan");
+  const notePan = number("notePan");
+  const echoPan = number("echoPan");
+  const rainPan = number("rainPan");
   const stateProperties = [count, selected, frequency, notesPlayed, demoPlaying];
   let previousState: InstrumentState | undefined;
   const emitState = () => {
@@ -157,37 +156,34 @@ export async function createPlayer(
     if (previousState && Object.keys(state).every((key) =>
       state[key as keyof InstrumentState] === previousState![key as keyof InstrumentState])) return;
     previousState = state;
-    onInstrumentChange(state, notePan?.value ?? 0);
+    onInstrumentChange(state, notePan.value);
   };
   for (const property of stateProperties) property.on(emitState);
   emitState();
-  // Strings answering a ripple arrived after skins. The file sounds them
-  // itself; this is for the page that has to make the sound.
-  const echoCount = model?.number("echoCount");
-  const echoFrequency = model?.number("echoFrequency");
-  const echoGain = model?.number("echoGain");
-  const emitEcho = () => {
-    if (echoFrequency && echoGain) onAutomaticNote(echoFrequency.value, echoGain.value, echoPan?.value ?? 0);
-  };
-  echoCount?.on(emitEcho);
+  // The file sounds the strings that answer a ripple itself; this is for the
+  // page that has to make the sound.
+  const echoCount = number("echoCount");
+  const echoFrequency = number("echoFrequency");
+  const echoGain = number("echoGain");
+  const emitEcho = () => onAutomaticNote(echoFrequency.value, echoGain.value, echoPan.value);
+  echoCount.on(emitEcho);
 
-  const toggleRain = model?.trigger("toggleRain");
-  const rainPlaying = model?.number("rainPlaying");
-  const rainFrequency = model?.number("rainFrequency");
-  // Earlier files consumed a drop on its first hit and counted that catch as a note.
-  const rainImpacts = model?.number("rainImpacts") ?? model?.number("rainCaught");
-  const rainGain = model?.number("rainGain");
+  const toggleRain = trigger("toggleRain");
+  const rainPlaying = number("rainPlaying");
+  const rainFrequency = number("rainFrequency");
+  const rainImpacts = number("rainImpacts");
+  const rainGain = number("rainGain");
   let previousImpacts = 0;
   const emitRainNote = () => {
-    const impacts = rainImpacts?.value ?? 0;
-    if (rainPlaying?.value && rainFrequency && impacts > previousImpacts) {
-      onAutomaticNote(rainFrequency.value, rainGain?.value ?? 0.625, rainPan?.value ?? 0);
+    const impacts = rainImpacts.value;
+    if (rainPlaying.value && impacts > previousImpacts) {
+      onAutomaticNote(rainFrequency.value, rainGain.value, rainPan.value);
     }
     previousImpacts = impacts;
   };
-  rainImpacts?.on(emitRainNote);
-  const emitRain = () => onRainChange((rainPlaying?.value ?? 0) > 0);
-  rainPlaying?.on(emitRain);
+  rainImpacts.on(emitRainNote);
+  const emitRain = () => onRainChange(rainPlaying.value > 0);
+  rainPlaying.on(emitRain);
   emitRain();
 
   let playing = false;
@@ -257,7 +253,7 @@ export async function createPlayer(
     setHarmony(id) { harmony.value = id === 1 || id === 2 ? id : 0; },
     harmonyStrings() { seed.trigger(); },
     playPhrase() { phrase.trigger(); },
-    toggleRain: toggleRain && rainPlaying && rainFrequency && rainImpacts ? () => toggleRain.trigger() : undefined,
+    toggleRain() { toggleRain.trigger(); },
     createString(length) {
       lengthFraction.value = length;
       create.trigger();
@@ -269,16 +265,14 @@ export async function createPlayer(
       pluckStrength.value = strength;
       pluck.trigger();
     },
-    letter() { return letter?.value ?? ""; },
+    letter() { return letter.value; },
     loadLetter(text, knownOwner = -1) {
-      if (letterOwner) letterOwner.value = knownOwner;
-      if (letterIn) letterIn.value = text;
+      letterOwner.value = knownOwner;
+      letterIn.value = text;
     },
-    playLetter() { playLetter?.trigger(); },
-    canTap: Boolean(tapMode),
-    setTapMode(on) { if (tapMode) tapMode.value = on ? 1 : 0; },
-    canSkin: Boolean(skin),
-    setSkin(id) { if (skin) skin.value = id; },
+    playLetter() { playLetter.trigger(); },
+    setTapMode(on) { tapMode.value = on ? 1 : 0; },
+    setSkin(id) { skin.value = id; },
     setMuted(on) {
       muted = on;
       rive.volume = playing && !muted ? 1 : 0;
@@ -288,9 +282,9 @@ export async function createPlayer(
       previewFrequency.off(emitGesture);
       drawing.off(emitGesture);
       for (const property of stateProperties) property.off(emitState);
-      echoCount?.off(emitEcho);
-      rainPlaying?.off(emitRain);
-      rainImpacts?.off(emitRainNote);
+      echoCount.off(emitEcho);
+      rainPlaying.off(emitRain);
+      rainImpacts.off(emitRainNote);
       observer.disconnect();
       resolution.removeEventListener("change", watchResolution);
       cancelAnimationFrame(resizeFrame);

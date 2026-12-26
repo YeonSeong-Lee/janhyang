@@ -98,12 +98,10 @@ const session = createPlaybackSession({
       playing => rainMode.setAttribute("aria-pressed", String(playing)));
     fileSounds = player.soundRefusal === null;
     if (!fileSounds) startFallbackSound();
-    rainMode.hidden = !player.toggleRain;
-    rainHint.hidden = rainMode.hidden;
+    rainMode.hidden = false;
+    rainHint.hidden = false;
     player.setHarmony(harmonyIndex);
     player.setTapMode(tapping);
-    // An older cached Rive file can only pull, so it offers no tapping.
-    if (!player.canTap) tapMode.hidden = true;
     host?.ready(player);
     skins?.ready(player);
     return player;
@@ -250,7 +248,7 @@ function updateGesture(state: GestureState): void {
 
 playback.addEventListener("click", () => session.toggle(), { signal: events.signal });
 rainMode.addEventListener("click", () => {
-  if (canPlayInstrument()) session.player?.toggleRain?.();
+  if (canPlayInstrument()) session.player?.toggleRain();
 }, { signal: events.signal });
 
 document.addEventListener("visibilitychange", syncSound, { signal: events.signal });

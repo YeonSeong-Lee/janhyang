@@ -24,7 +24,7 @@
 
 고정 화음 패널과 상단 안내문은 표시하지 않습니다. 메뉴의 ‘사용 안내’에서 참고할 화음, 안내선 표시 여부, 시작용 현 배치, 짧은 예시 연주와 키보드 연주 버튼을 사용할 수 있습니다. 키보드의 ‘현 만들기’도 드래그와 같은 연속 음높이를 사용합니다. 움직임 줄이기 설정에서는 사용자가 재생을 누를 때까지 악기를 불러오지 않습니다.
 
-구현은 `rive/strings.as`(길이에 따른 음높이), `rive/harmony.as`(시작용 화음), `rive/phrase.as`(예시 연주), `web/src/harmony.ts`(화면 문구와 참고 음 계산), `web/src/harmony.css`(사용 안내의 조작부), `web/src/drag-guide.ts`와 `drag-guide.css`(드래그 안내)에 나뉩니다. 웹이 계산한 참고 음은 오디오 엔진에 전달하지 않습니다. 구성음이나 ID를 변경할 때는 Rive와 웹 양쪽을 맞추고, 서명 빌드인 `web/public/janhyang.riv`도 갱신합니다. 빌드 방법은 [배포 문서](deployment.md)를 참고하세요.
+구현은 `rive/strings.as`(길이에 따른 음높이), `rive/harmony.as`(시작용 화음), `rive/phrase.as`(예시 연주), `web/src/harmony.ts`(화면 문구와 참고 음 계산), `web/src/harmony.css`(사용 안내의 조작부), `web/src/drag-guide.ts`와 `drag-guide.css`(드래그 안내)에 나뉩니다. 웹이 계산한 참고 음은 오디오 엔진에 전달하지 않습니다. 구성음이나 ID를 변경할 때는 Rive와 웹 양쪽을 맞추고, 서명 빌드인 `web/src/janhyang.riv`도 갱신합니다. 빌드 방법은 [배포 문서](deployment.md)를 참고하세요.
 
 합성기의 고정 55~2000Hz 제한도 제거했습니다. 현재는 출력 샘플레이트와 지연 버퍼가 표현할 수 있는 범위에서만 제한합니다. 이는 합성기의 기술적 한계이며 음악적 음계 보정은 아닙니다. 시각적 진동 속도의 최솟값은 소리의 주파수와 별개입니다.
 
