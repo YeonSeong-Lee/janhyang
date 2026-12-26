@@ -6,8 +6,8 @@
   "packageManager": "pnpm@9.12.3",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "build:toss": "tsc --noEmit && vite build --mode toss && ait build",
+    "build": "tsc --noEmit && tsc -p tests && vite build",
+    "build:toss": "tsc --noEmit && tsc -p tests && vite build --mode toss && ait build",
     "deploy:toss": "ait deploy",
     "test": "pnpm build && playwright test",
     "preview": "vite preview"
@@ -15,6 +15,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
     "@playwright/test": "^1.65.1",
+    "@types/node": "^24.19.5",
     "typescript": "^7.0.2",
     "vite": "^8.3.8"
   },

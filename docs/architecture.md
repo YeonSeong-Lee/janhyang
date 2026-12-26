@@ -26,8 +26,8 @@
 | `web/src/letters.ts` | 수면 편지의 보내기·받기·답장 흐름 | 웹과 토스 빌드가 함께 쓴다. 링크를 만들고 보내는 방법(`LetterChannel`)만 빌드마다 다르다. 웹은 시스템 공유 시트, 없으면 클립보드를 쓴다. 받은 편지를 플레이어에 넘기고 악기 상태와 언어 변경을 받으며, 연주 순서에는 관여하지 않는다. |
 | `web/src/skin-session.ts` | 수면 색의 선택·미리보기·획득·복원과 광고 수명 | 색 선택, 메뉴 열고 닫기, 보상 요청, 연주 가능 여부를 받는다. 화면이 표시할 상태를 알리며, 광고에서 돌아온 뒤에도 보상을 받을 수 있는 수명과 두 저장소 병합을 소유한다. |
 | `web/src/skins.ts` | 수면 색 DOM·번역 adapter | `skin-session`의 interface에 사용자 행동을 전달하고, 상태를 버튼·안내·수면에 표시한다. 광고 준비·재시도·보상 구독의 시간 규칙은 해석하지 않는다. |
-| `web/src/toss-ads.ts` | Toss 광고·앱 저장소 adapter | `SkinAds` seam에서 SDK의 광고 요청과 알림·구독 해제를 연결한다. 보상·재시도 정책은 `skin-session`에 두며, 테스트는 같은 seam에 제어 가능한 adapter를 연결한다. |
-| `web/src/toss.ts` | 토스 앱의 편지 채널·보상형 광고·분석·햅틱·리뷰 요청 | 토스 빌드에서만 불러온다. `letters.ts`에 토스 공유 링크와 메시지 전송을 넘기고, `skins.ts`에 `toss-ads.ts`의 보상형 광고와 앱 저장소를 넘긴다. |
+| `web/src/toss/ads.ts` | Toss 광고·앱 저장소 adapter | `SkinAds` seam에서 SDK의 광고 요청과 알림·구독 해제를 연결한다. 보상·재시도 정책은 `skin-session`에 두며, 테스트는 같은 seam에 제어 가능한 adapter를 연결한다. |
+| `web/src/toss/toss.ts` | 토스 앱의 편지 채널·보상형 광고·분석·햅틱·리뷰 요청 | 토스 빌드에서만 불러온다. `letters.ts`에 토스 공유 링크와 메시지 전송을 넘기고, `skins.ts`에 `ads.ts`의 보상형 광고와 앱 저장소를 넘긴다. |
 
 ## 연주 순서
 
